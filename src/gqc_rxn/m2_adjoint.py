@@ -247,7 +247,9 @@ def evaluate_frame_forces_and_adjoint_grad(
         mf = mf.newton()
         e_elec = float(mf.kernel())
     dm0 = np.asarray(mf.make_rdm1(), dtype=np.float64)
-    g_elec = np.asarray(mf.nuc_grad_method().kernel(), dtype=np.float64)
+    grad_obj = mf.nuc_grad_method()
+    grad_obj.grid_response = True
+    g_elec = np.asarray(grad_obj.kernel(), dtype=np.float64)
 
     # D4 energy + analytic gradient (total and unit-C8).
     s8 = float(Fraction(candidate["d4_s8"]))

@@ -893,7 +893,9 @@ def evaluate_rxn3c_energy_and_forces(
     if not compute_forces:
         return e_tot, None, bool(mf.converged)
 
-    g_elec = mf.nuc_grad_method().kernel()
+    grad_obj = mf.nuc_grad_method()
+    grad_obj.grid_response = True
+    g_elec = grad_obj.kernel()
     if hasattr(g_elec, "get"):
         g_elec = g_elec.get()
     g_d4 = np.asarray(d4_res["gradient"], dtype=np.float64)
