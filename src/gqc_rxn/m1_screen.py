@@ -364,6 +364,7 @@ def extract_fixed_density_features(
     workers: int = 1,
     shard_index: int = 0,
     shard_count: int = 1,
+    largest_first: bool = False,
 ) -> dict[str, dict[str, Any]]:
     """Extract fixed-density features strictly over Train + Val species."""
     _, _, tv_species_ids = select_train_val_data(bundle)
@@ -372,8 +373,8 @@ def extract_fixed_density_features(
     pending = [
         sid for sid in shard_ids if sid not in features or not features[sid].get("converged")
     ]
-    # Sort smallest molecules first for rapid early checkpoint feedback.
-    pending.sort(key=lambda s: len(bundle["species"][s]["symbols"]))
+    # Sort by atom count (smallest-first for CPU, largest-first for GPU).
+    pending.sort(key=lambda s: len(bundle["species"][s]["symbols"]), reverse=largest_first)
     omega_floats = tuple(float(Fraction(w)) for w in omegas)
 
     print(
@@ -627,12 +628,13 @@ def run_step_a_screening(
         ],
         dtype=np.float64,
     )
+    # Signed SRB/gCP weights: negative = repulsive BSSE/gCP, positive = attractive SRB.
     lb = np.array(
-        [*([-2.5] * 5), *([-5.0] * 5), *([-5.0] * 5), 0.0, *([0.0] * n_srb)],
+        [*([-3.0] * 5), *([-6.0] * 5), *([-6.0] * 5), 0.0, *([-0.05] * n_srb)],
         dtype=np.float64,
     )
     ub = np.array(
-        [*([2.5] * 5), *([5.0] * 5), *([5.0] * 5), 2.5, *([0.05] * n_srb)],
+        [*([3.0] * 5), *([6.0] * 5), *([6.0] * 5), 3.0, *([0.05] * n_srb)],
         dtype=np.float64,
     )
 
@@ -1033,6 +1035,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ext.add_argument("--grid-level", type=int, default=3)
     p_ext.add_argument("--checkpoint", type=Path, required=True)
     p_ext.add_argument("--use-gpu", action="store_true")
+    p_ext.add_argument("--largest-first", action="store_true")
     p_ext.add_argument("--workers", type=int, default=1)
     p_ext.add_argument("--shard-index", type=int, default=0)
     p_ext.add_argument("--shard-count", type=int, default=1)
@@ -1068,6 +1071,7 @@ def main(argv: list[str] | None = None) -> int:
             grid_level=args.grid_level,
             checkpoint_path=args.checkpoint,
             use_gpu=args.use_gpu,
+            largest_first=args.largest_first,
             workers=args.workers,
             shard_index=args.shard_index,
             shard_count=args.shard_count,

@@ -103,8 +103,8 @@ def unpack_candidate_theta(
 
 def parameter_bounds(n_srb: int = len(DEFAULT_SRB_ETAS)) -> tuple[np.ndarray, np.ndarray]:
     """Return physical lower/upper bounds matching Stage-1 RFC constraints."""
-    lb = np.array([*([-2.5] * 5), *([-5.0] * 5), *([-5.0] * 5), 0.0, *([0.0] * n_srb)])
-    ub = np.array([*([2.5] * 5), *([5.0] * 5), *([5.0] * 5), 2.5, *([0.05] * n_srb)])
+    lb = np.array([*([-3.0] * 5), *([-6.0] * 5), *([-6.0] * 5), 0.0, *([-0.05] * n_srb)])
+    ub = np.array([*([3.0] * 5), *([6.0] * 5), *([6.0] * 5), 3.0, *([0.05] * n_srb)])
     return lb, ub
 
 
