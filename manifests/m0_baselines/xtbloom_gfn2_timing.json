@@ -1,0 +1,70 @@
+{
+  "method": "xtbloom-gfn2",
+  "rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "method": "xtbloom-gfn2",
+      "cold_seconds": 1.8337500616908073,
+      "warm_median_seconds": 0.6944847144186497,
+      "samples_seconds": [
+        1.8337500616908073,
+        0.6939708851277828,
+        0.6949985437095165
+      ],
+      "energy_hartree": -50.679908792323225
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "method": "xtbloom-gfn2",
+      "cold_seconds": 1.0573541782796383,
+      "warm_median_seconds": 1.0189409907907248,
+      "samples_seconds": [
+        1.0573541782796383,
+        1.0189983360469341,
+        1.0188836455345154
+      ],
+      "energy_hartree": -84.66524915851156
+    },
+    {
+      "species_id": "BH9::BH9_02_19P",
+      "n_atoms": 59,
+      "method": "xtbloom-gfn2",
+      "cold_seconds": 0.8966487906873226,
+      "warm_median_seconds": 0.8788985963910818,
+      "samples_seconds": [
+        0.8966487906873226,
+        0.8787672594189644,
+        0.8790299333631992
+      ],
+      "energy_hartree": -77.1557868698217
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "method": "xtbloom-gfn2",
+      "cold_seconds": 0.969589076936245,
+      "warm_median_seconds": 0.9517168402671814,
+      "samples_seconds": [
+        0.969589076936245,
+        0.9516624435782433,
+        0.9517712369561195
+      ],
+      "energy_hartree": -89.048040998875
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "method": "xtbloom-gfn2",
+      "cold_seconds": 1.141393881291151,
+      "warm_median_seconds": 1.0832392908632755,
+      "samples_seconds": [
+        1.141393881291151,
+        1.0829106010496616,
+        1.0835679806768894
+      ],
+      "energy_hartree": -99.09303095402187
+    }
+  ]
+}
