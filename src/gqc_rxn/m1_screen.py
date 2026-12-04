@@ -547,7 +547,9 @@ def _assemble_rxn_arrays(
             row_eh[5:10] += coef * xc[6:11]
             row_eh[10:15] += coef * xc[11:16]
             row_eh[15] += coef * float(d4[1])
-            row_eh[16 : 16 + n_srb] += coef * srb
+            # Scale SRB basis by 1e-3 so fitted weights are O(1) for Ridge conditioning
+            # and exact Fraction rationalization (1e-3 / 1000 = 1e-6 precision in s_srb).
+            row_eh[16 : 16 + n_srb] += coef * (1.0e-3 * srb)
 
         x_rows.append(row_eh * HARTREE_TO_KCAL_MOL)
         y_rows.append(float(rxn["reference_kcal_mol"]) - e_fixed_eh * HARTREE_TO_KCAL_MOL)
@@ -628,13 +630,14 @@ def run_step_a_screening(
         ],
         dtype=np.float64,
     )
-    # Signed SRB/gCP weights: negative = repulsive BSSE/gCP, positive = attractive SRB.
+    # Signed scaled SRB/gCP weights (in units of 1e-3): negative = repulsive BSSE/gCP,
+    # positive = attractive SRB bond-length correction; O(1) scale matches XC coefficients.
     lb = np.array(
-        [*([-3.0] * 5), *([-6.0] * 5), *([-6.0] * 5), 0.0, *([-0.05] * n_srb)],
+        [*([-3.0] * 5), *([-6.0] * 5), *([-6.0] * 5), 0.0, *([-20.0] * n_srb)],
         dtype=np.float64,
     )
     ub = np.array(
-        [*([3.0] * 5), *([6.0] * 5), *([6.0] * 5), 3.0, *([0.05] * n_srb)],
+        [*([3.0] * 5), *([6.0] * 5), *([6.0] * 5), 3.0, *([20.0] * n_srb)],
         dtype=np.float64,
     )
 
@@ -698,8 +701,10 @@ def run_step_a_screening(
                     c_ss_exact = tuple(_fstr(f) for f in theta_exact[5:10])
                     c_os_exact = tuple(_fstr(f) for f in theta_exact[10:15])
                     d4_s8_exact = _fstr(theta_exact[15])
+                    # Undo 1e-3 SRB column scaling into exact rational s_srb = theta / 1000.
                     srb_exact = tuple(
-                        (eta, _fstr(theta_exact[16 + k])) for k, eta in enumerate(DEFAULT_SRB_ETAS)
+                        (eta, _fstr(theta_exact[16 + k] / 1000))
+                        for k, eta in enumerate(DEFAULT_SRB_ETAS)
                     )
 
                     all_candidates.append(
