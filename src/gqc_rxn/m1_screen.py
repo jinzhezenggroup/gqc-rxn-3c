@@ -792,12 +792,23 @@ def build_pyscf_rxn3c_calculator(
         verbose: Any = None,
     ) -> tuple[Any, tuple[Any, ...], None, None]:
         eff_omega = range_omega if omega is None else float(omega)
+        is_cupy = hasattr(rho, "get") or (
+            isinstance(rho, (tuple, list)) and len(rho) > 0 and hasattr(rho[0], "get")
+        )
+        cp = None
+        if is_cupy:
+            import cupy as cp  # type: ignore[import-not-found]
+
+            rho_np = tuple(r.get() for r in rho) if isinstance(rho, (tuple, list)) else rho.get()
+        else:
+            rho_np = rho
+
         if spin == 0:
-            ra = 0.5 * rho[0]
+            ra = 0.5 * rho_np[0]
             rb = ra
-            saa = 0.25 * (rho[1] ** 2 + rho[2] ** 2 + rho[3] ** 2)
+            saa = 0.25 * (rho_np[1] ** 2 + rho_np[2] ** 2 + rho_np[3] ** 2)
             sbb = saa
-            ta = 0.5 * rho[-1]
+            ta = 0.5 * rho_np[-1]
             tb = ta
             res = evaluate_b97m_rsh_xc_vxc(
                 ra,
@@ -814,11 +825,19 @@ def build_pyscf_rxn3c_calculator(
                 ss_powers=RXN3C_SS_POWERS,
                 os_powers=RXN3C_OS_POWERS,
             )
-            rho_tot = rho[0]
+            rho_tot = rho_np[0]
             exc = np.where(rho_tot > 1.0e-13, res["e_xc"] / np.maximum(rho_tot, 1.0e-30), 0.0)
-            return exc, (res["vrho_a"], 0.5 * res["vsigma_aa"], None, res["vtau_a"]), None, None
+            vxc = (res["vrho_a"], 0.5 * res["vsigma_aa"], None, res["vtau_a"])
+            if cp is not None:
+                return (
+                    cp.asarray(exc),
+                    (cp.asarray(vxc[0]), cp.asarray(vxc[1]), None, cp.asarray(vxc[3])),
+                    None,
+                    None,
+                )
+            return exc, vxc, None, None
 
-        rho_a, rho_b = rho
+        rho_a, rho_b = rho_np
         ra, rb = rho_a[0], rho_b[0]
         saa = rho_a[1] ** 2 + rho_a[2] ** 2 + rho_a[3] ** 2
         sbb = rho_b[1] ** 2 + rho_b[2] ** 2 + rho_b[3] ** 2
@@ -843,6 +862,13 @@ def build_pyscf_rxn3c_calculator(
         vrho = np.stack([res["vrho_a"], res["vrho_b"]], axis=-1)
         vsigma = np.stack([res["vsigma_aa"], np.zeros_like(ra), res["vsigma_bb"]], axis=-1)
         vtau = np.stack([res["vtau_a"], res["vtau_b"]], axis=-1)
+        if cp is not None:
+            return (
+                cp.asarray(exc),
+                (cp.asarray(vrho), cp.asarray(vsigma), None, cp.asarray(vtau)),
+                None,
+                None,
+            )
         return exc, (vrho, vsigma, None, vtau), None, None
 
     if use_gpu:
