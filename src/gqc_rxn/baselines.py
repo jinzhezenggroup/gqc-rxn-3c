@@ -345,7 +345,7 @@ def run_generativeqc_baseline(
             )
         results[sid] = asdict(rec)
         done_since_save += 1
-        if done_since_save >= 50:
+        if done_since_save >= 15:
             save_checkpoint(
                 checkpoint_path,
                 method=f"GQC-{method_rks}" + (f"/{basis}" if basis else ""),
