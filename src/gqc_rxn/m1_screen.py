@@ -872,16 +872,42 @@ def build_pyscf_rxn3c_calculator(
         return exc, (vrho, vsigma, None, vtau), None, None
 
     if use_gpu:
+        import cupy as cp  # type: ignore[import-not-found]
         from gpu4pyscf.dft import rks as gpu_rks
         from gpu4pyscf.dft import uks as gpu_uks
+        from pyscf.dft import xc_deriv
 
         mf = (gpu_rks.RKS if mol.spin == 0 else gpu_uks.UKS)(mol).density_fit(auxbasis=auxbasis)
+        mf.xc = "HYB_MGGA_XC_WB97M_V"
+        mf.do_nlc = lambda: False
+
+        def _gpu_eval_xc_eff(
+            xc_code: Any,
+            rho: Any,
+            deriv: int = 1,
+            omega: Any = None,
+            xctype: Any = None,
+            verbose: Any = None,
+            spin: Any = None,
+            work: Any = None,
+        ) -> tuple[Any, Any, None, None]:
+            if spin is None:
+                spin = 1 if (rho.ndim >= 2 and rho.shape[0] == 2) else 0
+            rho_np = rho.get() if hasattr(rho, "get") else np.asarray(rho)
+            exc, vxc_raw, _, _ = _eval_xc(
+                xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega
+            )
+            vxc_eff = xc_deriv.transform_vxc(rho_np, vxc_raw, "MGGA", int(spin))
+            return cp.asarray(exc), cp.asarray(vxc_eff), None, None
+
+        mf._numint.eval_xc_eff = _gpu_eval_xc_eff
+        mf._numint.rsh_and_hybrid_coeff = lambda xc_code, spin=0: (range_omega, 1.0, c_x_sr)
+        mf._numint._xc_type = lambda xc_code: "MGGA"
     else:
         mf = (dft.RKS if mol.spin == 0 else dft.UKS)(mol).density_fit(auxbasis=auxbasis)
-
-    # PySCF RSH convention: rsh=(omega, alpha=c_LR, beta=c_SR - c_LR), hyb=c_SR.
-    mf.define_xc_(_eval_xc, xctype="MGGA", hyb=c_x_sr, rsh=(range_omega, 1.0, c_x_sr - 1.0))
-    mf._numint.libxc.is_hybrid_xc = lambda *args, **kwargs: True
+        # PySCF RSH convention: rsh=(omega, alpha=c_LR, beta=c_SR - c_LR), hyb=c_SR.
+        mf.define_xc_(_eval_xc, xctype="MGGA", hyb=c_x_sr, rsh=(range_omega, 1.0, c_x_sr - 1.0))
+        mf._numint.libxc.is_hybrid_xc = lambda *args, **kwargs: True
     mf.grids.level = grid_level
     mf.conv_tol = 1.0e-9
     mf.max_cycle = 120
