@@ -42,6 +42,7 @@ from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
 from gqc_rxn.datasets import ANGSTROM_TO_BOHR
 from gqc_rxn.m1_screen import (
     DEFAULT_SRB_ETAS,
+    _run_scf_with_safe_fallback,
     _summarize_rxn_errors,
     build_pyscf_rxn3c_calculator,
     select_train_val_data,
@@ -196,10 +197,7 @@ def evaluate_species_energy_and_envelope_grad(
         mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
     )
     mf.conv_tol = conv_tol
-    e_elec = float(mf.kernel(dm0=dm0))
-    if not mf.converged:
-        mf = mf.newton()
-        e_elec = float(mf.kernel())
+    e_elec = _run_scf_with_safe_fallback(mf, dm0=dm0)
     dm_np = np.asarray(mf.make_rdm1(), dtype=np.float64)
 
     omega = float(Fraction(candidate["omega"]))
@@ -256,10 +254,7 @@ def evaluate_frame_forces_and_adjoint_grad(
         mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
     )
     mf.conv_tol = conv_tol
-    e_elec = float(mf.kernel())
-    if not mf.converged:
-        mf = mf.newton()
-        e_elec = float(mf.kernel())
+    e_elec = _run_scf_with_safe_fallback(mf)
     dm0 = np.asarray(mf.make_rdm1(), dtype=np.float64)
     grad_obj = mf.nuc_grad_method()
     grad_obj.grid_response = True
@@ -325,10 +320,7 @@ def evaluate_frame_forces_and_adjoint_grad(
                 mol_d, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
             )
             mf_d.conv_tol = conv_tol
-            mf_d.kernel(dm0=dm0)
-            if not mf_d.converged:
-                mf_d = mf_d.newton()
-                mf_d.kernel()
+            _run_scf_with_safe_fallback(mf_d, dm0=dm0)
             dm_d = np.asarray(mf_d.make_rdm1(), dtype=np.float64)
             phi_pm.append(_eval_xc_basis_on_scf(mf_d, dm_d, omega=omega))
         # d(v . F_elec)/dtheta_xc = -||v|| * (Phi(R + eps*v_hat) - Phi(R - eps*v_hat)) / (2*eps)
@@ -455,10 +447,7 @@ def _val_energy_worker(
         mol, cand, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
     )
     mf.conv_tol = 1.0e-9
-    e_elec = float(mf.kernel())
-    if not mf.converged:
-        mf = mf.newton()
-        e_elec = float(mf.kernel())
+    e_elec = _run_scf_with_safe_fallback(mf)
     s8 = float(Fraction(cand["d4_s8"]))
     d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
     d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=float(cand["d4_a1"]), a2=float(cand["d4_a2"]))
@@ -488,10 +477,7 @@ def _val_force_worker(
         mol, cand, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
     )
     mf.conv_tol = 1.0e-10
-    e_elec = float(mf.kernel())
-    if not mf.converged:
-        mf = mf.newton()
-        e_elec = float(mf.kernel())
+    e_elec = _run_scf_with_safe_fallback(mf)
     grad_obj = mf.nuc_grad_method()
     grad_obj.grid_response = True
     g_elec = np.asarray(grad_obj.kernel(), dtype=np.float64)

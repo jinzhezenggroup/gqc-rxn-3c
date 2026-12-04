@@ -862,6 +862,26 @@ def build_pyscf_rxn3c_calculator(
     return mf
 
 
+def _run_scf_with_safe_fallback(mf: Any, dm0: np.ndarray | None = None) -> float:
+    """Run SCF with damped/level-shifted DIIS fallback (avoids ``newton()`` fxc=None hangs)."""
+    e_elec = float(mf.kernel(dm0=dm0))
+    if not mf.converged:
+        dm_last = mf.make_rdm1()
+        mf.level_shift = 0.3
+        mf.damp = 0.5
+        mf.diis_space = 12
+        mf.max_cycle = 150
+        e_elec = float(mf.kernel(dm0=dm_last))
+        if mf.converged:
+            # Remove level shift and refine cleanly to exact stationary density.
+            dm_shift = mf.make_rdm1()
+            mf.level_shift = 0.0
+            mf.damp = 0.0
+            mf.max_cycle = 80
+            e_elec = float(mf.kernel(dm0=dm_shift))
+    return e_elec
+
+
 def evaluate_rxn3c_energy_and_forces(
     sp: dict[str, Any],
     candidate: dict[str, Any],
@@ -878,10 +898,7 @@ def evaluate_rxn3c_energy_and_forces(
     mf = build_pyscf_rxn3c_calculator(
         mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=use_gpu
     )
-    e_elec = float(mf.kernel())
-    if not mf.converged:
-        mf = mf.newton()
-        e_elec = float(mf.kernel())
+    e_elec = _run_scf_with_safe_fallback(mf)
 
     # D4 energy and optional analytic gradient.
     s8 = float(Fraction(candidate["d4_s8"]))
@@ -990,7 +1007,11 @@ def replay_candidate_scf(
 ) -> dict[str, Any]:
     """Run full self-consistent SCF replay strictly on validation species/reactions."""
     _, val_rxns, _ = select_train_val_data(bundle)
-    val_species_ids = sorted({str(sid) for rxn in val_rxns for sid, _coef in rxn["stoichiometry"]})
+    # Schedule largest molecules first to eliminate worker-pool tail latency.
+    val_species_ids = sorted(
+        {str(sid) for rxn in val_rxns for sid, _coef in rxn["stoichiometry"]},
+        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    )
     tasks = [
         (sid, bundle["species"][sid], candidate, auxbasis, grid_level) for sid in val_species_ids
     ]
@@ -998,6 +1019,7 @@ def replay_candidate_scf(
     energies: dict[str, float] = {}
     conv_counts = {"rks": [0, 0], "uks": [0, 0]}
     total_wall = 0.0
+    done = 0
 
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
         futs = [pool.submit(_replay_worker, t) for t in tasks]
@@ -1005,9 +1027,17 @@ def replay_candidate_scf(
             sid, e_tot, conv, wall, pol = fut.result()
             conv_counts[pol][1] += 1
             total_wall += wall
+            done += 1
             if conv and e_tot is not None:
                 conv_counts[pol][0] += 1
                 energies[sid] = e_tot
+            if done % 100 == 0 or done == len(tasks):
+                print(
+                    f"[m1_replay rank={candidate.get('rank')}] {done}/{len(tasks)} "
+                    f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                    f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                    flush=True,
+                )
 
     kept_val: list[dict[str, Any]] = []
     errs: list[float] = []
@@ -1037,6 +1067,7 @@ def replay_candidate_scf(
         },
         "total_species_cpu_seconds": round(total_wall, 2),
         "val_metrics": _summarize_rxn_errors(kept_val, np.asarray(errs, dtype=np.float64)),
+        "val_species_energies": energies,
     }
 
 
@@ -1134,7 +1165,8 @@ def main(argv: list[str] | None = None) -> int:
         bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
         screen = json.loads(args.screen_json.read_text(encoding="utf-8"))
         replays = []
-        for cand in screen["top_candidates"]:
+        candidates = screen.get("top_candidates") or screen.get("overall_best_all_grid", [])[:3]
+        for cand in candidates:
             rep = replay_candidate_scf(
                 bundle, cand, grid_level=args.grid_level, workers=args.workers
             )
