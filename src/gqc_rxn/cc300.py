@@ -410,6 +410,225 @@ def select_and_extract_cc300(
     }
 
 
+def extract_from_parquet(
+    *,
+    parquet_path: Path,
+    output_json: Path,
+    target_paths: int = 300,
+    max_heavy_atoms: int = 7,
+    max_atoms: int = 16,
+    version: str = "2026-12-04-v1",
+) -> dict[str, Any]:
+    """Extract ``target_paths`` diverse C1-C7 5-frame reaction paths from Transition1x Parquet.
+
+    Groups frames by reaction ``sid``, identifies the two low-energy endpoints
+    (``R`` and ``P`` separated by largest heavy-atom geometry distance), the
+    highest-energy transition-state frame (``TS``) from the late NEB frames, and
+    one intermediate frame on each side (``pre_TS``, ``post_TS``). Enforces
+    zero-leakage reaction-family + scaffold splitting (50% train / 20% val / 30% blind).
+    """
+    import pyarrow.parquet as pq
+
+    table = pq.read_table(
+        parquet_path,
+        columns=["sid", "fid", "natoms", "atomic_numbers", "pos", "y", "force"],
+    )
+    sids = table["sid"].to_numpy()
+    fids = table["fid"].to_numpy()
+    ys = table["y"].to_numpy()
+    nums_col = table["atomic_numbers"]
+    pos_col = table["pos"]
+    force_col = table["force"]
+
+    by_sid: dict[int, list[int]] = defaultdict(list)
+    for idx in range(len(sids)):
+        by_sid[int(sids[idx])].append(idx)
+
+    # Bucket eligible sids by heavy-atom count for balanced C3-C7 coverage.
+    by_heavy: dict[int, list[int]] = defaultdict(list)
+    for sid, idxs in by_sid.items():
+        if len(idxs) < 12:
+            continue
+        z = [int(round(v)) for v in nums_col[idxs[0]].as_py()]
+        if not all(v in _Z_TO_SYM for v in z):
+            continue
+        n_heavy = sum(1 for v in z if v > 1)
+        if 1 <= n_heavy <= max_heavy_atoms and len(z) <= max_atoms:
+            by_heavy[n_heavy].append(sid)
+
+    for k in by_heavy:
+        by_heavy[k].sort(key=lambda s: hashlib.sha256(f"{version}:pq:{s}".encode()).hexdigest())
+
+    # Interleave heavy-atom buckets round-robin so smaller C3-C5 and larger C6-C7 are balanced.
+    ordered_sids: list[int] = []
+    keys = sorted(by_heavy.keys())
+    cursors = dict.fromkeys(keys, 0)
+    while len(ordered_sids) < target_paths * 4:
+        progressed = False
+        for k in keys:
+            if cursors[k] < len(by_heavy[k]):
+                ordered_sids.append(by_heavy[k][cursors[k]])
+                cursors[k] += 1
+                progressed = True
+        if not progressed:
+            break
+
+    extracted: list[dict[str, Any]] = []
+    for sid in ordered_sids:
+        if len(extracted) >= target_paths:
+            break
+        idxs = by_sid[sid]
+        # Order frames by NEB archive index fid.
+        idxs.sort(key=lambda i: int(fids[i]))
+        z_arr = np.array([int(round(v)) for v in nums_col[idxs[0]].as_py()], dtype=np.int32)
+        e_arr = np.array([float(ys[i]) for i in idxs], dtype=np.float64)
+        coords_list = [np.asarray(pos_col[i].as_py(), dtype=np.float64) for i in idxs]
+        if not all(np.isfinite(c).all() for c in coords_list):
+            continue
+
+        # Identify R (global minimum energy frame) and P (distant low-energy frame).
+        n_fr = len(idxs)
+        r_loc = int(np.argmin(e_arr))
+        r_xyz = coords_list[r_loc]
+        dists_from_r = np.array(
+            [float(np.linalg.norm(c - r_xyz)) for c in coords_list], dtype=np.float64
+        )
+        # Pick P among frames in the bottom 40% of energy that are farthest from R.
+        e_cut = float(np.quantile(e_arr, 0.40))
+        low_mask = np.where(e_arr <= e_cut)[0]
+        p_loc = int(low_mask[int(np.argmax(dists_from_r[low_mask]))])
+        if p_loc == r_loc or dists_from_r[p_loc] < 0.5:
+            continue
+        p_xyz = coords_list[p_loc]
+
+        # Pick TS as the highest-energy frame from the later half of NEB frames (converged band).
+        late_start = n_fr // 2
+        ts_loc = late_start + int(np.argmax(e_arr[late_start:]))
+        if ts_loc in (r_loc, p_loc):
+            continue
+        # Require a genuine chemical barrier (>= 0.20 eV ~ 4.6 kcal/mol above both R and P).
+        if e_arr[ts_loc] - max(e_arr[r_loc], e_arr[p_loc]) < 0.20:
+            continue
+        ts_xyz = coords_list[ts_loc]
+
+        # Pick pre_TS (closer to R than P, distinct from R/TS) and post_TS (closer to P than R).
+        remaining = [k for k in range(n_fr) if k not in (r_loc, p_loc, ts_loc)]
+        if len(remaining) < 2:
+            continue
+        d_to_r = np.array([float(np.linalg.norm(coords_list[k] - r_xyz)) for k in remaining])
+        d_to_p = np.array([float(np.linalg.norm(coords_list[k] - p_xyz)) for k in remaining])
+        d_to_ts = np.array([float(np.linalg.norm(coords_list[k] - ts_xyz)) for k in remaining])
+
+        # Select pre_TS near midpoint between R and TS; post_TS near midpoint between TS and P.
+        pre_score = np.abs(d_to_r - d_to_ts) + 0.5 * (d_to_r + d_to_ts)
+        pre_idx_in_rem = int(np.argmin(pre_score))
+        pre_loc = remaining[pre_idx_in_rem]
+
+        post_cands = [j for j in range(len(remaining)) if j != pre_idx_in_rem]
+        post_score = np.array(
+            [abs(d_to_p[j] - d_to_ts[j]) + 0.5 * (d_to_p[j] + d_to_ts[j]) for j in post_cands]
+        )
+        post_loc = remaining[post_cands[int(np.argmin(post_score))]]
+
+        chosen = (r_loc, pre_loc, ts_loc, post_loc, p_loc)
+        syms = [_Z_TO_SYM[int(z)] for z in z_arr]
+        formula = "".join(
+            f"{el}{cnt if cnt > 1 else ''}" for el, cnt in sorted(Counter(syms).items())
+        )
+        fam_id, scaf_id = _bond_change_family(
+            z_arr, coords_list[r_loc], coords_list[p_loc], formula
+        )
+        path_id = f"T1x::{formula}::sid{sid}"
+
+        frames_payload = []
+        for role, loc in zip(_FRAME_ROLES, chosen, strict=True):
+            row_i = idxs[loc]
+            f_arr = np.asarray(force_col[row_i].as_py(), dtype=np.float64)
+            frames_payload.append(
+                {
+                    "frame_id": f"{path_id}::{role}",
+                    "role": role,
+                    "archive_index": int(fids[row_i]),
+                    "coords_angstrom": coords_list[loc].tolist(),
+                    "comparator_wb97x_631gd_ev": float(e_arr[loc]),
+                    "comparator_wb97x_631gd_forces_ev_ang": f_arr.tolist(),
+                }
+            )
+        extracted.append(
+            {
+                "path_id": path_id,
+                "formula": formula,
+                "rxn_name": f"sid{sid}",
+                "n_atoms": int(len(z_arr)),
+                "n_heavy": int(np.sum(z_arr > 1)),
+                "atomic_numbers": z_arr.tolist(),
+                "symbols": syms,
+                "charge": 0,
+                "multiplicity": 1,
+                "spin_policy": "rks",
+                "reaction_family_id": fam_id,
+                "scaffold_id": scaf_id,
+                "frames": frames_payload,
+            }
+        )
+
+    uf = _UnionFind()
+    for p in extracted:
+        uf.union(f"path:{p['path_id']}", f"fam:{p['reaction_family_id']}")
+        uf.union(f"path:{p['path_id']}", f"scaf:{p['scaffold_id']}")
+    comp_sizes: dict[str, int] = defaultdict(int)
+    for p in extracted:
+        comp_sizes[uf.find(f"path:{p['path_id']}")] += 1
+    comp_splits = _assign_group_splits(
+        comp_sizes, train_frac=0.50, val_frac=0.20, seed_salt=f"{version}:CC300"
+    )
+    records: list[ReactionRecord] = []
+    split_counts: Counter[str] = Counter()
+    heavy_counts: Counter[int] = Counter()
+    for p in extracted:
+        sp = comp_splits[uf.find(f"path:{p['path_id']}")]
+        p["split"] = sp
+        split_counts[sp] += 1
+        heavy_counts[p["n_heavy"]] += 1
+        for fr in p["frames"]:
+            records.append(
+                ReactionRecord(
+                    record_id=fr["frame_id"],
+                    dataset="GQC-Rxn-CC300",
+                    split=sp,
+                    reaction_family_id=p["reaction_family_id"],
+                    scaffold_id=p["scaffold_id"],
+                    reaction_pair_id=p["path_id"],
+                    trajectory_id=p["path_id"],
+                    spin_policy="rks",
+                )
+            )
+    manifest = SplitManifest(version=version, records=tuple(records))
+    violations = validate_no_leakage(manifest)
+    if violations:
+        raise AssertionError(f"CC300 split leakage detected: {violations[0].detail}")
+
+    output_json.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "schema": "gqc-rxn.cc300-geometries.v1",
+        "version": version,
+        "source": f"Transition1x parquet ({parquet_path.name})",
+        "n_paths": len(extracted),
+        "n_frames": sum(len(p["frames"]) for p in extracted),
+        "splits": dict(split_counts),
+        "paths_by_heavy_atoms": dict(sorted(heavy_counts.items())),
+        "paths": extracted,
+    }
+    output_json.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
+    return {
+        "n_paths": payload["n_paths"],
+        "n_frames": payload["n_frames"],
+        "splits": payload["splits"],
+        "paths_by_heavy_atoms": payload["paths_by_heavy_atoms"],
+        "output_json": str(output_json),
+    }
+
+
 def run_cc300_cbs_shard(
     *,
     geoms_json: Path,
@@ -427,8 +646,7 @@ def run_cc300_cbs_shard(
     max_paths: int | None = None,
 ) -> dict[str, Any]:
     """Run GenerativeQC GPU DF-CCSD(T)/CBS E+F on one shard of GQC-Rxn-CC300 paths."""
-    from generativeqc import CBSBasis, CCSDTCBSCalculator
-    from tools.generativeqc_validation.correlation_df_oracle import basis_snapshot
+    from generativeqc import CBSBasis, CCSDTCBSCalculator, load_basis
 
     data = json.loads(geoms_json.read_text(encoding="utf-8"))
     paths = data["paths"]
@@ -468,12 +686,20 @@ def run_cc300_cbs_shard(
         )
         tmp.replace(checkpoint_json)
 
-    # Cache basis snapshots per unique element tuple to avoid repeating PySCF metadata lookup.
+    # Load pre-snapshotted basis JSON files directly (zero PySCF dependency at runtime)
+    # or fall back to PySCF basis_snapshot for named strings.
     snap_cache: dict[tuple[str, tuple[int, ...]], Any] = {}
 
     def _get_snap(name: str, z_tuple: tuple[int, ...]) -> Any:
+        if name.endswith(".json"):
+            key = (name, ())
+            if key not in snap_cache:
+                snap_cache[key] = load_basis(Path(name))
+            return snap_cache[key]
         key = (name, z_tuple)
         if key not in snap_cache:
+            from tools.generativeqc_validation.correlation_df_oracle import basis_snapshot
+
             snap_cache[key] = basis_snapshot(name, list(z_tuple))
         return snap_cache[key]
 
@@ -559,6 +785,7 @@ def _cli() -> None:
     p_ext.add_argument("--max-heavy", type=int, default=7)
     p_ext.add_argument("--max-atoms", type=int, default=16)
     p_ext.add_argument("--local-h5", type=Path)
+    p_ext.add_argument("--parquet", type=Path)
 
     p_lbl = sub.add_parser("label")
     p_lbl.add_argument("--geoms", type=Path, required=True)
@@ -577,13 +804,22 @@ def _cli() -> None:
 
     args = parser.parse_args()
     if args.cmd == "extract":
-        summary = select_and_extract_cc300(
-            output_json=args.out,
-            target_paths=args.target_paths,
-            max_heavy_atoms=args.max_heavy,
-            max_atoms=args.max_atoms,
-            local_h5=args.local_h5,
-        )
+        if args.parquet is not None:
+            summary = extract_from_parquet(
+                parquet_path=args.parquet,
+                output_json=args.out,
+                target_paths=args.target_paths,
+                max_heavy_atoms=args.max_heavy,
+                max_atoms=args.max_atoms,
+            )
+        else:
+            summary = select_and_extract_cc300(
+                output_json=args.out,
+                target_paths=args.target_paths,
+                max_heavy_atoms=args.max_heavy,
+                max_atoms=args.max_atoms,
+                local_h5=args.local_h5,
+            )
         print(json.dumps(summary, indent=2))
     else:
         summary = run_cc300_cbs_shard(

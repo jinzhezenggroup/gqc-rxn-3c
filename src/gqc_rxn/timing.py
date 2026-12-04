@@ -91,6 +91,7 @@ def time_method_on_panel(
     *,
     method: str,
     repeats: int = 3,
+    basis: str | None = None,
     gxtb_bin: str = "/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb",
 ) -> list[dict[str, Any]]:
     """Measure cold and warm single-point E+F wall-clock times for one method."""
@@ -103,7 +104,7 @@ def time_method_on_panel(
             kw["method"] = "r2scan-3c"
         else:
             kw["method"] = "wb97m-v"
-            kw["basis"] = "def2-tzvpd"
+            kw["basis"] = basis or "def2-tzvpd"
         calc = Calculator(**kw)
         for sp in panel:
             atoms = [
@@ -222,12 +223,13 @@ def _cli() -> None:
         required=True,
     )
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--basis", default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     panel = select_timing_panel(bundle)
-    rows = time_method_on_panel(panel, method=args.method, repeats=args.repeats)
+    rows = time_method_on_panel(panel, method=args.method, repeats=args.repeats, basis=args.basis)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"method": args.method, "rows": rows}, indent=2) + "\n")
     print(json.dumps(rows, indent=2))

@@ -515,6 +515,7 @@ def _cli() -> None:
     parser.add_argument("--gxtb-bin", default="/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb")
     parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--basis", default=None)
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--shard-count", type=int, default=1)
     parser.add_argument("--merge-shards", type=Path, nargs="*")
@@ -549,7 +550,7 @@ def _cli() -> None:
             bundle,
             method_rks="wb97m-v",
             method_uks="wb97m-v-uks",
-            basis="def2-tzvpd",
+            basis=args.basis or "def2-tzvpd",
             checkpoint_path=args.checkpoint,
             device=args.device,
             shard_index=args.shard_index,
