@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import contextlib
 import json
 import os
 import time
@@ -180,6 +181,11 @@ def _build_mol(sp: dict[str, Any], *, basis: str) -> Any:
     )
 
 
+def _to_numpy(arr: Any) -> np.ndarray:
+    """Detach CuPy or NumPy arrays cleanly to host float64 NumPy."""
+    return np.asarray(arr.get() if hasattr(arr, "get") else arr, dtype=np.float64)
+
+
 def evaluate_species_energy_and_envelope_grad(
     sp: dict[str, Any],
     candidate: dict[str, Any],
@@ -188,17 +194,18 @@ def evaluate_species_energy_and_envelope_grad(
     grid_level: int = 3,
     conv_tol: float = 1.0e-10,
     dm0: np.ndarray | None = None,
+    use_gpu: bool = False,
 ) -> tuple[float, np.ndarray, bool, np.ndarray | None]:
     """Compute self-consistent total energy (Eh) and exact envelope ``dE*/dtheta`` (Eh)."""
     from pyscf.dispersion import dftd4
 
     mol = _build_mol(sp, basis=str(candidate["basis"]))
     mf = build_pyscf_rxn3c_calculator(
-        mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
+        mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=use_gpu
     )
     mf.conv_tol = conv_tol
     e_elec = _run_scf_with_safe_fallback(mf, dm0=dm0)
-    dm_np = np.asarray(mf.make_rdm1(), dtype=np.float64)
+    dm_np = _to_numpy(mf.make_rdm1())
 
     omega = float(Fraction(candidate["omega"]))
     grad_xc = _eval_xc_basis_on_scf(mf, dm_np, omega=omega)
@@ -238,6 +245,7 @@ def evaluate_frame_forces_and_adjoint_grad(
     grid_level: int = 3,
     conv_tol: float = 1.0e-11,
     eps_bohr: float = 1.0e-4,
+    use_gpu: bool = False,
 ) -> dict[str, Any]:
     """Compute forces, force MSE loss, energy, and exact adjoint gradients ``dL_F/dtheta``.
 
@@ -251,14 +259,15 @@ def evaluate_frame_forces_and_adjoint_grad(
     ref_f = np.asarray(ref_forces_eh_bohr, dtype=np.float64)
     mol = _build_mol(sp, basis=str(candidate["basis"]))
     mf = build_pyscf_rxn3c_calculator(
-        mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
+        mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=use_gpu
     )
     mf.conv_tol = conv_tol
     e_elec = _run_scf_with_safe_fallback(mf)
-    dm0 = np.asarray(mf.make_rdm1(), dtype=np.float64)
+    dm0_raw = mf.make_rdm1()
+    dm0 = _to_numpy(dm0_raw)
     grad_obj = mf.nuc_grad_method()
     grad_obj.grid_response = True
-    g_elec = np.asarray(grad_obj.kernel(), dtype=np.float64)
+    g_elec = _to_numpy(grad_obj.kernel())
 
     # D4 energy + analytic gradient (total and unit-C8).
     s8 = float(Fraction(candidate["d4_s8"]))
@@ -317,11 +326,11 @@ def evaluate_frame_forces_and_adjoint_grad(
             sp_d["coords_angstrom"] = (coords_ang + sign * eps_bohr * v_hat_ang).tolist()
             mol_d = _build_mol(sp_d, basis=str(candidate["basis"]))
             mf_d = build_pyscf_rxn3c_calculator(
-                mol_d, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
+                mol_d, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=use_gpu
             )
             mf_d.conv_tol = conv_tol
-            _run_scf_with_safe_fallback(mf_d, dm0=dm0)
-            dm_d = np.asarray(mf_d.make_rdm1(), dtype=np.float64)
+            _run_scf_with_safe_fallback(mf_d, dm0=dm0_raw)
+            dm_d = _to_numpy(mf_d.make_rdm1())
             phi_pm.append(_eval_xc_basis_on_scf(mf_d, dm_d, omega=omega))
         # d(v . F_elec)/dtheta_xc = -||v|| * (Phi(R + eps*v_hat) - Phi(R - eps*v_hat)) / (2*eps)
         grad_lf_xc = -v_norm * (phi_pm[0] - phi_pm[1]) / (2.0 * eps_bohr)
@@ -521,6 +530,7 @@ def evaluate_validation_suite(
     auxbasis: str = "def2-universal-jkfit",
     grid_level: int = 3,
     workers: int = 32,
+    use_gpu: bool = False,
 ) -> dict[str, Any]:
     """Evaluate a frozen candidate self-consistently on all Val energies and CC300 Val forces."""
     _, val_rxns, _ = select_train_val_data(bundle)
@@ -530,32 +540,71 @@ def evaluate_validation_suite(
     )
     sp_e: dict[str, float] = {}
     conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+    val_frames_sorted = sorted(cc300_val_frames, key=lambda fr: -len(fr["symbols"]))
+    val_cc300_records: list[dict[str, Any]] = []
 
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        e_futs = [
-            pool.submit(_val_energy_worker, (sid, bundle["species"][sid], candidate, auxbasis, grid_level))
-            for sid in val_sp_ids
-        ]
-        for fut in concurrent.futures.as_completed(e_futs):
-            sid, e_tot, conv = fut.result()
-            sp_key = "rks" if int(bundle["species"][sid]["multiplicity"]) == 1 else "uks"
+    if use_gpu:
+        for sid in val_sp_ids:
+            sp = bundle["species"][sid]
+            e_tot, _g, conv, _dm = evaluate_species_energy_and_envelope_grad(
+                sp, candidate, auxbasis=auxbasis, grid_level=grid_level, conv_tol=1.0e-9, use_gpu=True
+            )
+            sp_key = "rks" if int(sp["multiplicity"]) == 1 else "uks"
             conv_counts[sp_key][1] += 1
             if conv:
                 conv_counts[sp_key][0] += 1
                 sp_e[sid] = e_tot
-
-        val_frames_sorted = sorted(cc300_val_frames, key=lambda fr: -len(fr["symbols"]))
-        f_futs = [
-            pool.submit(
-                _val_force_worker,
-                (fr["frame_id"], fr, candidate, fr["ref_forces_eh_bohr"], auxbasis, grid_level),
+        for fr in val_frames_sorted:
+            res = evaluate_frame_forces_and_adjoint_grad(
+                fr,
+                candidate,
+                fr["ref_forces_eh_bohr"],
+                auxbasis=auxbasis,
+                grid_level=grid_level,
+                conv_tol=1.0e-10,
+                use_gpu=True,
             )
-            for fr in val_frames_sorted
-        ]
-        val_cc300_records: list[dict[str, Any]] = []
-        for fut in concurrent.futures.as_completed(f_futs):
-            _fid, rec = fut.result()
-            val_cc300_records.append(rec)
+            diff = res["forces_eh_bohr"] - np.asarray(fr["ref_forces_eh_bohr"], dtype=np.float64)
+            val_cc300_records.append(
+                {
+                    "frame_id": fr["frame_id"],
+                    "path_id": fr.get("path_id", ""),
+                    "role": fr.get("role", "unknown"),
+                    "spin_treatment": "rks" if int(fr["multiplicity"]) == 1 else "uks",
+                    "converged": bool(res["converged"]),
+                    "energy_eh": float(res["energy_eh"]),
+                    "ref_energy_eh": float(fr["ref_energy_eh"]),
+                    "force_mse": float(res["force_mse"]),
+                    "force_rmse": float(res["force_rmse"]),
+                    "max_abs_force_err": float(np.max(np.abs(diff))),
+                }
+            )
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            e_futs = [
+                pool.submit(
+                    _val_energy_worker, (sid, bundle["species"][sid], candidate, auxbasis, grid_level)
+                )
+                for sid in val_sp_ids
+            ]
+            for fut in concurrent.futures.as_completed(e_futs):
+                sid, e_tot, conv = fut.result()
+                sp_key = "rks" if int(bundle["species"][sid]["multiplicity"]) == 1 else "uks"
+                conv_counts[sp_key][1] += 1
+                if conv:
+                    conv_counts[sp_key][0] += 1
+                    sp_e[sid] = e_tot
+
+            f_futs = [
+                pool.submit(
+                    _val_force_worker,
+                    (fr["frame_id"], fr, candidate, fr["ref_forces_eh_bohr"], auxbasis, grid_level),
+                )
+                for fr in val_frames_sorted
+            ]
+            for fut in concurrent.futures.as_completed(f_futs):
+                _fid, rec = fut.result()
+                val_cc300_records.append(rec)
 
     used_rxns: list[dict[str, Any]] = []
     errs: list[float] = []
@@ -617,6 +666,7 @@ def run_step_b_finetune(
     workers: int = 32,
     max_train_species_atoms: int = 999,
     checkpoint_out: Path | None = None,
+    use_gpu: bool = False,
 ) -> dict[str, Any]:
     """Run bounded preconditioned self-consistent L-BFGS-B fine-tuning on Train + CC300 forces."""
     train_rxns, _, _ = select_train_val_data(bundle)
@@ -646,7 +696,12 @@ def run_step_b_finetune(
     history: list[dict[str, Any]] = []
     best_state: dict[str, Any] = {"loss": float("inf"), "u": u0.copy()}
 
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+    pool_cm = (
+        contextlib.nullcontext(None)
+        if use_gpu
+        else concurrent.futures.ProcessPoolExecutor(max_workers=workers)
+    )
+    with pool_cm as pool:
 
         def _objective_and_grad(u: np.ndarray) -> tuple[float, np.ndarray]:
             t0 = time.perf_counter()
@@ -657,15 +712,32 @@ def run_step_b_finetune(
             # 1. Self-consistent energies + envelope gradients on Train benchmark species.
             sp_e: dict[str, float] = {}
             sp_g: dict[str, np.ndarray] = {}
-            e_futs = [
-                pool.submit(_energy_worker, (sid, bundle["species"][sid], cand, auxbasis, grid_level))
-                for sid in train_sp_ids
-            ]
-            for fut in concurrent.futures.as_completed(e_futs):
-                sid, e_tot, g_vec, conv = fut.result()
-                if conv:
-                    sp_e[sid] = e_tot
-                    sp_g[sid] = g_vec
+            if use_gpu:
+                for sid in train_sp_ids:
+                    e_tot, g_vec, conv, _ = evaluate_species_energy_and_envelope_grad(
+                        bundle["species"][sid],
+                        cand,
+                        auxbasis=auxbasis,
+                        grid_level=grid_level,
+                        conv_tol=1.0e-9,
+                        use_gpu=True,
+                    )
+                    if conv:
+                        sp_e[sid] = e_tot
+                        sp_g[sid] = g_vec
+            else:
+                assert pool is not None
+                e_futs = [
+                    pool.submit(
+                        _energy_worker, (sid, bundle["species"][sid], cand, auxbasis, grid_level)
+                    )
+                    for sid in train_sp_ids
+                ]
+                for fut in concurrent.futures.as_completed(e_futs):
+                    sid, e_tot, g_vec, conv = fut.result()
+                    if conv:
+                        sp_e[sid] = e_tot
+                        sp_g[sid] = g_vec
 
             loss_e = 0.0
             grad_e = np.zeros(n_params, dtype=np.float64)
@@ -696,19 +768,43 @@ def run_step_b_finetune(
             grad_f = np.zeros(n_params, dtype=np.float64)
             f_rmses: list[float] = []
             if train_frames_sorted:
-                f_futs = [
-                    pool.submit(
-                        _force_worker,
-                        (fr["frame_id"], fr, cand, fr["ref_forces_eh_bohr"], auxbasis, grid_level),
-                    )
-                    for fr in train_frames_sorted
-                ]
-                for fut in concurrent.futures.as_completed(f_futs):
-                    _fid, res = fut.result()
-                    if res["converged"]:
-                        loss_f += float(res["force_mse"])
-                        grad_f += np.asarray(res["grad_force_mse_theta"], dtype=np.float64)
-                        f_rmses.append(float(res["force_rmse"]))
+                if use_gpu:
+                    for fr in train_frames_sorted:
+                        res = evaluate_frame_forces_and_adjoint_grad(
+                            fr,
+                            cand,
+                            fr["ref_forces_eh_bohr"],
+                            auxbasis=auxbasis,
+                            grid_level=grid_level,
+                            conv_tol=1.0e-10,
+                            use_gpu=True,
+                        )
+                        if res["converged"]:
+                            loss_f += float(res["force_mse"])
+                            grad_f += np.asarray(res["grad_force_mse_theta"], dtype=np.float64)
+                            f_rmses.append(float(res["force_rmse"]))
+                else:
+                    assert pool is not None
+                    f_futs = [
+                        pool.submit(
+                            _force_worker,
+                            (
+                                fr["frame_id"],
+                                fr,
+                                cand,
+                                fr["ref_forces_eh_bohr"],
+                                auxbasis,
+                                grid_level,
+                            ),
+                        )
+                        for fr in train_frames_sorted
+                    ]
+                    for fut in concurrent.futures.as_completed(f_futs):
+                        _fid, res = fut.result()
+                        if res["converged"]:
+                            loss_f += float(res["force_mse"])
+                            grad_f += np.asarray(res["grad_force_mse_theta"], dtype=np.float64)
+                            f_rmses.append(float(res["force_rmse"]))
                 if f_rmses:
                     loss_f /= len(f_rmses)
                     grad_f /= len(f_rmses)
@@ -815,6 +911,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prior-reg", type=float, default=5.0e-2)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument("--use-gpu", action="store_true")
     p.add_argument(
         "--skip-val-eval",
         action="store_true",
@@ -839,6 +936,7 @@ def main(argv: list[str] | None = None) -> int:
         max_iter=args.max_iter,
         workers=args.workers,
         checkpoint_out=ckpt_path,
+        use_gpu=args.use_gpu,
     )
     if not args.skip_val_eval:
         val_eval = evaluate_validation_suite(
@@ -847,6 +945,7 @@ def main(argv: list[str] | None = None) -> int:
             val_frames,
             grid_level=args.grid_level,
             workers=args.workers,
+            use_gpu=args.use_gpu,
         )
         out.update(val_eval)
     args.out.parent.mkdir(parents=True, exist_ok=True)

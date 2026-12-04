@@ -107,6 +107,7 @@ def run_single_shot_blind_eval(
     auxbasis: str = "def2-universal-jkfit",
     grid_level: int = 3,
     workers: int = 32,
+    use_gpu: bool = False,
 ) -> dict[str, Any]:
     """Execute one-time sealed blind-test evaluation across BH9, GMTKN55, and CC300."""
     if not unseal_blind_test:
@@ -127,15 +128,31 @@ def run_single_shot_blind_eval(
     tasks = [
         (sid, bundle["species"][sid], candidate, auxbasis, grid_level) for sid in blind_species_ids
     ]
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        futs = [pool.submit(_blind_species_worker, t) for t in tasks]
-        for fut in concurrent.futures.as_completed(futs):
-            sid, e_tot, conv, wall, pol = fut.result()
+    if use_gpu:
+        for sid, sp, cand, ab, gl in tasks:
+            pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
+            t0 = time.perf_counter()
+            try:
+                e_tot, _, conv = evaluate_rxn3c_energy_and_forces(
+                    sp, cand, auxbasis=ab, grid_level=gl, compute_forces=False, use_gpu=True
+                )
+            except Exception:
+                e_tot, conv = None, False
             conv_counts[pol][1] += 1
-            total_wall += wall
+            total_wall += time.perf_counter() - t0
             if conv and e_tot is not None:
                 conv_counts[pol][0] += 1
                 energies[sid] = e_tot
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_blind_species_worker, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                sid, e_tot, conv, wall, pol = fut.result()
+                conv_counts[pol][1] += 1
+                total_wall += wall
+                if conv and e_tot is not None:
+                    conv_counts[pol][0] += 1
+                    energies[sid] = e_tot
 
     by_ds: dict[str, list[float]] = defaultdict(list)
     by_ds_spin: dict[str, list[float]] = defaultdict(list)
@@ -205,10 +222,49 @@ def run_single_shot_blind_eval(
             blind_frames.sort(key=lambda fr: -len(fr["symbols"]))
             f_tasks = [(fr, candidate, auxbasis, grid_level) for fr in blind_frames]
             f_recs = []
-            with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-                futs = [pool.submit(_blind_cc300_worker, t) for t in f_tasks]
-                for fut in concurrent.futures.as_completed(futs):
-                    f_recs.append(fut.result())
+            if use_gpu:
+                for fr, cand, ab, gl in f_tasks:
+                    t0 = time.perf_counter()
+                    try:
+                        e_tot, forces, conv = evaluate_rxn3c_energy_and_forces(
+                            fr, cand, auxbasis=ab, grid_level=gl, compute_forces=True, use_gpu=True
+                        )
+                        if not conv or forces is None:
+                            f_recs.append(
+                                {
+                                    "frame_id": fr["frame_id"],
+                                    "converged": False,
+                                    "wall": time.perf_counter() - t0,
+                                }
+                            )
+                        else:
+                            diff = forces - np.asarray(fr["ref_forces_eh_bohr"], dtype=np.float64)
+                            f_recs.append(
+                                {
+                                    "frame_id": fr["frame_id"],
+                                    "path_id": fr["path_id"],
+                                    "role": fr.get("role", "unknown"),
+                                    "converged": True,
+                                    "pred_energy_eh": float(e_tot),
+                                    "ref_energy_eh": float(fr["ref_energy_eh"]),
+                                    "force_mse": float(np.mean(diff * diff)),
+                                    "force_mae": float(np.mean(np.abs(diff))),
+                                    "wall": time.perf_counter() - t0,
+                                }
+                            )
+                    except Exception:
+                        f_recs.append(
+                            {
+                                "frame_id": fr["frame_id"],
+                                "converged": False,
+                                "wall": time.perf_counter() - t0,
+                            }
+                        )
+            else:
+                with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+                    futs = [pool.submit(_blind_cc300_worker, t) for t in f_tasks]
+                    for fut in concurrent.futures.as_completed(futs):
+                        f_recs.append(fut.result())
             ok_recs = [r for r in f_recs if r.get("converged")]
             mses = [r["force_mse"] for r in ok_recs]
             maes = [r["force_mae"] for r in ok_recs]
@@ -256,6 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument("--use-gpu", action="store_true")
     args = p.parse_args(argv)
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
@@ -283,6 +340,7 @@ def main(argv: list[str] | None = None) -> int:
         cc300_labels=cc300_labels,
         grid_level=args.grid_level,
         workers=args.workers,
+        use_gpu=args.use_gpu,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")

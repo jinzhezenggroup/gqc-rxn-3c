@@ -1030,6 +1030,7 @@ def replay_candidate_scf(
     auxbasis: str = "def2-universal-jkfit",
     grid_level: int = 3,
     workers: int = 16,
+    use_gpu: bool = False,
 ) -> dict[str, Any]:
     """Run full self-consistent SCF replay strictly on validation species/reactions."""
     _, val_rxns, _ = select_train_val_data(bundle)
@@ -1047,23 +1048,38 @@ def replay_candidate_scf(
     total_wall = 0.0
     done = 0
 
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        futs = [pool.submit(_replay_worker, t) for t in tasks]
-        for fut in concurrent.futures.as_completed(futs):
-            sid, e_tot, conv, wall, pol = fut.result()
-            conv_counts[pol][1] += 1
-            total_wall += wall
-            done += 1
-            if conv and e_tot is not None:
-                conv_counts[pol][0] += 1
-                energies[sid] = e_tot
-            if done % 100 == 0 or done == len(tasks):
-                print(
-                    f"[m1_replay rank={candidate.get('rank')}] {done}/{len(tasks)} "
-                    f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
-                    f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
-                    flush=True,
+    def _record(sid: str, e_tot: float | None, conv: bool, wall: float, pol: str) -> None:
+        nonlocal total_wall, done
+        conv_counts[pol][1] += 1
+        total_wall += wall
+        done += 1
+        if conv and e_tot is not None:
+            conv_counts[pol][0] += 1
+            energies[sid] = e_tot
+        if done % 50 == 0 or done == len(tasks):
+            print(
+                f"[m1_replay rank={candidate.get('rank')}] {done}/{len(tasks)} "
+                f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                flush=True,
+            )
+
+    if use_gpu:
+        for sid, sp, cand, ab, gl in tasks:
+            pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
+            t0 = time.perf_counter()
+            try:
+                e_tot, _, conv = evaluate_rxn3c_energy_and_forces(
+                    sp, cand, auxbasis=ab, grid_level=gl, compute_forces=False, use_gpu=True
                 )
+                _record(sid, e_tot if conv else None, conv, time.perf_counter() - t0, pol)
+            except Exception:
+                _record(sid, None, False, time.perf_counter() - t0, pol)
+    else:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_replay_worker, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                _record(*fut.result())
 
     kept_val: list[dict[str, Any]] = []
     errs: list[float] = []
@@ -1129,6 +1145,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p_rep.add_argument("--out", type=Path, required=True)
     p_rep.add_argument("--workers", type=int, default=32)
     p_rep.add_argument("--grid-level", type=int, default=3)
+    p_rep.add_argument("--use-gpu", action="store_true")
+    p_rep.add_argument("--max-candidates", type=int, default=3)
 
     return parser
 
@@ -1191,10 +1209,16 @@ def main(argv: list[str] | None = None) -> int:
         bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
         screen = json.loads(args.screen_json.read_text(encoding="utf-8"))
         replays = []
-        candidates = screen.get("top_candidates") or screen.get("overall_best_all_grid", [])[:3]
+        candidates = (
+            screen.get("top_candidates") or screen.get("overall_best_all_grid", [])
+        )[: args.max_candidates]
         for cand in candidates:
             rep = replay_candidate_scf(
-                bundle, cand, grid_level=args.grid_level, workers=args.workers
+                bundle,
+                cand,
+                grid_level=args.grid_level,
+                workers=args.workers,
+                use_gpu=args.use_gpu,
             )
             replays.append(rep)
             vm = rep["val_metrics"]
@@ -1205,14 +1229,14 @@ def main(argv: list[str] | None = None) -> int:
                 f"UKS_conv={rep['scf_convergence']['uks']['rate']:.4f}",
                 flush=True,
             )
-        out = {
-            "schema": "gqc-rxn.m1-scf-replay.v1",
-            "bundle_version": bundle["version"],
-            "basis": screen["basis"],
-            "replays": replays,
-        }
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+            out = {
+                "schema": "gqc-rxn.m1-scf-replay.v1",
+                "bundle_version": bundle["version"],
+                "basis": screen["basis"],
+                "replays": replays,
+            }
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         return 0
 
     return 1
