@@ -911,6 +911,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prior-reg", type=float, default=5.0e-2)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument("--max-train-atoms", type=int, default=999)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument(
         "--skip-val-eval",
@@ -935,6 +936,7 @@ def main(argv: list[str] | None = None) -> int:
         prior_reg=args.prior_reg,
         max_iter=args.max_iter,
         workers=args.workers,
+        max_train_species_atoms=args.max_train_atoms,
         checkpoint_out=ckpt_path,
         use_gpu=args.use_gpu,
     )
