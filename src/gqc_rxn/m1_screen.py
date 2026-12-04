@@ -131,7 +131,7 @@ def _compute_d4_basis(
         row: list[float] = []
         for s6, s8, s9 in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)):
             d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=(s9 != 0.0))
-            d4.set_param({"s6": s6, "s8": s8, "s9": s9, "a1": a1, "a2": a2})
+            d4.set_param(s6=s6, s8=s8, s9=s9, a1=a1, a2=a2)
             res = d4.get_dispersion()
             row.append(float(res["energy"]))
         out.append(row)
@@ -866,13 +866,11 @@ def evaluate_rxn3c_energy_and_forces(
     s8 = float(Fraction(candidate["d4_s8"]))
     d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
     d4.set_param(
-        {
-            "s6": 1.0,
-            "s8": s8,
-            "s9": 1.0,
-            "a1": float(candidate["d4_a1"]),
-            "a2": float(candidate["d4_a2"]),
-        }
+        s6=1.0,
+        s8=s8,
+        s9=1.0,
+        a1=float(candidate["d4_a1"]),
+        a2=float(candidate["d4_a2"]),
     )
     d4_res = d4.get_dispersion(grad=compute_forces)
     e_d4 = float(d4_res["energy"])
