@@ -1,0 +1,60 @@
+{
+  "method": "wb97mv-tzvpd-gpu4pyscf",
+  "rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "method": "wb97mv-tzvpd-gpu4pyscf",
+      "cold_seconds": 82.6892557553947,
+      "warm_median_seconds": 82.6892557553947,
+      "samples_seconds": [
+        82.6892557553947
+      ],
+      "energy_hartree": -799.9341720332416
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "method": "wb97mv-tzvpd-gpu4pyscf",
+      "cold_seconds": 224.06349485740066,
+      "warm_median_seconds": 224.06349485740066,
+      "samples_seconds": [
+        224.06349485740066
+      ],
+      "energy_hartree": -1452.5054908687648
+    },
+    {
+      "species_id": "BH9::BH9_02_19P",
+      "n_atoms": 59,
+      "method": "wb97mv-tzvpd-gpu4pyscf",
+      "cold_seconds": 289.1502429507673,
+      "warm_median_seconds": 289.1502429507673,
+      "samples_seconds": [
+        289.1502429507673
+      ],
+      "energy_hartree": -1101.4668833836108
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "method": "wb97mv-tzvpd-gpu4pyscf",
+      "cold_seconds": 353.1459438242018,
+      "warm_median_seconds": 353.1459438242018,
+      "samples_seconds": [
+        353.1459438242018
+      ],
+      "energy_hartree": -1311.100410454947
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "method": "wb97mv-tzvpd-gpu4pyscf",
+      "cold_seconds": 457.152765031904,
+      "warm_median_seconds": 457.152765031904,
+      "samples_seconds": [
+        457.152765031904
+      ],
+      "energy_hartree": -1219.5930142426168
+    }
+  ]
+}
