@@ -1,0 +1,598 @@
+{
+  "bh9_observable_breakdown": {
+    "barrier": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.6135828493618236,
+          "max_abs_kcal_mol": 22.614886524613304,
+          "md_kcal_mol": 1.657496286812437,
+          "n_eval": 518,
+          "n_total": 518,
+          "rmse_kcal_mol": 3.6346823020797068
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.3148571955699997,
+          "max_abs_kcal_mol": 18.025298796637912,
+          "md_kcal_mol": 3.1008259841972676,
+          "n_eval": 278,
+          "n_total": 278,
+          "rmse_kcal_mol": 4.22116731153357
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.8012733983373523,
+          "max_abs_kcal_mol": 22.614886524613304,
+          "md_kcal_mol": -0.014360612658325363,
+          "n_eval": 240,
+          "n_total": 240,
+          "rmse_kcal_mol": 2.8060795094371223
+        }
+      },
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.7815029759020042,
+          "max_abs_kcal_mol": 22.829994234026152,
+          "md_kcal_mol": 1.95006323118796,
+          "n_eval": 270,
+          "n_total": 270,
+          "rmse_kcal_mol": 3.8662842327379505
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.664800710596,
+          "max_abs_kcal_mol": 12.087462778654256,
+          "md_kcal_mol": 3.4756183924050315,
+          "n_eval": 154,
+          "n_total": 154,
+          "rmse_kcal_mol": 4.499953470659049
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.6088490867392855,
+          "max_abs_kcal_mol": 22.829994234026152,
+          "md_kcal_mol": -0.07524275870366921,
+          "n_eval": 116,
+          "n_total": 116,
+          "rmse_kcal_mol": 2.812481427952524
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.7362366258336857,
+          "max_abs_kcal_mol": 49.04039037292703,
+          "md_kcal_mol": 2.9547027775275425,
+          "n_eval": 110,
+          "n_total": 110,
+          "rmse_kcal_mol": 7.333340169533677
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 4.031830331196881,
+          "max_abs_kcal_mol": 13.131440555850858,
+          "md_kcal_mol": 3.873642728878649,
+          "n_eval": 64,
+          "n_total": 64,
+          "rmse_kcal_mol": 4.8428790312775005
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.3249758183718483,
+          "max_abs_kcal_mol": 49.04039037292703,
+          "md_kcal_mol": 1.6761776278216556,
+          "n_eval": 46,
+          "n_total": 46,
+          "rmse_kcal_mol": 9.796343635442453
+        }
+      }
+    },
+    "reaction_energy": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.564631974230363,
+          "max_abs_kcal_mol": 21.98738788507677,
+          "md_kcal_mol": -1.6585022322623941,
+          "n_eval": 259,
+          "n_total": 259,
+          "rmse_kcal_mol": 3.535124523117934
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.9075173930988996,
+          "max_abs_kcal_mol": 15.347020658303293,
+          "md_kcal_mol": -2.261792127215725,
+          "n_eval": 139,
+          "n_total": 139,
+          "rmse_kcal_mol": 3.7295829440726065
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.167456364040974,
+          "max_abs_kcal_mol": 21.98738788507677,
+          "md_kcal_mol": -0.9596914372747865,
+          "n_eval": 120,
+          "n_total": 120,
+          "rmse_kcal_mol": 3.2955647402093007
+        }
+      },
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.695929733587722,
+          "max_abs_kcal_mol": 22.830256077397216,
+          "md_kcal_mol": -1.6284787795254654,
+          "n_eval": 135,
+          "n_total": 135,
+          "rmse_kcal_mol": 3.6766523782079923
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.0921951146751585,
+          "max_abs_kcal_mol": 11.413474043333025,
+          "md_kcal_mol": -2.7465909824181387,
+          "n_eval": 77,
+          "n_total": 77,
+          "rmse_kcal_mol": 3.694375670470037
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.1698532793854364,
+          "max_abs_kcal_mol": 22.830256077397216,
+          "md_kcal_mol": -0.14408844120243416,
+          "n_eval": 58,
+          "n_total": 58,
+          "rmse_kcal_mol": 3.6529903270057136
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.890819989434706,
+          "max_abs_kcal_mol": 11.5625282424038,
+          "md_kcal_mol": -2.1607866103673015,
+          "n_eval": 55,
+          "n_total": 55,
+          "rmse_kcal_mol": 3.5337085001877933
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.2342897131390824,
+          "max_abs_kcal_mol": 11.5625282424038,
+          "md_kcal_mol": -3.197686852554951,
+          "n_eval": 32,
+          "n_total": 32,
+          "rmse_kcal_mol": 3.9346067869806016
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.412949069498181,
+          "max_abs_kcal_mol": 6.112877836980443,
+          "md_kcal_mol": -0.7181427951497019,
+          "n_eval": 23,
+          "n_total": 23,
+          "rmse_kcal_mol": 2.8846979259801673
+        }
+      }
+    }
+  },
+  "bundle_version": "2026-12-04-v1",
+  "method": "wB97X-3c",
+  "metrics_by_dataset": {
+    "BH76": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.034115502503566,
+          "max_abs_kcal_mol": 8.014945538009293,
+          "md_kcal_mol": -0.510572410639077,
+          "n_eval": 76,
+          "n_total": 76,
+          "rmse_kcal_mol": 2.585248145504261
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.423054735259073,
+          "max_abs_kcal_mol": 5.1092390013982225,
+          "md_kcal_mol": -0.717139016819192,
+          "n_eval": 20,
+          "n_total": 20,
+          "rmse_kcal_mol": 2.898693679935832
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.895208633662314,
+          "max_abs_kcal_mol": 8.014945538009293,
+          "md_kcal_mol": -0.4367986227176072,
+          "n_eval": 56,
+          "n_total": 56,
+          "rmse_kcal_mol": 2.4636576503288112
+        }
+      }
+    },
+    "BH9": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.5972658909846698,
+          "max_abs_kcal_mol": 22.614886524613304,
+          "md_kcal_mol": 0.5521634471208267,
+          "n_eval": 777,
+          "n_total": 777,
+          "rmse_kcal_mol": 3.6018021539248317
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.1790772614129663,
+          "max_abs_kcal_mol": 18.025298796637912,
+          "md_kcal_mol": 1.3132866137262704,
+          "n_eval": 417,
+          "n_total": 417,
+          "rmse_kcal_mol": 4.063918301370258
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.9233343869052262,
+          "max_abs_kcal_mol": 22.614886524613304,
+          "md_kcal_mol": -0.329470887530479,
+          "n_eval": 360,
+          "n_total": 360,
+          "rmse_kcal_mol": 2.978193601468098
+        }
+      },
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.7529785617972435,
+          "max_abs_kcal_mol": 22.830256077397216,
+          "md_kcal_mol": 0.757215894283485,
+          "n_eval": 405,
+          "n_total": 405,
+          "rmse_kcal_mol": 3.804124088705951
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.4739321786223862,
+          "max_abs_kcal_mol": 12.087462778654256,
+          "md_kcal_mol": 1.4015486007973081,
+          "n_eval": 231,
+          "n_total": 231,
+          "rmse_kcal_mol": 4.248433988767852
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.7958504842880025,
+          "max_abs_kcal_mol": 22.830256077397216,
+          "md_kcal_mol": -0.09819131953659088,
+          "n_eval": 174,
+          "n_total": 174,
+          "rmse_kcal_mol": 3.1179289009615045
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.454431080367359,
+          "max_abs_kcal_mol": 49.04039037292703,
+          "md_kcal_mol": 1.2495396482292613,
+          "n_eval": 165,
+          "n_total": 165,
+          "rmse_kcal_mol": 6.325684464901588
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.765983458510948,
+          "max_abs_kcal_mol": 13.131440555850858,
+          "md_kcal_mol": 1.5165328684007822,
+          "n_eval": 96,
+          "n_total": 96,
+          "rmse_kcal_mol": 4.560266263839149
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 3.0209669020806262,
+          "max_abs_kcal_mol": 49.04039037292703,
+          "md_kcal_mol": 0.8780708201645365,
+          "n_eval": 69,
+          "n_total": 69,
+          "rmse_kcal_mol": 8.170234173949197
+        }
+      }
+    },
+    "BHDIV10": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.0782922269743518,
+          "max_abs_kcal_mol": 3.247372999902126,
+          "md_kcal_mol": 0.764760071758432,
+          "n_eval": 10,
+          "n_total": 10,
+          "rmse_kcal_mol": 1.5328666594407716
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.0782922269743518,
+          "max_abs_kcal_mol": 3.247372999902126,
+          "md_kcal_mol": 0.764760071758432,
+          "n_eval": 10,
+          "n_total": 10,
+          "rmse_kcal_mol": 1.5328666594407716
+        }
+      }
+    },
+    "BHPERI": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.5688509068547907,
+          "max_abs_kcal_mol": 10.559436446214477,
+          "md_kcal_mol": 2.5688509068547907,
+          "n_eval": 26,
+          "n_total": 26,
+          "rmse_kcal_mol": 3.2708257400797502
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.5688509068547907,
+          "max_abs_kcal_mol": 10.559436446214477,
+          "md_kcal_mol": 2.5688509068547907,
+          "n_eval": 26,
+          "n_total": 26,
+          "rmse_kcal_mol": 3.2708257400797502
+        }
+      }
+    },
+    "INV24": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.2450025508211007,
+          "max_abs_kcal_mol": 5.328905632706078,
+          "md_kcal_mol": 1.089683389090632,
+          "n_eval": 24,
+          "n_total": 24,
+          "rmse_kcal_mol": 2.731730990235188
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.2450025508211007,
+          "max_abs_kcal_mol": 5.328905632706078,
+          "md_kcal_mol": 1.089683389090632,
+          "n_eval": 24,
+          "n_total": 24,
+          "rmse_kcal_mol": 2.731730990235188
+        }
+      }
+    },
+    "PX13": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.3321712934717973,
+          "max_abs_kcal_mol": 4.915466509796966,
+          "md_kcal_mol": -1.9553419409083714,
+          "n_eval": 13,
+          "n_total": 13,
+          "rmse_kcal_mol": 2.757758131566609
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 2.3321712934717973,
+          "max_abs_kcal_mol": 4.915466509796966,
+          "md_kcal_mol": -1.9553419409083714,
+          "n_eval": 13,
+          "n_total": 13,
+          "rmse_kcal_mol": 2.757758131566609
+        }
+      }
+    },
+    "RSE43": {
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.0881374979416731,
+          "max_abs_kcal_mol": 2.6657618737529774,
+          "md_kcal_mol": -1.034289719597736,
+          "n_eval": 30,
+          "n_total": 30,
+          "rmse_kcal_mol": 1.2494849753327355
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.0881374979416731,
+          "max_abs_kcal_mol": 2.6657618737529774,
+          "md_kcal_mol": -1.034289719597736,
+          "n_eval": 30,
+          "n_total": 30,
+          "rmse_kcal_mol": 1.2494849753327355
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.6321722807182673,
+          "max_abs_kcal_mol": 2.774205867581287,
+          "md_kcal_mol": -0.5537536940785702,
+          "n_eval": 13,
+          "n_total": 13,
+          "rmse_kcal_mol": 0.9233029356067198
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.6321722807182673,
+          "max_abs_kcal_mol": 2.774205867581287,
+          "md_kcal_mol": -0.5537536940785702,
+          "n_eval": 13,
+          "n_total": 13,
+          "rmse_kcal_mol": 0.9233029356067198
+        }
+      }
+    },
+    "S66x8": {
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.2329997345895643,
+          "max_abs_kcal_mol": 1.4430641903572252,
+          "md_kcal_mol": -0.027193780592207662,
+          "n_eval": 368,
+          "n_total": 368,
+          "rmse_kcal_mol": 0.30528568553838975
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.2329997345895643,
+          "max_abs_kcal_mol": 1.4430641903572252,
+          "md_kcal_mol": -0.027193780592207662,
+          "n_eval": 368,
+          "n_total": 368,
+          "rmse_kcal_mol": 0.30528568553838975
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.25186808714280173,
+          "max_abs_kcal_mol": 1.1463234730726253,
+          "md_kcal_mol": -0.13262007712196489,
+          "n_eval": 160,
+          "n_total": 160,
+          "rmse_kcal_mol": 0.32308934115560706
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 0.25186808714280173,
+          "max_abs_kcal_mol": 1.1463234730726253,
+          "md_kcal_mol": -0.13262007712196489,
+          "n_eval": 160,
+          "n_total": 160,
+          "rmse_kcal_mol": 0.32308934115560706
+        }
+      }
+    },
+    "SIE4x4": {
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 6.306894102365707,
+          "max_abs_kcal_mol": 8.435487711599439,
+          "md_kcal_mol": 6.306894102365707,
+          "n_eval": 8,
+          "n_total": 8,
+          "rmse_kcal_mol": 6.5116394948009315
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 6.306894102365707,
+          "max_abs_kcal_mol": 8.435487711599439,
+          "md_kcal_mol": 6.306894102365707,
+          "n_eval": 8,
+          "n_total": 8,
+          "rmse_kcal_mol": 6.5116394948009315
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.591586919841172,
+          "max_abs_kcal_mol": 11.137024172382091,
+          "md_kcal_mol": 8.591586919841172,
+          "n_eval": 4,
+          "n_total": 4,
+          "rmse_kcal_mol": 8.905409806642078
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.591586919841172,
+          "max_abs_kcal_mol": 11.137024172382091,
+          "md_kcal_mol": 8.591586919841172,
+          "n_eval": 4,
+          "n_total": 4,
+          "rmse_kcal_mol": 8.905409806642078
+        }
+      }
+    },
+    "W4-17": {
+      "train": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.482517540363332,
+          "max_abs_kcal_mol": 53.11052949687968,
+          "md_kcal_mol": -4.410249322292195,
+          "n_eval": 136,
+          "n_total": 136,
+          "rmse_kcal_mol": 12.407038508362696
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.482517540363332,
+          "max_abs_kcal_mol": 53.11052949687968,
+          "md_kcal_mol": -4.410249322292195,
+          "n_eval": 136,
+          "n_total": 136,
+          "rmse_kcal_mol": 12.407038508362696
+        }
+      },
+      "val": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.626049462653041,
+          "max_abs_kcal_mol": 59.33123319017329,
+          "md_kcal_mol": -5.2527647847745875,
+          "n_eval": 58,
+          "n_total": 58,
+          "rmse_kcal_mol": 13.678203392903226
+        },
+        "uks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 8.626049462653041,
+          "max_abs_kcal_mol": 59.33123319017329,
+          "md_kcal_mol": -5.2527647847745875,
+          "n_eval": 58,
+          "n_total": 58,
+          "rmse_kcal_mol": 13.678203392903226
+        }
+      }
+    },
+    "WCPT18": {
+      "blind_test": {
+        "all": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.8067209933398045,
+          "max_abs_kcal_mol": 8.423936998218707,
+          "md_kcal_mol": 0.7111601058927811,
+          "n_eval": 18,
+          "n_total": 18,
+          "rmse_kcal_mol": 2.574215754142676
+        },
+        "rks": {
+          "coverage": 1.0,
+          "mae_kcal_mol": 1.8067209933398045,
+          "max_abs_kcal_mol": 8.423936998218707,
+          "md_kcal_mol": 0.7111601058927811,
+          "n_eval": 18,
+          "n_total": 18,
+          "rmse_kcal_mol": 2.574215754142676
+        }
+      }
+    }
+  },
+  "schema": "gqc-rxn.baseline-summary.v1",
+  "species_scf_convergence": {
+    "rks": {
+      "converged": 2242,
+      "rate": 1.0,
+      "total": 2242
+    },
+    "uks": {
+      "converged": 755,
+      "rate": 1.0,
+      "total": 755
+    }
+  },
+  "total_species_wall_seconds": 9408.396703276783
+}
