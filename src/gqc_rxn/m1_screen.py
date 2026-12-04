@@ -272,9 +272,10 @@ def _extract_one_species(
                 ta, tb = rho_a[-1], rho_b[-1]
 
             for wi, om in enumerate(omegas):
-                xc_basis[wi] += evaluate_b97m_rsh_basis_integrals(
+                b_int = evaluate_b97m_rsh_basis_integrals(
                     ra, rb, saa, sbb, ta, tb, w_blk, omega=float(om)
                 )
+                xc_basis[wi] += np.concatenate([b_int["x"], b_int["ss"], b_int["os"]])
 
         d4_basis = _compute_d4_basis(mol)
         srb_basis = _compute_srb_basis(sp)
