@@ -756,7 +756,7 @@ def build_pyscf_rxn3c_calculator(
     """Attach exact ``GQC-Rxn-3c`` custom RSH XC to a PySCF/GPU4PySCF DF-RKS/UKS object."""
     from pyscf import dft
 
-    omega = float(Fraction(candidate["omega"]))
+    range_omega = float(Fraction(candidate["omega"]))
     c_x_sr = float(Fraction(candidate["c_x_sr"]))
     c_x = np.array([float(Fraction(v)) for v in candidate["c_x"]], dtype=np.float64)
     c_ss = np.array([float(Fraction(v)) for v in candidate["c_ss"]], dtype=np.float64)
@@ -768,9 +768,10 @@ def build_pyscf_rxn3c_calculator(
         spin: int = 0,
         relativity: int = 0,
         deriv: int = 1,
-        omega_arg: Any = None,
+        omega: Any = None,
         verbose: Any = None,
     ) -> tuple[Any, tuple[Any, ...], None, None]:
+        eff_omega = range_omega if omega is None else float(omega)
         if spin == 0:
             ra = 0.5 * rho[0]
             rb = ra
@@ -785,7 +786,7 @@ def build_pyscf_rxn3c_calculator(
                 sbb,
                 ta,
                 tb,
-                omega=omega,
+                omega=eff_omega,
                 c_x=c_x,
                 c_ss=c_ss,
                 c_os=c_os,
@@ -809,7 +810,7 @@ def build_pyscf_rxn3c_calculator(
             sbb,
             ta,
             tb,
-            omega=omega,
+            omega=eff_omega,
             c_x=c_x,
             c_ss=c_ss,
             c_os=c_os,
@@ -833,7 +834,7 @@ def build_pyscf_rxn3c_calculator(
         mf = (dft.RKS if mol.spin == 0 else dft.UKS)(mol).density_fit(auxbasis=auxbasis)
 
     # PySCF RSH convention: rsh=(omega, alpha=c_LR, beta=c_SR - c_LR), hyb=c_SR.
-    mf.define_xc_(_eval_xc, xctype="MGGA", hyb=c_x_sr, rsh=(omega, 1.0, c_x_sr - 1.0))
+    mf.define_xc_(_eval_xc, xctype="MGGA", hyb=c_x_sr, rsh=(range_omega, 1.0, c_x_sr - 1.0))
     mf._numint.libxc.is_hybrid_xc = lambda *args, **kwargs: True
     mf.grids.level = grid_level
     mf.conv_tol = 1.0e-9
