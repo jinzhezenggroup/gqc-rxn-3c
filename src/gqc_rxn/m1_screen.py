@@ -946,6 +946,13 @@ def evaluate_rxn3c_energy_and_forces(
     """Evaluate total self-consistent ``GQC-Rxn-3c`` energy (Eh) and optional forces (Eh/bohr)."""
     from pyscf.dispersion import dftd4
 
+    if use_gpu and compute_forces:
+        # gpu4pyscf.grad.rks.get_exc_full_response instantiates a fresh NumInt()
+        # that ignores instance-level eval_xc_eff hooks; keep GPU path energy-only.
+        raise NotImplementedError(
+            "Custom GQC-Rxn-3c forces with grid_response=True require CPU PySCF (use_gpu=False)"
+        )
+
     mol = _species_to_pyscf_mol(sp, basis=str(candidate["basis"]))
     mf = build_pyscf_rxn3c_calculator(
         mol, candidate, auxbasis=auxbasis, grid_level=grid_level, use_gpu=use_gpu
