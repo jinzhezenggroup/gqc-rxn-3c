@@ -373,6 +373,126 @@ def run_generativeqc_baseline(
     return results
 
 
+def run_gpu4pyscf_wb97mv_baseline(
+    bundle: dict[str, Any],
+    *,
+    basis: str = "def2-tzvpd",
+    auxbasis: str = "def2-universal-jkfit",
+    checkpoint_path: Path,
+    shard_index: int = 0,
+    shard_count: int = 1,
+    grid_level: int = 3,
+    nlcgrid_level: int = 1,
+) -> dict[str, dict[str, Any]]:
+    """Run GPU4PySCF DF-wB97M-V/def2-TZVPD across a shard of species on RTX 5090.
+
+    Matches GenerativeQC's ``wb97m-v/def2-TZVPD`` physics (explicit RKS/UKS spin
+    separation, SG-3/level-3 XC grid, VV10 NLC grid) while using GPU DF-JK and
+    atomic-density guesses for ~20x higher throughput on large 30-100 atom BH9 species.
+    """
+    from gpu4pyscf.dft import rks as gpu_rks
+    from gpu4pyscf.dft import uks as gpu_uks
+    from pyscf import gto
+
+    results = load_checkpoint(checkpoint_path)
+    species = bundle["species"]
+    all_ids = sorted(species)
+    shard_ids = [sid for idx, sid in enumerate(all_ids) if idx % shard_count == shard_index]
+    pending_ids = [sid for sid in shard_ids if sid not in results]
+    pending_ids.sort(key=lambda s: len(species[s]["symbols"]))
+
+    done_since_save = 0
+    for sid in pending_ids:
+        sp = species[sid]
+        charge = int(sp["charge"])
+        mult = int(sp["multiplicity"])
+        spin_pol = "rks" if mult == 1 else "uks"
+        atoms = [
+            (sym, (float(x), float(y), float(z)))
+            for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+        ]
+
+        t0 = time.perf_counter()
+        try:
+            mol = gto.M(
+                atom=atoms,
+                basis=basis,
+                charge=charge,
+                spin=mult - 1,
+                unit="Angstrom",
+                verbose=0,
+            )
+            mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                auxbasis=auxbasis
+            )
+            mf.xc = "HYB_MGGA_XC_WB97M_V"
+            mf.grids.level = grid_level
+            mf.nlcgrids.level = nlcgrid_level
+            mf.conv_tol = 1.0e-9
+            mf.max_cycle = 120
+            energy = float(mf.kernel())
+            if not mf.converged:
+                mf_cpu = mf.to_cpu().newton()
+                energy = float(mf_cpu.kernel())
+                ok = bool(mf_cpu.converged) and bool(np.isfinite(energy))
+            else:
+                ok = bool(np.isfinite(energy))
+            elapsed = time.perf_counter() - t0
+            rec = SpeciesEvalRecord(
+                species_id=sid,
+                energy_hartree=energy if ok else None,
+                converged=ok,
+                wall_seconds=elapsed,
+                spin_policy=spin_pol,
+                error=None if ok else "scf_not_converged",
+            )
+        except Exception as exc:
+            rec = SpeciesEvalRecord(
+                species_id=sid,
+                energy_hartree=None,
+                converged=False,
+                wall_seconds=time.perf_counter() - t0,
+                spin_policy=spin_pol,
+                error=f"{type(exc).__name__}: {exc}",
+            )
+        results[sid] = asdict(rec)
+        done_since_save += 1
+        if done_since_save >= 15:
+            save_checkpoint(
+                checkpoint_path,
+                method=f"wB97M-V/{basis}",
+                bundle_version=bundle["version"],
+                species_results=results,
+                metadata={
+                    "engine": "gpu4pyscf-df",
+                    "auxbasis": auxbasis,
+                    "shard_index": shard_index,
+                    "shard_count": shard_count,
+                },
+            )
+            ok_cnt = sum(1 for v in results.values() if v.get("converged"))
+            print(
+                f"[wb97mv-df] shard={shard_index}/{shard_count} "
+                f"{len(results)}/{len(shard_ids)} ({ok_cnt} conv)",
+                flush=True,
+            )
+            done_since_save = 0
+
+    save_checkpoint(
+        checkpoint_path,
+        method=f"wB97M-V/{basis}",
+        bundle_version=bundle["version"],
+        species_results=results,
+        metadata={
+            "engine": "gpu4pyscf-df",
+            "auxbasis": auxbasis,
+            "shard_index": shard_index,
+            "shard_count": shard_count,
+        },
+    )
+    return results
+
+
 def summarize_baseline_results(
     bundle: dict[str, Any],
     species_results: dict[str, dict[str, Any]],
@@ -507,7 +627,14 @@ def _cli() -> None:
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument(
         "--runner",
-        choices=("gxtb", "xtbloom", "gqc-r2scan3c", "gqc-wb97mv-tzvpd", "summarize"),
+        choices=(
+            "gxtb",
+            "xtbloom",
+            "gqc-r2scan3c",
+            "gqc-wb97mv-tzvpd",
+            "gpu4pyscf-wb97mv-tzvpd",
+            "summarize",
+        ),
         required=True,
     )
     parser.add_argument("--checkpoint", type=Path, required=True)
@@ -557,6 +684,15 @@ def _cli() -> None:
             shard_count=args.shard_count,
         )
         method_name = "GenerativeQC-wB97M-V/def2-TZVPD"
+    elif args.runner == "gpu4pyscf-wb97mv-tzvpd":
+        res = run_gpu4pyscf_wb97mv_baseline(
+            bundle,
+            basis=args.basis or "def2-tzvpd",
+            checkpoint_path=args.checkpoint,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+        )
+        method_name = "wB97M-V/def2-TZVPD"
     else:
         res = {}
         sources = args.merge_shards or [args.checkpoint]
