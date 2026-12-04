@@ -1,0 +1,65 @@
+{
+  "method": "gqc-r2scan3c",
+  "rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "method": "gqc-r2scan3c",
+      "cold_seconds": 15.697844672948122,
+      "warm_median_seconds": 14.228922102600336,
+      "samples_seconds": [
+        15.697844672948122,
+        14.228922102600336
+      ],
+      "energy_hartree": -799.7309902785969
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "method": "gqc-r2scan3c",
+      "cold_seconds": 56.31599870696664,
+      "warm_median_seconds": 56.33454052358866,
+      "samples_seconds": [
+        56.31599870696664,
+        56.33454052358866
+      ],
+      "energy_hartree": -1452.1414820199311
+    },
+    {
+      "species_id": "BH9::BH9_02_19P",
+      "n_atoms": 59,
+      "method": "gqc-r2scan3c",
+      "cold_seconds": 59.02216112613678,
+      "warm_median_seconds": 59.03405253589153,
+      "samples_seconds": [
+        59.02216112613678,
+        59.03405253589153
+      ],
+      "energy_hartree": -1101.231281329496
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "method": "gqc-r2scan3c",
+      "cold_seconds": 58.37833874300122,
+      "warm_median_seconds": 58.37940423563123,
+      "samples_seconds": [
+        58.37833874300122,
+        58.37940423563123
+      ],
+      "energy_hartree": -1310.8087900415076
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "method": "gqc-r2scan3c",
+      "cold_seconds": 26.69505535811186,
+      "warm_median_seconds": 26.63640722259879,
+      "samples_seconds": [
+        26.69505535811186,
+        26.63640722259879
+      ],
+      "energy_hartree": -1219.4453341475637
+    }
+  ]
+}
