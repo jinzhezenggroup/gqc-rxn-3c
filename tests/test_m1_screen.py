@@ -95,9 +95,9 @@ def _make_synthetic_bundle() -> tuple[dict, dict]:
                 "observable": obs,
                 "reference_kcal_mol": ref,
                 "stoichiometry": [
-                    {"species_id": f"SP::{i}", "coeff": -1.0},
-                    {"species_id": f"SP::{j}", "coeff": -0.5},
-                    {"species_id": f"SP::{k}", "coeff": 1.0},
+                    [f"SP::{i}", -1.0],
+                    [f"SP::{j}", -0.5],
+                    [f"SP::{k}", 1.0],
                 ],
             }
         )
@@ -112,8 +112,8 @@ def _make_synthetic_bundle() -> tuple[dict, dict]:
             "observable": "barrier_fwd",
             "reference_kcal_mol": 10.0,
             "stoichiometry": [
-                {"species_id": "SP::12", "coeff": -1.0},
-                {"species_id": "SP::13", "coeff": 1.0},
+                ["SP::12", -1.0],
+                ["SP::13", 1.0],
             ],
         }
     )
@@ -149,7 +149,7 @@ def test_select_train_val_enforces_blind_lock() -> None:
                 "spin_policy": "rks",
                 "observable": "barrier_fwd",
                 "reference_kcal_mol": 5.0,
-                "stoichiometry": [{"species_id": "SP::0", "coeff": 1.0}],
+                "stoichiometry": [["SP::0", 1.0]],
             }
         ],
     }

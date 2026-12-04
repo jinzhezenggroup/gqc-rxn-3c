@@ -90,8 +90,8 @@ def select_train_val_data(
             val_rxns.append(rxn)
         else:
             raise ValueError(f"Unexpected split label {split!r}")
-        for item in rxn["stoichiometry"]:
-            used_species.add(item["species_id"])
+        for sid, _coeff in rxn["stoichiometry"]:
+            used_species.add(str(sid))
 
     if not train_rxns or not val_rxns:
         raise RuntimeError("Empty train or val split in benchmark bundle")
@@ -516,17 +516,17 @@ def _assemble_rxn_arrays(
     for rxn in rxns:
         stoich = rxn["stoichiometry"]
         if any(
-            item["species_id"] not in features or not features[item["species_id"]].get("converged")
-            for item in stoich
+            str(sid) not in features or not features[str(sid)].get("converged")
+            for sid, _coef in stoich
         ):
             continue
 
         e_fixed_eh = 0.0
         row_eh = np.zeros(n_cols, dtype=np.float64)
 
-        for item in stoich:
-            coef = float(item["coeff"])
-            f = features[item["species_id"]]
+        for sid, coef_raw in stoich:
+            coef = float(coef_raw)
+            f = features[str(sid)]
             xc = np.asarray(f["xc_basis"][omega_idx], dtype=np.float64)
             d4 = f["d4_basis"][d4_idx]
             srb = np.asarray(f["srb_basis"], dtype=np.float64)
@@ -968,9 +968,7 @@ def replay_candidate_scf(
 ) -> dict[str, Any]:
     """Run full self-consistent SCF replay strictly on validation species/reactions."""
     _, val_rxns, _ = select_train_val_data(bundle)
-    val_species_ids = sorted(
-        {item["species_id"] for rxn in val_rxns for item in rxn["stoichiometry"]}
-    )
+    val_species_ids = sorted({str(sid) for rxn in val_rxns for sid, _coef in rxn["stoichiometry"]})
     tasks = [
         (sid, bundle["species"][sid], candidate, auxbasis, grid_level) for sid in val_species_ids
     ]
@@ -990,12 +988,10 @@ def replay_candidate_scf(
     kept_val: list[dict[str, Any]] = []
     errs: list[float] = []
     for rxn in val_rxns:
-        if any(item["species_id"] not in energies for item in rxn["stoichiometry"]):
+        if any(str(sid) not in energies for sid, _coef in rxn["stoichiometry"]):
             continue
         e_rxn = (
-            sum(
-                float(item["coeff"]) * energies[item["species_id"]] for item in rxn["stoichiometry"]
-            )
+            sum(float(coef) * energies[str(sid)] for sid, coef in rxn["stoichiometry"])
             * HARTREE_TO_KCAL_MOL
         )
         errs.append(e_rxn - float(rxn["reference_kcal_mol"]))
