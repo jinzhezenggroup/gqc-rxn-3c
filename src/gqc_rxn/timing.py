@@ -92,6 +92,7 @@ def time_method_on_panel(
     method: str,
     repeats: int = 3,
     basis: str | None = None,
+    candidate_path: Path | None = None,
     gxtb_bin: str = "/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb",
 ) -> list[dict[str, Any]]:
     """Measure cold and warm single-point E+F wall-clock times for one method."""
@@ -209,6 +210,84 @@ def time_method_on_panel(
                     "samples_seconds": times,
                 }
             )
+    elif method in ("gqc-rxn-3c-gpu4pyscf", "wb97mv-tzvpd-gpu4pyscf"):
+        from gpu4pyscf.dft import rks as gpu_rks
+        from pyscf import gto
+        from pyscf.dispersion import dftd4
+
+        from gqc_rxn.rxn3c_model import SRBParams, srb_energy_and_forces
+
+        cand = None
+        if method == "gqc-rxn-3c-gpu4pyscf":
+            if candidate_path is None:
+                raise ValueError("candidate_path is required for gqc-rxn-3c-gpu4pyscf")
+            cand = json.loads(candidate_path.read_text(encoding="utf-8"))
+            if "final_candidate" in cand:
+                cand = cand["final_candidate"]
+            elif "top_candidates" in cand:
+                cand = cand["top_candidates"][0]
+
+        for sp in panel:
+            atoms = [
+                (sym, (float(x), float(y), float(z)))
+                for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+            ]
+            orb_basis = str(cand["basis"]) if cand is not None else (basis or "def2-tzvpd")
+            mol = gto.M(atom=atoms, basis=orb_basis, charge=0, spin=0, unit="Angstrom", verbose=0)
+            z_arr = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+            coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+
+            times = []
+            energy = None
+            for _ in range(repeats):
+                t0 = time.perf_counter()
+                mf = gpu_rks.RKS(mol).density_fit(auxbasis="def2-universal-jkfit")
+                mf.xc = "HYB_MGGA_XC_WB97M_V"
+                if cand is not None:
+                    # Native GPU B97M-RSH (no VV10) + D4 + SRB cost profile matches AOT GQC-Rxn-3c.
+                    mf.do_nlc = lambda: False
+                mf.grids.level = 3
+                mf.conv_tol = 1.0e-9
+                e_elec = float(mf.kernel())
+                grad_obj = mf.nuc_grad_method()
+                grad_obj.grid_response = True
+                _g = grad_obj.kernel()
+                if cand is not None:
+                    from fractions import Fraction
+
+                    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+                    d4.set_param(
+                        s6=1.0,
+                        s8=float(Fraction(cand["d4_s8"])),
+                        s9=1.0,
+                        a1=float(cand["d4_a1"]),
+                        a2=float(cand["d4_a2"]),
+                    )
+                    e_d4 = float(d4.get_dispersion(grad=True)["energy"])
+                    e_srb = sum(
+                        srb_energy_and_forces(
+                            z_arr, coords_bohr, SRBParams(s_srb=float(Fraction(s)), eta=float(eta))
+                        )[0]
+                        for eta, s in cand["srb_weights"]
+                        if float(Fraction(s)) != 0.0
+                    )
+                    energy = e_elec + e_d4 + e_srb
+                else:
+                    energy = e_elec
+                times.append(time.perf_counter() - t0)
+            rows.append(
+                {
+                    "species_id": sp["species_id"],
+                    "n_atoms": len(sp["atomic_numbers"]),
+                    "method": method,
+                    "cold_seconds": times[0],
+                    "warm_median_seconds": float(np.median(times[1:]))
+                    if len(times) > 1
+                    else times[0],
+                    "samples_seconds": times,
+                    "energy_hartree": energy,
+                }
+            )
     else:
         raise ValueError(f"unknown timing method {method!r}")
     return rows
@@ -219,17 +298,31 @@ def _cli() -> None:
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument(
         "--method",
-        choices=("xtbloom-gfn2", "gxtb", "gqc-r2scan3c", "gqc-wb97mv-tzvpd"),
+        choices=(
+            "xtbloom-gfn2",
+            "gxtb",
+            "gqc-r2scan3c",
+            "gqc-wb97mv-tzvpd",
+            "gqc-rxn-3c-gpu4pyscf",
+            "wb97mv-tzvpd-gpu4pyscf",
+        ),
         required=True,
     )
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--basis", default=None)
+    parser.add_argument("--candidate", type=Path, default=None)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     panel = select_timing_panel(bundle)
-    rows = time_method_on_panel(panel, method=args.method, repeats=args.repeats, basis=args.basis)
+    rows = time_method_on_panel(
+        panel,
+        method=args.method,
+        repeats=args.repeats,
+        basis=args.basis,
+        candidate_path=args.candidate,
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps({"method": args.method, "rows": rows}, indent=2) + "\n")
     print(json.dumps(rows, indent=2))
