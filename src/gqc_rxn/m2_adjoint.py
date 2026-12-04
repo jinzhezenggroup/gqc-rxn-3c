@@ -692,12 +692,12 @@ def run_step_b_finetune(
         omega_target = Fraction(init_candidate["omega"])
         omega_idx = next(
             i
-            for i, s in enumerate(step_a_features_payload["omega_grid"])
+            for i, s in enumerate(step_a_features_payload["omegas"])
             if Fraction(s) == omega_target
         )
         d4_idx = next(
             i
-            for i, pair in enumerate(step_a_features_payload["d4_grid"])
+            for i, pair in enumerate(step_a_features_payload["d4_dampings"])
             if abs(float(pair[0]) - float(init_candidate["d4_a1"])) < 1.0e-9
             and abs(float(pair[1]) - float(init_candidate["d4_a2"])) < 1.0e-9
         )
