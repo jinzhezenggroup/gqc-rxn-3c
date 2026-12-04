@@ -58,8 +58,6 @@ DEFAULT_D4_DAMPINGS: tuple[tuple[float, float], ...] = (
     (0.52, 5.00),
 )
 DEFAULT_LAMBDAS: tuple[float, ...] = (
-    1.0e-3,
-    3.0e-3,
     1.0e-2,
     3.0e-2,
     1.0e-1,
@@ -67,6 +65,9 @@ DEFAULT_LAMBDAS: tuple[float, ...] = (
     1.0,
     3.0,
     10.0,
+    30.0,
+    100.0,
+    300.0,
 )
 
 # Sealed GMTKN55 barrier subsets that must NEVER enter M1/M2 fitting or selection.
