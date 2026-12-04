@@ -288,6 +288,61 @@ def time_method_on_panel(
                     "energy_hartree": energy,
                 }
             )
+    elif method == "wb97x-3c-gpu4pyscf":
+        from gpu4pyscf.dft import rks as gpu_rks
+        from pyscf import gto
+        from pyscf.dispersion import dftd4
+
+        from gqc_rxn.baselines import load_vdzp_basis_and_ecp
+
+        if candidate_path is None:
+            raise ValueError("Pass --candidate <path/to/vdzp_p11.nwchem> for wb97x-3c-gpu4pyscf")
+        basis_dict, ecp_dict = load_vdzp_basis_and_ecp(candidate_path)
+        for sp in panel:
+            present = sorted(set(sp["symbols"]))
+            atoms = [
+                (sym, (float(x), float(y), float(z)))
+                for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+            ]
+            mol = gto.M(
+                atom=atoms,
+                basis={el: basis_dict[el] for el in present},
+                ecp={el: ecp_dict[el] for el in present if el in ecp_dict},
+                charge=0,
+                spin=0,
+                unit="Angstrom",
+                verbose=0,
+            )
+            times = []
+            energy = None
+            for _ in range(repeats):
+                t0 = time.perf_counter()
+                mf = gpu_rks.RKS(mol).density_fit(auxbasis="def2-universal-jkfit")
+                mf.xc = "HYB_GGA_XC_WB97X_V"
+                mf.do_nlc = lambda: False
+                mf.grids.level = 3
+                mf.conv_tol = 1.0e-9
+                e_elec = float(mf.kernel())
+                grad_obj = mf.nuc_grad_method()
+                grad_obj.grid_response = True
+                _g = grad_obj.kernel()
+                d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
+                e_d4 = float(d4.get_dispersion(grad=True)["energy"])
+                energy = e_elec + e_d4
+                times.append(time.perf_counter() - t0)
+            rows.append(
+                {
+                    "species_id": sp["species_id"],
+                    "n_atoms": len(sp["atomic_numbers"]),
+                    "method": method,
+                    "cold_seconds": times[0],
+                    "warm_median_seconds": float(np.median(times[1:]))
+                    if len(times) > 1
+                    else times[0],
+                    "samples_seconds": times,
+                    "energy_hartree": energy,
+                }
+            )
     else:
         raise ValueError(f"unknown timing method {method!r}")
     return rows
@@ -305,6 +360,7 @@ def _cli() -> None:
             "gqc-wb97mv-tzvpd",
             "gqc-rxn-3c-gpu4pyscf",
             "wb97mv-tzvpd-gpu4pyscf",
+            "wb97x-3c-gpu4pyscf",
         ),
         required=True,
     )

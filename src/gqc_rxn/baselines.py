@@ -493,6 +493,148 @@ def run_gpu4pyscf_wb97mv_baseline(
     return results
 
 
+def load_vdzp_basis_and_ecp(nwchem_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Parse Grimme vDZP spherical orbital basis and large-core ECPs for PySCF/GPU4PySCF."""
+    from pyscf import gto
+
+    raw = nwchem_path.read_text(encoding="utf-8")
+    basis_part = raw.split('BASIS "ao basis" SPHERICAL PRINT')[1].split("\nEND")[0]
+    ecp_part = raw.split("\nECP\n")[1].split("\nEND")[0]
+    elems = ("H", "B", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Br")
+    basis_dict = {el: gto.basis.parse(basis_part, el) for el in elems}
+    ecp_dict = {el: gto.basis.parse_ecp(ecp_part, el) for el in elems if el != "H"}
+    return basis_dict, ecp_dict
+
+
+def run_gpu4pyscf_wb97x3c_baseline(
+    bundle: dict[str, Any],
+    *,
+    vdzp_nwchem: Path,
+    checkpoint_path: Path,
+    auxbasis: str = "def2-universal-jkfit",
+    grid_level: int = 3,
+    shard_index: int = 0,
+    shard_count: int = 1,
+    use_gpu: bool = True,
+) -> dict[str, dict[str, Any]]:
+    """Run exact Grimme ωB97X-3c (ωB97X-V[no VV10]/vDZP + ECP + D4) across all species."""
+    from pyscf import dft, gto
+    from pyscf.dispersion import dftd4
+
+    if use_gpu:
+        from gpu4pyscf.dft import rks as gpu_rks
+        from gpu4pyscf.dft import uks as gpu_uks
+
+    basis_dict, ecp_dict = load_vdzp_basis_and_ecp(vdzp_nwchem)
+    results = load_checkpoint(checkpoint_path)
+    all_ids = sorted(bundle["species"].keys(), key=lambda s: (len(bundle["species"][s]["symbols"]), s))
+    shard_ids = [sid for idx, sid in enumerate(all_ids) if idx % shard_count == shard_index]
+    done_since_save = 0
+
+    for sid in shard_ids:
+        if sid in results and results[sid].get("converged"):
+            continue
+        sp = bundle["species"][sid]
+        mult = int(sp["multiplicity"])
+        charge = int(sp["charge"])
+        spin_pol = "rks" if mult == 1 else "uks"
+        atoms = [
+            (sym, (float(x), float(y), float(z)))
+            for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+        ]
+        t0 = time.perf_counter()
+        try:
+            present = sorted(set(sp["symbols"]))
+            mol = gto.M(
+                atom=atoms,
+                basis={el: basis_dict[el] for el in present},
+                ecp={el: ecp_dict[el] for el in present if el in ecp_dict},
+                charge=charge,
+                spin=mult - 1,
+                unit="Angstrom",
+                verbose=0,
+            )
+            if use_gpu:
+                mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                    auxbasis=auxbasis
+                )
+            else:
+                mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+                    auxbasis=auxbasis
+                )
+            mf.xc = "HYB_GGA_XC_WB97X_V"
+            mf.do_nlc = lambda: False
+            mf.grids.level = grid_level
+            mf.conv_tol = 1.0e-9
+            mf.max_cycle = 120
+            e_elec = float(mf.kernel())
+            if not mf.converged:
+                mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
+                e_elec = float(mf_cpu.kernel())
+                ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
+            else:
+                ok = bool(np.isfinite(e_elec))
+            d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
+            e_d4 = float(d4.get_dispersion()["energy"])
+            energy = e_elec + e_d4
+            elapsed = time.perf_counter() - t0
+            rec = SpeciesEvalRecord(
+                species_id=sid,
+                energy_hartree=energy if ok else None,
+                converged=ok,
+                wall_seconds=elapsed,
+                spin_policy=spin_pol,
+                error=None if ok else "scf_not_converged",
+            )
+        except Exception as exc:
+            rec = SpeciesEvalRecord(
+                species_id=sid,
+                energy_hartree=None,
+                converged=False,
+                wall_seconds=time.perf_counter() - t0,
+                spin_policy=spin_pol,
+                error=f"{type(exc).__name__}: {exc}",
+            )
+        results[sid] = asdict(rec)
+        done_since_save += 1
+        if done_since_save >= 25:
+            save_checkpoint(
+                checkpoint_path,
+                method="wB97X-3c",
+                bundle_version=bundle["version"],
+                species_results=results,
+                metadata={
+                    "engine": "gpu4pyscf-df" if use_gpu else "pyscf-df",
+                    "basis": "vDZP",
+                    "auxbasis": auxbasis,
+                    "shard_index": shard_index,
+                    "shard_count": shard_count,
+                },
+            )
+            ok_cnt = sum(1 for v in results.values() if v.get("converged"))
+            print(
+                f"[wb97x-3c] shard={shard_index}/{shard_count} "
+                f"{len(results)}/{len(shard_ids)} ({ok_cnt} conv)",
+                flush=True,
+            )
+            done_since_save = 0
+
+    save_checkpoint(
+        checkpoint_path,
+        method="wB97X-3c",
+        bundle_version=bundle["version"],
+        species_results=results,
+        metadata={
+            "engine": "gpu4pyscf-df" if use_gpu else "pyscf-df",
+            "basis": "vDZP",
+            "auxbasis": auxbasis,
+            "shard_index": shard_index,
+            "shard_count": shard_count,
+        },
+    )
+    return results
+
+
 def summarize_baseline_results(
     bundle: dict[str, Any],
     species_results: dict[str, dict[str, Any]],
@@ -633,6 +775,7 @@ def _cli() -> None:
             "gqc-r2scan3c",
             "gqc-wb97mv-tzvpd",
             "gpu4pyscf-wb97mv-tzvpd",
+            "gpu4pyscf-wb97x-3c",
             "summarize",
         ),
         required=True,
@@ -643,6 +786,7 @@ def _cli() -> None:
     parser.add_argument("--workers", type=int, default=32)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--basis", default=None)
+    parser.add_argument("--vdzp-nwchem", type=Path, default=None)
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--shard-count", type=int, default=1)
     parser.add_argument("--merge-shards", type=Path, nargs="*")
@@ -693,6 +837,18 @@ def _cli() -> None:
             shard_count=args.shard_count,
         )
         method_name = "wB97M-V/def2-TZVPD"
+    elif args.runner == "gpu4pyscf-wb97x-3c":
+        if args.vdzp_nwchem is None:
+            raise ValueError("--vdzp-nwchem is required for gpu4pyscf-wb97x-3c")
+        res = run_gpu4pyscf_wb97x3c_baseline(
+            bundle,
+            vdzp_nwchem=args.vdzp_nwchem,
+            checkpoint_path=args.checkpoint,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+            use_gpu=(args.device == "cuda"),
+        )
+        method_name = "wB97X-3c"
     else:
         res = {}
         sources = args.merge_shards or [args.checkpoint]
