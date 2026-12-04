@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.linalg import solve_triangular
 from scipy.optimize import minimize
 
 from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
@@ -730,6 +731,21 @@ def run_step_b_finetune(
     history: list[dict[str, Any]] = []
     best_state: dict[str, Any] = {"loss": float("inf"), "u": u0.copy()}
 
+    # When the full-dataset Step-A energy matrix is supplied, whiten optimization
+    # coordinates by the exact Cholesky factor L of H_anchor + 2*prior_reg*I
+    # (reducing the condition number from ~1e6 to ~1 so L-BFGS-B never overshoots
+    # stiff energy directions on Eval 1).
+    chol_l: np.ndarray | None = None
+    if anchor_x is not None and anchor_w is not None:
+        w_tot = max(float(np.sum(anchor_w)), 1.0)
+        h_anchor = (
+            step_a_anchor_weight * (2.0 / w_tot) * (anchor_x.T @ (anchor_w[:, None] * anchor_x))
+            + 2.0 * max(prior_reg, 1.0e-2) * np.eye(len(u0), dtype=np.float64)
+        )
+        # Symmetrize numerically and compute lower-triangular Cholesky factor L (L L^T = H).
+        h_anchor = 0.5 * (h_anchor + h_anchor.T)
+        chol_l = np.linalg.cholesky(h_anchor)
+
     pool_cm = (
         contextlib.nullcontext(None)
         if use_gpu
@@ -737,8 +753,16 @@ def run_step_b_finetune(
     )
     with pool_cm as pool:
 
-        def _objective_and_grad(u: np.ndarray) -> tuple[float, np.ndarray]:
+        def _objective_and_grad(x_opt: np.ndarray) -> tuple[float, np.ndarray]:
             t0 = time.perf_counter()
+            if chol_l is not None:
+                # Map whitened z -> u = u0 + L^{-T} z, clipped to physical box.
+                u_raw = u0 + solve_triangular(chol_l.T, x_opt, lower=False)
+                u = np.clip(u_raw, u_lb, u_ub)
+                box_viol = u_raw - u
+            else:
+                u = x_opt
+                box_viol = np.zeros_like(u)
             theta = u * coord_scale
             cand = unpack_candidate_theta(init_candidate, theta, rationalize=False)
             n_params = len(theta)
@@ -874,14 +898,30 @@ def run_step_b_finetune(
             loss_reg = prior_reg * float(np.dot(diff_u, diff_u))
             grad_reg_u = 2.0 * prior_reg * diff_u
 
+            # Soft box-constraint penalty in whitened mode so u stays inside [u_lb, u_ub].
+            box_penalty_w = 1.0e3
+            loss_box = box_penalty_w * float(np.dot(box_viol, box_viol))
+            grad_box_u = 2.0 * box_penalty_w * box_viol
+
             total_loss = (
-                loss_e + step_a_anchor_weight * loss_anchor + force_weight * loss_f + loss_reg
+                loss_e
+                + step_a_anchor_weight * loss_anchor
+                + force_weight * loss_f
+                + loss_reg
+                + loss_box
             )
             total_grad_u = (
                 (grad_e + force_weight * grad_f) * coord_scale
                 + step_a_anchor_weight * grad_anchor_u
                 + grad_reg_u
+                + grad_box_u
             )
+            if chol_l is not None:
+                # Mask gradient components pushed past hard clip boundaries, keep box penalty active.
+                eff_grad_u = np.where(box_viol == 0.0, total_grad_u, grad_box_u)
+                out_grad = solve_triangular(chol_l, eff_grad_u, lower=True)
+            else:
+                out_grad = total_grad_u
 
             if total_loss < best_state["loss"]:
                 best_state["loss"] = total_loss
@@ -920,20 +960,29 @@ def run_step_b_finetune(
                 "s66_train_mae": round(float(np.mean(s66_abs_errs)), 4) if s66_abs_errs else None,
                 "cc300_train_force_rmse": round(float(np.sqrt(loss_f)), 6) if f_rmses else None,
                 "n_force_frames": len(f_rmses),
-                "grad_norm_u": round(float(np.linalg.norm(total_grad_u)), 5),
+                "grad_norm_u": round(float(np.linalg.norm(out_grad)), 5),
                 "wall_seconds": round(time.perf_counter() - t0, 2),
             }
             history.append(step_info)
             print(f"[m2_adjoint] {step_info}", flush=True)
-            return total_loss, total_grad_u
+            return total_loss, out_grad
+
+        if chol_l is not None:
+            x_init = np.zeros_like(u0)
+            # In whitened space, ||z||^2 ≈ 2 * delta_anchor_wmse, so |z_i| <= 6 bounds
+            # each orthogonal direction to a safe trust region around Step-A.
+            opt_bounds = [(-6.0, 6.0)] * len(u0)
+        else:
+            x_init = u0
+            opt_bounds = bounds
 
         opt = minimize(
             _objective_and_grad,
-            u0,
+            x_init,
             method="L-BFGS-B",
             jac=True,
-            bounds=bounds,
-            options={"maxiter": max_iter, "ftol": 1.0e-7, "gtol": 1.0e-5},
+            bounds=opt_bounds,
+            options={"maxiter": max_iter, "ftol": 1.0e-7, "gtol": 1.0e-4},
         )
 
     best_theta = np.clip(best_state["u"] * coord_scale, lb, ub)
