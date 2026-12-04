@@ -1,0 +1,87 @@
+{
+  "blind_partition_sha256": "7a83abe3def8c19daa57d58ff74594829b28f291d4534cd4be032706d626d947",
+  "bundle_file": "benchmark_bundle_2026-12-04-v1.json",
+  "bundle_sha256": "d752e90ea1000f91965ca9462098d29f8704bc07b73ee8de12db0a571f5de2f8",
+  "schema": "gqc-rxn.benchmark-summary.v1",
+  "spin_by_dataset": {
+    "BH76": {
+      "rks": 20,
+      "uks": 56
+    },
+    "BH9": {
+      "rks": 744,
+      "uks": 603
+    },
+    "BHDIV10": {
+      "rks": 10
+    },
+    "BHPERI": {
+      "rks": 26
+    },
+    "INV24": {
+      "rks": 24
+    },
+    "PX13": {
+      "rks": 13
+    },
+    "RSE43": {
+      "uks": 43
+    },
+    "S66x8": {
+      "rks": 528
+    },
+    "SIE4x4": {
+      "uks": 12
+    },
+    "W4-17": {
+      "uks": 194
+    },
+    "WCPT18": {
+      "rks": 18
+    }
+  },
+  "splits_by_dataset": {
+    "BH76": {
+      "blind_test": 76
+    },
+    "BH9": {
+      "blind_test": 777,
+      "train": 405,
+      "val": 165
+    },
+    "BHDIV10": {
+      "blind_test": 10
+    },
+    "BHPERI": {
+      "blind_test": 26
+    },
+    "INV24": {
+      "blind_test": 24
+    },
+    "PX13": {
+      "blind_test": 13
+    },
+    "RSE43": {
+      "train": 30,
+      "val": 13
+    },
+    "S66x8": {
+      "train": 368,
+      "val": 160
+    },
+    "SIE4x4": {
+      "train": 8,
+      "val": 4
+    },
+    "W4-17": {
+      "train": 136,
+      "val": 58
+    },
+    "WCPT18": {
+      "blind_test": 18
+    }
+  },
+  "total_reactions": 2291,
+  "total_species": 2997,
+  "version": "2026-12-04-v1"
+}
