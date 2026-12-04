@@ -43,6 +43,7 @@ from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
 from gqc_rxn.datasets import ANGSTROM_TO_BOHR
 from gqc_rxn.m1_screen import (
     DEFAULT_SRB_ETAS,
+    _assemble_rxn_arrays,
     _run_scf_with_safe_fallback,
     _summarize_rxn_errors,
     build_pyscf_rxn3c_calculator,
@@ -665,6 +666,8 @@ def run_step_b_finetune(
     max_iter: int = 10,
     workers: int = 32,
     max_train_species_atoms: int = 999,
+    step_a_features_payload: dict[str, Any] | None = None,
+    step_a_anchor_weight: float = 1.0,
     checkpoint_out: Path | None = None,
     use_gpu: bool = False,
 ) -> dict[str, Any]:
@@ -678,6 +681,37 @@ def run_step_b_finetune(
             for sid, _c in rxn["stoichiometry"]
         )
     ]
+    # Optional full-dataset Step-A energy anchor across ALL Train reactions (0.001s/eval)
+    # so large 30-95 atom BH9 reactions remain anchored while self-consistent SCF + adjoint
+    # forces run at high speed on compact reactions and CC300-Train frames.
+    anchor_x: np.ndarray | None = None
+    anchor_y: np.ndarray | None = None
+    anchor_w: np.ndarray | None = None
+    anchor_rxns: list[dict[str, Any]] = []
+    if step_a_features_payload is not None:
+        omega_target = Fraction(init_candidate["omega"])
+        omega_idx = next(
+            i
+            for i, s in enumerate(step_a_features_payload["omega_grid"])
+            if Fraction(s) == omega_target
+        )
+        d4_idx = next(
+            i
+            for i, pair in enumerate(step_a_features_payload["d4_grid"])
+            if abs(float(pair[0]) - float(init_candidate["d4_a1"])) < 1.0e-9
+            and abs(float(pair[1]) - float(init_candidate["d4_a2"])) < 1.0e-9
+        )
+        anchor_x, anchor_y, anchor_w, anchor_rxns = _assemble_rxn_arrays(
+            train_rxns,
+            step_a_features_payload["features"],
+            omega_idx=omega_idx,
+            c_x_sr_float=float(Fraction(init_candidate["c_x_sr"])),
+            d4_idx=d4_idx,
+        )
+        # Boost S66x8 anchor weight slightly to keep noncovalent regression comfortably <= 0.45.
+        for idx, rxn in enumerate(anchor_rxns):
+            if rxn["dataset"] == "S66x8":
+                anchor_w[idx] *= 2.0
     # Schedule largest molecules first to eliminate process-pool tail latency.
     train_sp_ids = sorted(
         {str(sid) for rxn in filtered_rxns for sid, _c in rxn["stoichiometry"]},
@@ -809,13 +843,45 @@ def run_step_b_finetune(
                     loss_f /= len(f_rmses)
                     grad_f /= len(f_rmses)
 
+            # 2b. Optional full-dataset Step-A energy anchor across ALL 947 Train reactions.
+            loss_anchor = 0.0
+            grad_anchor_u = np.zeros(n_params, dtype=np.float64)
+            anchor_bh9_mae = None
+            anchor_s66_mae = None
+            if anchor_x is not None and anchor_y is not None and anchor_w is not None:
+                resid = anchor_x @ u - anchor_y
+                w_tot = float(np.sum(anchor_w))
+                loss_anchor = float(np.sum(anchor_w * resid * resid) / max(w_tot, 1.0))
+                grad_anchor_u = (2.0 / max(w_tot, 1.0)) * (anchor_x.T @ (anchor_w * resid))
+                a_bh9 = [
+                    abs(float(r))
+                    for rxn, r in zip(anchor_rxns, resid, strict=True)
+                    if rxn["dataset"] == "BH9"
+                    and rxn["observable"] in ("barrier_fwd", "barrier_rev")
+                ]
+                a_s66 = [
+                    abs(float(r))
+                    for rxn, r in zip(anchor_rxns, resid, strict=True)
+                    if rxn["dataset"] == "S66x8"
+                ]
+                if a_bh9:
+                    anchor_bh9_mae = round(float(np.mean(a_bh9)), 4)
+                if a_s66:
+                    anchor_s66_mae = round(float(np.mean(a_s66)), 4)
+
             # 3. Preconditioned trust-region L2 regularization toward Step-A optimum.
             diff_u = u - u0
             loss_reg = prior_reg * float(np.dot(diff_u, diff_u))
             grad_reg_u = 2.0 * prior_reg * diff_u
 
-            total_loss = loss_e + force_weight * loss_f + loss_reg
-            total_grad_u = (grad_e + force_weight * grad_f) * coord_scale + grad_reg_u
+            total_loss = (
+                loss_e + step_a_anchor_weight * loss_anchor + force_weight * loss_f + loss_reg
+            )
+            total_grad_u = (
+                (grad_e + force_weight * grad_f) * coord_scale
+                + step_a_anchor_weight * grad_anchor_u
+                + grad_reg_u
+            )
 
             if total_loss < best_state["loss"]:
                 best_state["loss"] = total_loss
@@ -845,6 +911,9 @@ def run_step_b_finetune(
                 "eval_idx": len(history),
                 "total_loss": round(total_loss, 6),
                 "energy_wmse_kcal2": round(loss_e, 5),
+                "anchor_wmse_kcal2": round(loss_anchor, 5) if anchor_x is not None else None,
+                "anchor_bh9_train_mae": anchor_bh9_mae,
+                "anchor_s66_train_mae": anchor_s66_mae,
                 "bh9_train_barrier_mae": round(float(np.mean(bh9_abs_errs)), 4)
                 if bh9_abs_errs
                 else None,
@@ -912,6 +981,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--max-train-atoms", type=int, default=999)
+    p.add_argument("--step-a-features", type=Path, default=None)
+    p.add_argument("--step-a-anchor-weight", type=float, default=1.0)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument(
         "--skip-val-eval",
@@ -926,6 +997,11 @@ def main(argv: list[str] | None = None) -> int:
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     init_cand = _unwrap_init_candidate(json.loads(args.init_candidate.read_text(encoding="utf-8")))
     train_frames, val_frames = load_cc300_train_val_frames(args.cc300_geoms, args.cc300_labels)
+    step_a_feats = (
+        json.loads(args.step_a_features.read_text(encoding="utf-8"))
+        if args.step_a_features is not None
+        else None
+    )
     ckpt_path = args.out.with_suffix(".best_ckpt.json")
     out = run_step_b_finetune(
         bundle,
@@ -937,6 +1013,8 @@ def main(argv: list[str] | None = None) -> int:
         max_iter=args.max_iter,
         workers=args.workers,
         max_train_species_atoms=args.max_train_atoms,
+        step_a_features_payload=step_a_feats,
+        step_a_anchor_weight=args.step_a_anchor_weight,
         checkpoint_out=ckpt_path,
         use_gpu=args.use_gpu,
     )
