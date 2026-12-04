@@ -780,10 +780,15 @@ def run_step_b_finetune(
         def _objective_and_grad(x_opt: np.ndarray) -> tuple[float, np.ndarray]:
             t0 = time.perf_counter()
             if chol_l is not None:
-                # Map whitened z -> u = u0 + L^{-T} z, clipped to physical box.
+                # Map whitened z -> u_raw = u0 + L^{-T} z.
+                # Keep the objective C1-smooth across [u_lb, u_ub] (critical when u0 sits
+                # directly on a box boundary such as c_x[5] = 3.0) by evaluating SCF at
+                # u_raw (with a wide safety guard) and applying a smooth quadratic penalty
+                # on box_viol = u_raw - clip(u_raw, u_lb, u_ub).
                 u_raw = u0 + solve_triangular(chol_l.T, x_opt, lower=False)
-                u = np.clip(u_raw, u_lb, u_ub)
-                box_viol = u_raw - u
+                u_box = np.clip(u_raw, u_lb, u_ub)
+                box_viol = u_raw - u_box
+                u = np.clip(u_raw, u_lb - 0.5, u_ub + 0.5)
             else:
                 u = x_opt
                 box_viol = np.zeros_like(u)
@@ -922,8 +927,9 @@ def run_step_b_finetune(
             loss_reg = prior_reg * float(np.dot(diff_u, diff_u))
             grad_reg_u = 2.0 * prior_reg * diff_u
 
-            # Soft box-constraint penalty in whitened mode so u stays inside [u_lb, u_ub].
-            box_penalty_w = 1.0e3
+            # C1-smooth quadratic penalty in whitened mode so u stays near [u_lb, u_ub]
+            # without creating a gradient discontinuity when u0 lies on a box boundary.
+            box_penalty_w = 50.0
             loss_box = box_penalty_w * float(np.dot(box_viol, box_viol))
             grad_box_u = 2.0 * box_penalty_w * box_viol
 
@@ -941,9 +947,7 @@ def run_step_b_finetune(
                 + grad_box_u
             )
             if chol_l is not None:
-                # Mask gradient components pushed past hard clip boundaries, keep box penalty active.
-                eff_grad_u = np.where(box_viol == 0.0, total_grad_u, grad_box_u)
-                out_grad = solve_triangular(chol_l, eff_grad_u, lower=True)
+                out_grad = solve_triangular(chol_l, total_grad_u, lower=True)
             else:
                 out_grad = total_grad_u
 
