@@ -709,10 +709,13 @@ def run_step_b_finetune(
             c_x_sr_float=float(Fraction(init_candidate["c_x_sr"])),
             d4_idx=d4_idx,
         )
-        # Boost S66x8 anchor weight slightly to keep noncovalent regression comfortably <= 0.45.
+        # Boost S66x8 and BH9 reaction-barrier anchor weights so neither noncovalent
+        # interactions nor closed-/open-shell barrier heights drift during force fine-tuning.
         for idx, rxn in enumerate(anchor_rxns):
             if rxn["dataset"] == "S66x8":
                 anchor_w[idx] *= 2.0
+            elif rxn["dataset"] == "BH9" and rxn["observable"] in ("barrier_fwd", "barrier_rev"):
+                anchor_w[idx] *= 2.5
     # Schedule largest molecules first to eliminate process-pool tail latency.
     train_sp_ids = sorted(
         {str(sid) for rxn in filtered_rxns for sid, _c in rxn["stoichiometry"]},
@@ -732,16 +735,37 @@ def run_step_b_finetune(
     best_state: dict[str, Any] = {"loss": float("inf"), "u": u0.copy()}
 
     # When the full-dataset Step-A energy matrix is supplied, whiten optimization
-    # coordinates by the exact Cholesky factor L of H_anchor + 2*prior_reg*I
-    # (reducing the condition number from ~1e6 to ~1 so L-BFGS-B never overshoots
-    # stiff energy directions on Eval 1).
+    # coordinates by the Cholesky factor L of H_anchor + H_force_srb + trust damping
+    # (reducing the condition number from ~1e6 to ~1 across BOTH energy and stiff SRB
+    # force directions so L-BFGS-B descends immediately on Eval 1 without overshooting).
     chol_l: np.ndarray | None = None
     if anchor_x is not None and anchor_w is not None:
         w_tot = max(float(np.sum(anchor_w)), 1.0)
         h_anchor = (
             step_a_anchor_weight * (2.0 / w_tot) * (anchor_x.T @ (anchor_w[:, None] * anchor_x))
-            + 2.0 * max(prior_reg, 1.0e-2) * np.eye(len(u0), dtype=np.float64)
+            + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
         )
+        # Add exact analytical Gauss-Newton SRB force Hessian (zero SCF cost) so stiff
+        # short-range basis force curvature is properly whitened on Eval 1.
+        if train_frames_sorted and force_weight > 0.0 and n_srb > 0:
+            h_srb = np.zeros((n_srb, n_srb), dtype=np.float64)
+            etas = [float(eta) for eta, _s in init_candidate["srb_weights"]]
+            for fr in train_frames_sorted:
+                z = np.asarray(fr["atomic_numbers"], dtype=np.int64)
+                coords_bohr = (
+                    np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+                )
+                j_srb = np.column_stack(
+                    [
+                        SRB_COORD_SCALE
+                        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[
+                            1
+                        ].ravel()
+                        for eta in etas
+                    ]
+                )
+                h_srb += (2.0 / float(j_srb.shape[0])) * (j_srb.T @ j_srb)
+            h_anchor[16:, 16:] += (force_weight / float(len(train_frames_sorted))) * h_srb
         # Symmetrize numerically and compute lower-triangular Cholesky factor L (L L^T = H).
         h_anchor = 0.5 * (h_anchor + h_anchor.T)
         chol_l = np.linalg.cholesky(h_anchor)
