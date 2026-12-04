@@ -404,13 +404,17 @@ def select_validation_ts_set(
                         {
                             "ts_id": fr["frame_id"],
                             "dataset": "CC300-val",
-                            "spin_policy": "rks" if int(fr.get("multiplicity", 1)) == 1 else "uks",
+                            "spin_policy": "rks"
+                            if int(fr.get("multiplicity", path_rec.get("multiplicity", 1))) == 1
+                            else "uks",
                             "symbols": fr.get("symbols") or path_rec["symbols"],
                             "atomic_numbers": fr.get("atomic_numbers")
                             or path_rec["atomic_numbers"],
                             "coords_angstrom": fr["coords_angstrom"],
-                            "charge": int(fr.get("charge", 0)),
-                            "multiplicity": int(fr.get("multiplicity", 1)),
+                            "charge": int(fr.get("charge", path_rec.get("charge", 0))),
+                            "multiplicity": int(
+                                fr.get("multiplicity", path_rec.get("multiplicity", 1))
+                            ),
                         }
                     )
         cc_ts.sort(key=lambda d: (len(d["symbols"]), d["ts_id"]))
@@ -465,7 +469,9 @@ def run_ts_benchmark(
 ) -> dict[str, Any]:
     """Run the 50-TS P-RFO + unique-imaginary-frequency benchmark strictly on Val TSs."""
     ts_items = select_validation_ts_set(bundle, cc300_geoms, target_count=target_count)
-    tasks = [(item, candidate, auxbasis, grid_level, max_steps) for item in ts_items]
+    # Schedule largest TS geometries first so heavy numerical Hessians start immediately.
+    ts_items_sched = sorted(ts_items, key=lambda d: (-len(d["symbols"]), d["ts_id"]))
+    tasks = [(item, candidate, auxbasis, grid_level, max_steps) for item in ts_items_sched]
 
     results: list[TSOptResult] = []
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
@@ -524,7 +530,11 @@ def main(argv: list[str] | None = None) -> int:
     cand = json.loads(args.candidate.read_text(encoding="utf-8"))
     if "final_candidate" in cand:
         cand = cand["final_candidate"]
-    elif "top_candidates" in cand:
+    elif "replayed_candidates" in cand and cand["replayed_candidates"]:
+        cand = cand["replayed_candidates"][0]["candidate"]
+    elif "overall_best_all_grid" in cand and cand["overall_best_all_grid"]:
+        cand = cand["overall_best_all_grid"][0]
+    elif "top_candidates" in cand and cand["top_candidates"]:
         cand = cand["top_candidates"][0]
     cc300_geoms = (
         json.loads(args.cc300_geoms.read_text(encoding="utf-8"))

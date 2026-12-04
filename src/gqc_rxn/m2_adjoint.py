@@ -42,6 +42,7 @@ from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
 from gqc_rxn.datasets import ANGSTROM_TO_BOHR
 from gqc_rxn.m1_screen import (
     DEFAULT_SRB_ETAS,
+    _summarize_rxn_errors,
     build_pyscf_rxn3c_calculator,
     select_train_val_data,
 )
@@ -66,6 +67,9 @@ def pack_candidate_theta(candidate: dict[str, Any]) -> np.ndarray:
     return np.asarray(c_x + c_ss + c_os + d4_s8 + srb, dtype=np.float64)
 
 
+SRB_COORD_SCALE = 1.0e-3
+
+
 def unpack_candidate_theta(
     template: dict[str, Any],
     theta: np.ndarray,
@@ -73,7 +77,13 @@ def unpack_candidate_theta(
     rationalize: bool = False,
     max_denominator: int = 1000,
 ) -> dict[str, Any]:
-    """Update a candidate dict from a 20-element ``theta`` enforcing ``c_x[0] = 1 - c_x_sr``."""
+    """Update a candidate dict from a 20-element ``theta`` enforcing ``c_x[0] = 1 - c_x_sr``.
+
+    When ``rationalize=True``, SRB weights (which have physical magnitude ``O(1e-3)``)
+    are scaled by ``1 / SRB_COORD_SCALE = 1000`` before applying ``limit_denominator``
+    and divided back by ``1000`` as exact ``Fraction`` values, matching Step-A so
+    rationalization never quantizes small BSSE corrections to zero.
+    """
     arr = np.asarray(theta, dtype=np.float64)
     n_srb = len(template["srb_weights"])
     expected = 16 + n_srb
@@ -84,8 +94,12 @@ def unpack_candidate_theta(
     c_x_00_frac = Fraction(1) - c_x_sr_frac
 
     if rationalize:
-        fracs = rationalize_vector(arr, max_denominator=max_denominator)
-        strs = [f"{f.numerator}/{f.denominator}" for f in fracs]
+        xc_d4_fracs = rationalize_vector(arr[:16], max_denominator=max_denominator)
+        srb_scaled_fracs = rationalize_vector(
+            arr[16:] / SRB_COORD_SCALE, max_denominator=max_denominator
+        )
+        srb_fracs = [f / 1000 for f in srb_scaled_fracs]
+        strs = [f"{f.numerator}/{f.denominator}" for f in (*xc_d4_fracs, *srb_fracs)]
     else:
         # Exact rational representation of float64 for lossless intermediate evaluations.
         strs = [f"{Fraction(float(v)).limit_denominator(10**9)}" for v in arr]
@@ -340,7 +354,7 @@ def _rxn_loss_weight(rxn: dict[str, Any]) -> float:
     if ds == "BH9":
         return 3.0 if obs in ("barrier_fwd", "barrier_rev") else 1.5
     if ds == "S66x8":
-        return 6.0
+        return 10.0
     if ds == "W4-17":
         return 1.2
     if ds == "RSE43":
@@ -426,6 +440,184 @@ def load_cc300_train_val_frames(
     return train_frames, val_frames
 
 
+def _val_energy_worker(
+    task: tuple[str, dict[str, Any], dict[str, Any], str, int],
+) -> tuple[str, float, bool]:
+    """Compute self-consistent total energy (Eh) for validation without extra basis integrals."""
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    from pyscf.dispersion import dftd4
+
+    sid, sp, cand, auxbasis, grid_level = task
+    mol = _build_mol(sp, basis=str(cand["basis"]))
+    mf = build_pyscf_rxn3c_calculator(
+        mol, cand, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
+    )
+    mf.conv_tol = 1.0e-9
+    e_elec = float(mf.kernel())
+    if not mf.converged:
+        mf = mf.newton()
+        e_elec = float(mf.kernel())
+    s8 = float(Fraction(cand["d4_s8"]))
+    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+    d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=float(cand["d4_a1"]), a2=float(cand["d4_a2"]))
+    e_d4 = float(d4.get_dispersion()["energy"])
+    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+    coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    e_srb = sum(
+        float(Fraction(s_str))
+        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))[0]
+        for eta, s_str in cand["srb_weights"]
+    )
+    return sid, float(e_elec + e_d4 + e_srb), bool(mf.converged)
+
+
+def _val_force_worker(
+    task: tuple[str, dict[str, Any], dict[str, Any], np.ndarray, str, int],
+) -> tuple[str, dict[str, Any]]:
+    """Compute self-consistent validation energy and moving-grid forces (Eh/bohr)."""
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    from pyscf.dispersion import dftd4
+
+    fid, sp, cand, ref_f, auxbasis, grid_level = task
+    mol = _build_mol(sp, basis=str(cand["basis"]))
+    mf = build_pyscf_rxn3c_calculator(
+        mol, cand, auxbasis=auxbasis, grid_level=grid_level, use_gpu=False
+    )
+    mf.conv_tol = 1.0e-10
+    e_elec = float(mf.kernel())
+    if not mf.converged:
+        mf = mf.newton()
+        e_elec = float(mf.kernel())
+    grad_obj = mf.nuc_grad_method()
+    grad_obj.grid_response = True
+    g_elec = np.asarray(grad_obj.kernel(), dtype=np.float64)
+    s8 = float(Fraction(cand["d4_s8"]))
+    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+    d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=float(cand["d4_a1"]), a2=float(cand["d4_a2"]))
+    d4_res = d4.get_dispersion(grad=True)
+    e_d4 = float(d4_res["energy"])
+    g_d4 = np.asarray(d4_res["gradient"], dtype=np.float64)
+    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+    coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    e_srb = 0.0
+    f_srb = np.zeros_like(ref_f)
+    for eta, s_str in cand["srb_weights"]:
+        eu, fu = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        s_val = float(Fraction(s_str))
+        e_srb += s_val * eu
+        f_srb += s_val * fu
+    forces = -g_elec - g_d4 + f_srb
+    diff = forces - ref_f
+    mse = float(np.mean(diff * diff))
+    return fid, {
+        "frame_id": fid,
+        "path_id": sp.get("path_id", ""),
+        "role": sp.get("role", "unknown"),
+        "spin_treatment": "rks" if int(sp["multiplicity"]) == 1 else "uks",
+        "converged": bool(mf.converged),
+        "energy_eh": float(e_elec + e_d4 + e_srb),
+        "ref_energy_eh": float(sp["ref_energy_eh"]),
+        "force_mse": mse,
+        "force_rmse": float(np.sqrt(mse)),
+        "max_abs_force_err": float(np.max(np.abs(diff))),
+    }
+
+
+def evaluate_validation_suite(
+    bundle: dict[str, Any],
+    candidate: dict[str, Any],
+    cc300_val_frames: list[dict[str, Any]],
+    *,
+    auxbasis: str = "def2-universal-jkfit",
+    grid_level: int = 3,
+    workers: int = 32,
+) -> dict[str, Any]:
+    """Evaluate a frozen candidate self-consistently on all Val energies and CC300 Val forces."""
+    _, val_rxns, _ = select_train_val_data(bundle)
+    val_sp_ids = sorted(
+        {str(sid) for rxn in val_rxns for sid, _c in rxn["stoichiometry"]},
+        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    )
+    sp_e: dict[str, float] = {}
+    conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+        e_futs = [
+            pool.submit(_val_energy_worker, (sid, bundle["species"][sid], candidate, auxbasis, grid_level))
+            for sid in val_sp_ids
+        ]
+        for fut in concurrent.futures.as_completed(e_futs):
+            sid, e_tot, conv = fut.result()
+            sp_key = "rks" if int(bundle["species"][sid]["multiplicity"]) == 1 else "uks"
+            conv_counts[sp_key][1] += 1
+            if conv:
+                conv_counts[sp_key][0] += 1
+                sp_e[sid] = e_tot
+
+        val_frames_sorted = sorted(cc300_val_frames, key=lambda fr: -len(fr["symbols"]))
+        f_futs = [
+            pool.submit(
+                _val_force_worker,
+                (fr["frame_id"], fr, candidate, fr["ref_forces_eh_bohr"], auxbasis, grid_level),
+            )
+            for fr in val_frames_sorted
+        ]
+        val_cc300_records: list[dict[str, Any]] = []
+        for fut in concurrent.futures.as_completed(f_futs):
+            _fid, rec = fut.result()
+            val_cc300_records.append(rec)
+
+    used_rxns: list[dict[str, Any]] = []
+    errs: list[float] = []
+    for rxn in val_rxns:
+        if any(str(sid) not in sp_e for sid, _c in rxn["stoichiometry"]):
+            continue
+        pred = (
+            sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+        )
+        used_rxns.append(rxn)
+        errs.append(pred - float(rxn["reference_kcal_mol"]))
+    val_metrics = _summarize_rxn_errors(used_rxns, np.asarray(errs, dtype=np.float64))
+    conv_frames = [r for r in val_cc300_records if r["converged"]]
+    force_rmse_all = (
+        float(np.sqrt(np.mean([r["force_mse"] for r in conv_frames]))) if conv_frames else None
+    )
+    by_role: dict[str, float] = {}
+    for role in sorted({r["role"] for r in conv_frames}):
+        sub = [r["force_mse"] for r in conv_frames if r["role"] == role]
+        by_role[role] = round(float(np.sqrt(np.mean(sub))), 6)
+    by_spin: dict[str, float] = {}
+    for spin_k in ("rks", "uks"):
+        sub = [r["force_mse"] for r in conv_frames if r["spin_treatment"] == spin_k]
+        if sub:
+            by_spin[spin_k] = round(float(np.sqrt(np.mean(sub))), 6)
+
+    return {
+        "val_metrics": val_metrics,
+        "val_species_energies": sp_e,
+        "val_scf_convergence": {
+            "rks_converged": conv_counts["rks"][0],
+            "rks_total": conv_counts["rks"][1],
+            "rks_rate": round(conv_counts["rks"][0] / max(conv_counts["rks"][1], 1), 6),
+            "uks_converged": conv_counts["uks"][0],
+            "uks_total": conv_counts["uks"][1],
+            "uks_rate": round(conv_counts["uks"][0] / max(conv_counts["uks"][1], 1), 6),
+        },
+        "cc300_val_force_summary": {
+            "converged_frames": len(conv_frames),
+            "total_frames": len(val_cc300_records),
+            "force_rmse_eh_bohr": round(force_rmse_all, 6) if force_rmse_all is not None else None,
+            "by_role_rmse": by_role,
+            "by_spin_rmse": by_spin,
+        },
+        "val_cc300_frames": sorted(val_cc300_records, key=lambda r: r["frame_id"]),
+    }
+
+
 def run_step_b_finetune(
     bundle: dict[str, Any],
     init_candidate: dict[str, Any],
@@ -438,10 +630,10 @@ def run_step_b_finetune(
     max_iter: int = 10,
     workers: int = 32,
     max_train_species_atoms: int = 999,
+    checkpoint_out: Path | None = None,
 ) -> dict[str, Any]:
-    """Run bounded self-consistent L-BFGS-B fine-tuning on Train reactions + CC300 forces."""
+    """Run bounded preconditioned self-consistent L-BFGS-B fine-tuning on Train + CC300 forces."""
     train_rxns, _, _ = select_train_val_data(bundle)
-    # Optional size filter for fast prototyping; default includes all train reactions.
     filtered_rxns = [
         rxn
         for rxn in train_rxns
@@ -450,104 +642,152 @@ def run_step_b_finetune(
             for sid, _c in rxn["stoichiometry"]
         )
     ]
-    train_sp_ids = sorted({str(sid) for rxn in filtered_rxns for sid, _c in rxn["stoichiometry"]})
+    # Schedule largest molecules first to eliminate process-pool tail latency.
+    train_sp_ids = sorted(
+        {str(sid) for rxn in filtered_rxns for sid, _c in rxn["stoichiometry"]},
+        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    )
+    train_frames_sorted = sorted(cc300_train_frames, key=lambda fr: -len(fr["symbols"]))
 
+    n_srb = len(init_candidate["srb_weights"])
+    coord_scale = np.array([*([1.0] * 16), *([SRB_COORD_SCALE] * n_srb)], dtype=np.float64)
     theta0 = pack_candidate_theta(init_candidate)
-    lb, ub = parameter_bounds(len(init_candidate["srb_weights"]))
-    bounds = list(zip(lb.tolist(), ub.tolist(), strict=True))
+    u0 = theta0 / coord_scale
+    lb, ub = parameter_bounds(n_srb)
+    u_lb = lb / coord_scale
+    u_ub = ub / coord_scale
+    bounds = list(zip(u_lb.tolist(), u_ub.tolist(), strict=True))
     history: list[dict[str, Any]] = []
+    best_state: dict[str, Any] = {"loss": float("inf"), "u": u0.copy()}
 
-    def _objective_and_grad(theta: np.ndarray) -> tuple[float, np.ndarray]:
-        t0 = time.perf_counter()
-        cand = unpack_candidate_theta(init_candidate, theta, rationalize=False)
-        n_params = len(theta)
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
 
-        # 1. Self-consistent energies + envelope gradients on Train benchmark species.
-        sp_tasks = [
-            (sid, bundle["species"][sid], cand, auxbasis, grid_level) for sid in train_sp_ids
-        ]
-        sp_e: dict[str, float] = {}
-        sp_g: dict[str, np.ndarray] = {}
-        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-            for sid, e_tot, g_vec, conv in pool.map(_energy_worker, sp_tasks, chunksize=1):
+        def _objective_and_grad(u: np.ndarray) -> tuple[float, np.ndarray]:
+            t0 = time.perf_counter()
+            theta = u * coord_scale
+            cand = unpack_candidate_theta(init_candidate, theta, rationalize=False)
+            n_params = len(theta)
+
+            # 1. Self-consistent energies + envelope gradients on Train benchmark species.
+            sp_e: dict[str, float] = {}
+            sp_g: dict[str, np.ndarray] = {}
+            e_futs = [
+                pool.submit(_energy_worker, (sid, bundle["species"][sid], cand, auxbasis, grid_level))
+                for sid in train_sp_ids
+            ]
+            for fut in concurrent.futures.as_completed(e_futs):
+                sid, e_tot, g_vec, conv = fut.result()
                 if conv:
                     sp_e[sid] = e_tot
                     sp_g[sid] = g_vec
 
-        loss_e = 0.0
-        grad_e = np.zeros(n_params, dtype=np.float64)
-        w_sum = 0.0
-        bh9_abs_errs: list[float] = []
-        for rxn in filtered_rxns:
-            if any(str(sid) not in sp_e for sid, _c in rxn["stoichiometry"]):
-                continue
-            w = _rxn_loss_weight(rxn)
-            pred_eh = sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"])
-            g_eh = sum(float(c) * sp_g[str(sid)] for sid, c in rxn["stoichiometry"])
-            err_kcal = pred_eh * HARTREE_TO_KCAL_MOL - float(rxn["reference_kcal_mol"])
-            loss_e += w * err_kcal * err_kcal
-            grad_e += (2.0 * w * err_kcal * HARTREE_TO_KCAL_MOL) * g_eh
-            w_sum += w
-            if rxn["dataset"] == "BH9" and rxn["observable"] in ("barrier_fwd", "barrier_rev"):
-                bh9_abs_errs.append(abs(err_kcal))
+            loss_e = 0.0
+            grad_e = np.zeros(n_params, dtype=np.float64)
+            w_sum = 0.0
+            bh9_abs_errs: list[float] = []
+            s66_abs_errs: list[float] = []
+            for rxn in filtered_rxns:
+                if any(str(sid) not in sp_e for sid, _c in rxn["stoichiometry"]):
+                    continue
+                w = _rxn_loss_weight(rxn)
+                pred_eh = sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"])
+                g_eh = sum(float(c) * sp_g[str(sid)] for sid, c in rxn["stoichiometry"])
+                err_kcal = pred_eh * HARTREE_TO_KCAL_MOL - float(rxn["reference_kcal_mol"])
+                loss_e += w * err_kcal * err_kcal
+                grad_e += (2.0 * w * err_kcal * HARTREE_TO_KCAL_MOL) * g_eh
+                w_sum += w
+                if rxn["dataset"] == "BH9" and rxn["observable"] in ("barrier_fwd", "barrier_rev"):
+                    bh9_abs_errs.append(abs(err_kcal))
+                elif rxn["dataset"] == "S66x8":
+                    s66_abs_errs.append(abs(err_kcal))
 
-        if w_sum > 0.0:
-            loss_e /= w_sum
-            grad_e /= w_sum
+            if w_sum > 0.0:
+                loss_e /= w_sum
+                grad_e /= w_sum
 
-        # 2. Self-consistent forces + exact directional-envelope adjoint gradients on CC300 Train.
-        loss_f = 0.0
-        grad_f = np.zeros(n_params, dtype=np.float64)
-        f_rmses: list[float] = []
-        if cc300_train_frames:
-            f_tasks = [
-                (fr["frame_id"], fr, cand, fr["ref_forces_eh_bohr"], auxbasis, grid_level)
-                for fr in cc300_train_frames
-            ]
-            with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-                for _fid, res in pool.map(_force_worker, f_tasks, chunksize=1):
+            # 2. Self-consistent forces + directional-envelope adjoint gradients on CC300 Train.
+            loss_f = 0.0
+            grad_f = np.zeros(n_params, dtype=np.float64)
+            f_rmses: list[float] = []
+            if train_frames_sorted:
+                f_futs = [
+                    pool.submit(
+                        _force_worker,
+                        (fr["frame_id"], fr, cand, fr["ref_forces_eh_bohr"], auxbasis, grid_level),
+                    )
+                    for fr in train_frames_sorted
+                ]
+                for fut in concurrent.futures.as_completed(f_futs):
+                    _fid, res = fut.result()
                     if res["converged"]:
                         loss_f += float(res["force_mse"])
                         grad_f += np.asarray(res["grad_force_mse_theta"], dtype=np.float64)
                         f_rmses.append(float(res["force_rmse"]))
-            if f_rmses:
-                loss_f /= len(f_rmses)
-                grad_f /= len(f_rmses)
+                if f_rmses:
+                    loss_f /= len(f_rmses)
+                    grad_f /= len(f_rmses)
 
-        # 3. Trust-region L2 regularization toward Step-A optimum.
-        diff_p = theta - theta0
-        loss_reg = prior_reg * float(np.dot(diff_p, diff_p))
-        grad_reg = 2.0 * prior_reg * diff_p
+            # 3. Preconditioned trust-region L2 regularization toward Step-A optimum.
+            diff_u = u - u0
+            loss_reg = prior_reg * float(np.dot(diff_u, diff_u))
+            grad_reg_u = 2.0 * prior_reg * diff_u
 
-        total_loss = loss_e + force_weight * loss_f + loss_reg
-        total_grad = grad_e + force_weight * grad_f + grad_reg
+            total_loss = loss_e + force_weight * loss_f + loss_reg
+            total_grad_u = (grad_e + force_weight * grad_f) * coord_scale + grad_reg_u
 
-        step_info = {
-            "eval_idx": len(history),
-            "total_loss": round(total_loss, 6),
-            "energy_wmse_kcal2": round(loss_e, 5),
-            "bh9_train_barrier_mae": round(float(np.mean(bh9_abs_errs)), 4)
-            if bh9_abs_errs
-            else None,
-            "cc300_train_force_rmse": round(float(np.sqrt(loss_f)), 6) if f_rmses else None,
-            "n_force_frames": len(f_rmses),
-            "grad_norm": round(float(np.linalg.norm(total_grad)), 5),
-            "wall_seconds": round(time.perf_counter() - t0, 2),
-        }
-        history.append(step_info)
-        print(f"[m2_adjoint] {step_info}", flush=True)
-        return total_loss, total_grad
+            if total_loss < best_state["loss"]:
+                best_state["loss"] = total_loss
+                best_state["u"] = u.copy()
+                if checkpoint_out is not None:
+                    best_cand = unpack_candidate_theta(
+                        init_candidate,
+                        np.clip(best_state["u"] * coord_scale, lb, ub),
+                        rationalize=True,
+                        max_denominator=1000,
+                    )
+                    checkpoint_out.parent.mkdir(parents=True, exist_ok=True)
+                    checkpoint_out.write_text(
+                        json.dumps(
+                            {
+                                "eval_idx": len(history),
+                                "best_loss": round(total_loss, 6),
+                                "best_candidate": best_cand,
+                            },
+                            indent=2,
+                            sort_keys=True,
+                        )
+                        + "\n"
+                    )
 
-    opt = minimize(
-        _objective_and_grad,
-        theta0,
-        method="L-BFGS-B",
-        jac=True,
-        bounds=bounds,
-        options={"maxiter": max_iter, "ftol": 1.0e-7, "gtol": 1.0e-5},
-    )
+            step_info = {
+                "eval_idx": len(history),
+                "total_loss": round(total_loss, 6),
+                "energy_wmse_kcal2": round(loss_e, 5),
+                "bh9_train_barrier_mae": round(float(np.mean(bh9_abs_errs)), 4)
+                if bh9_abs_errs
+                else None,
+                "s66_train_mae": round(float(np.mean(s66_abs_errs)), 4) if s66_abs_errs else None,
+                "cc300_train_force_rmse": round(float(np.sqrt(loss_f)), 6) if f_rmses else None,
+                "n_force_frames": len(f_rmses),
+                "grad_norm_u": round(float(np.linalg.norm(total_grad_u)), 5),
+                "wall_seconds": round(time.perf_counter() - t0, 2),
+            }
+            history.append(step_info)
+            print(f"[m2_adjoint] {step_info}", flush=True)
+            return total_loss, total_grad_u
+
+        opt = minimize(
+            _objective_and_grad,
+            u0,
+            method="L-BFGS-B",
+            jac=True,
+            bounds=bounds,
+            options={"maxiter": max_iter, "ftol": 1.0e-7, "gtol": 1.0e-5},
+        )
+
+    best_theta = np.clip(best_state["u"] * coord_scale, lb, ub)
     final_candidate = unpack_candidate_theta(
-        init_candidate, np.clip(opt.x, lb, ub), rationalize=True, max_denominator=1000
+        init_candidate, best_theta, rationalize=True, max_denominator=1000
     )
     return {
         "schema": "gqc-rxn.m2-adjoint-finetune.v1",
@@ -564,6 +804,19 @@ def run_step_b_finetune(
     }
 
 
+def _unwrap_init_candidate(payload: dict[str, Any]) -> dict[str, Any]:
+    """Accept raw candidate dicts, Step-A screening files, or M1 replay manifests."""
+    if "final_candidate" in payload:
+        return payload["final_candidate"]
+    if "replayed_candidates" in payload and payload["replayed_candidates"]:
+        return payload["replayed_candidates"][0]["candidate"]
+    if "overall_best_all_grid" in payload and payload["overall_best_all_grid"]:
+        return payload["overall_best_all_grid"][0]
+    if "top_candidates" in payload and payload["top_candidates"]:
+        return payload["top_candidates"][0]
+    return payload
+
+
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="M2-1 Step-B self-consistent adjoint fine-tuning")
     p.add_argument("--bundle", type=Path, required=True)
@@ -576,16 +829,20 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prior-reg", type=float, default=5.0e-2)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument(
+        "--skip-val-eval",
+        action="store_true",
+        help="Skip the final self-consistent Val + CC300-Val evaluation pass.",
+    )
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
-    init_cand = json.loads(args.init_candidate.read_text(encoding="utf-8"))
-    if "top_candidates" in init_cand:
-        init_cand = init_cand["top_candidates"][0]
-    train_frames, _ = load_cc300_train_val_frames(args.cc300_geoms, args.cc300_labels)
+    init_cand = _unwrap_init_candidate(json.loads(args.init_candidate.read_text(encoding="utf-8")))
+    train_frames, val_frames = load_cc300_train_val_frames(args.cc300_geoms, args.cc300_labels)
+    ckpt_path = args.out.with_suffix(".best_ckpt.json")
     out = run_step_b_finetune(
         bundle,
         init_cand,
@@ -595,7 +852,17 @@ def main(argv: list[str] | None = None) -> int:
         prior_reg=args.prior_reg,
         max_iter=args.max_iter,
         workers=args.workers,
+        checkpoint_out=ckpt_path,
     )
+    if not args.skip_val_eval:
+        val_eval = evaluate_validation_suite(
+            bundle,
+            out["final_candidate"],
+            val_frames,
+            grid_level=args.grid_level,
+            workers=args.workers,
+        )
+        out.update(val_eval)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return 0

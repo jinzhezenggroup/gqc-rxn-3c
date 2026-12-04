@@ -43,6 +43,15 @@ def test_pack_unpack_preserves_ueg_sum_rule_and_rationality() -> None:
     for _eta, s in rebuilt["srb_weights"]:
         assert isinstance(Fraction(s), Fraction)
 
+    # Verify small O(1e-5) SRB weights are preserved to ~1e-8 under rationalization
+    # instead of collapsing to 0/1.
+    tiny = theta.copy()
+    tiny[16] = -2.5390625e-5  # -13/512000
+    tiny[17] = 6.1356932e-4  # ~26/42375
+    rebuilt_tiny = unpack_candidate_theta(cand, tiny, rationalize=True, max_denominator=1000)
+    assert abs(float(Fraction(rebuilt_tiny["srb_weights"][0][1])) - tiny[16]) < 1.0e-6
+    assert abs(float(Fraction(rebuilt_tiny["srb_weights"][1][1])) - tiny[17]) < 1.0e-6
+
 
 def test_load_cc300_train_val_enforces_blind_lock(tmp_path: Path) -> None:
     geoms = {

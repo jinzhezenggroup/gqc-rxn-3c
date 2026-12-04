@@ -116,7 +116,10 @@ def run_single_shot_blind_eval(
     blind_sha = verify_blind_lock(bundle, expected_sha256=expected_blind_sha256)
 
     blind_rxns = [rxn for rxn in bundle["reactions"] if rxn["split"] == "blind_test"]
-    blind_species_ids = sorted({str(sid) for rxn in blind_rxns for sid, _c in rxn["stoichiometry"]})
+    blind_species_ids = sorted(
+        {str(sid) for rxn in blind_rxns for sid, _c in rxn["stoichiometry"]},
+        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    )
 
     energies: dict[str, float] = {}
     conv_counts = {"rks": [0, 0], "uks": [0, 0]}
@@ -199,11 +202,13 @@ def run_single_shot_blind_eval(
                     }
                 )
         if blind_frames:
+            blind_frames.sort(key=lambda fr: -len(fr["symbols"]))
             f_tasks = [(fr, candidate, auxbasis, grid_level) for fr in blind_frames]
             f_recs = []
             with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-                for rec in pool.map(_blind_cc300_worker, f_tasks, chunksize=1):
-                    f_recs.append(rec)
+                futs = [pool.submit(_blind_cc300_worker, t) for t in f_tasks]
+                for fut in concurrent.futures.as_completed(futs):
+                    f_recs.append(fut.result())
             ok_recs = [r for r in f_recs if r.get("converged")]
             mses = [r["force_mse"] for r in ok_recs]
             maes = [r["force_mae"] for r in ok_recs]

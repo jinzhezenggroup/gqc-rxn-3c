@@ -138,12 +138,20 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
-    val_e = json.loads(args.val_energies.read_text(encoding="utf-8"))
-    cc300_recs = (
-        json.loads(args.cc300_val_forces.read_text(encoding="utf-8"))
-        if args.cc300_val_forces is not None
-        else None
-    )
+    val_payload = json.loads(args.val_energies.read_text(encoding="utf-8"))
+    if isinstance(val_payload, dict) and "val_species_energies" in val_payload:
+        val_e = val_payload["val_species_energies"]
+        cc300_recs = val_payload.get("val_cc300_frames")
+    else:
+        val_e = val_payload
+        cc300_recs = None
+    if args.cc300_val_forces is not None:
+        cc300_payload = json.loads(args.cc300_val_forces.read_text(encoding="utf-8"))
+        cc300_recs = (
+            cc300_payload["val_cc300_frames"]
+            if isinstance(cc300_payload, dict) and "val_cc300_frames" in cc300_payload
+            else cc300_payload
+        )
     out = diagnose_validation_residuals(bundle, val_e, cc300_val_force_records=cc300_recs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
