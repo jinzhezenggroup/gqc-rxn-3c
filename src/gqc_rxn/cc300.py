@@ -644,6 +644,7 @@ def run_cc300_cbs_shard(
     shard_index: int = 0,
     shard_count: int = 1,
     max_paths: int | None = None,
+    reverse: bool = False,
 ) -> dict[str, Any]:
     """Run GenerativeQC GPU DF-CCSD(T)/CBS E+F on one shard of GQC-Rxn-CC300 paths."""
     from generativeqc import CBSBasis, CCSDTCBSCalculator, load_basis
@@ -653,6 +654,8 @@ def run_cc300_cbs_shard(
     if max_paths is not None:
         paths = paths[:max_paths]
     shard_paths = [p for idx, p in enumerate(paths) if idx % shard_count == shard_index]
+    if reverse:
+        shard_paths = list(reversed(shard_paths))
 
     results: dict[str, Any] = {}
     if checkpoint_json.exists():
@@ -801,6 +804,7 @@ def _cli() -> None:
     p_lbl.add_argument("--shard-index", type=int, default=0)
     p_lbl.add_argument("--shard-count", type=int, default=1)
     p_lbl.add_argument("--max-paths", type=int)
+    p_lbl.add_argument("--reverse", action="store_true")
 
     args = parser.parse_args()
     if args.cmd == "extract":
@@ -836,6 +840,7 @@ def _cli() -> None:
             shard_index=args.shard_index,
             shard_count=args.shard_count,
             max_paths=args.max_paths,
+            reverse=args.reverse,
         )
         print(json.dumps(summary, indent=2))
 

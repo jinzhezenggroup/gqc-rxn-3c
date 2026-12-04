@@ -403,16 +403,20 @@ def load_cc300_train_val_frames(
             lbl = labels.get(fid)
             if lbl is None or not lbl.get("converged") or lbl.get("forces_eh_bohr") is None:
                 continue
+            e_ref = lbl.get("energy_hartree", lbl.get("cbs_energy_hartree"))
+            if e_ref is None:
+                continue
             item = {
                 "frame_id": fid,
                 "path_id": path_rec["path_id"],
+                "role": fr.get("role", "unknown"),
                 "split": split,
-                "symbols": fr["symbols"],
-                "atomic_numbers": fr["atomic_numbers"],
+                "symbols": fr.get("symbols") or path_rec["symbols"],
+                "atomic_numbers": fr.get("atomic_numbers") or path_rec["atomic_numbers"],
                 "coords_angstrom": fr["coords_angstrom"],
-                "charge": int(fr.get("charge", 0)),
-                "multiplicity": int(fr.get("multiplicity", 1)),
-                "ref_energy_eh": float(lbl["cbs_energy_hartree"]),
+                "charge": int(fr.get("charge", path_rec.get("charge", 0))),
+                "multiplicity": int(fr.get("multiplicity", path_rec.get("multiplicity", 1))),
+                "ref_energy_eh": float(e_ref),
                 "ref_forces_eh_bohr": np.asarray(lbl["forces_eh_bohr"], dtype=np.float64),
             }
             if split == "train":

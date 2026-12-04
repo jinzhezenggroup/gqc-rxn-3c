@@ -405,8 +405,9 @@ def select_validation_ts_set(
                             "ts_id": fr["frame_id"],
                             "dataset": "CC300-val",
                             "spin_policy": "rks" if int(fr.get("multiplicity", 1)) == 1 else "uks",
-                            "symbols": fr["symbols"],
-                            "atomic_numbers": fr["atomic_numbers"],
+                            "symbols": fr.get("symbols") or path_rec["symbols"],
+                            "atomic_numbers": fr.get("atomic_numbers")
+                            or path_rec["atomic_numbers"],
                             "coords_angstrom": fr["coords_angstrom"],
                             "charge": int(fr.get("charge", 0)),
                             "multiplicity": int(fr.get("multiplicity", 1)),

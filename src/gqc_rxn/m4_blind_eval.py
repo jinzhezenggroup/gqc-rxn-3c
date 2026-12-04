@@ -181,11 +181,20 @@ def run_single_shot_blind_eval(
                 lbl = cc300_labels.get(fr["frame_id"])
                 if lbl is None or not lbl.get("converged") or lbl.get("forces_eh_bohr") is None:
                     continue
+                e_ref = lbl.get("energy_hartree", lbl.get("cbs_energy_hartree"))
+                if e_ref is None:
+                    continue
                 blind_frames.append(
                     {
                         **fr,
+                        "symbols": fr.get("symbols") or path_rec["symbols"],
+                        "atomic_numbers": fr.get("atomic_numbers") or path_rec["atomic_numbers"],
+                        "charge": int(fr.get("charge", path_rec.get("charge", 0))),
+                        "multiplicity": int(
+                            fr.get("multiplicity", path_rec.get("multiplicity", 1))
+                        ),
                         "path_id": path_rec["path_id"],
-                        "ref_energy_eh": float(lbl["cbs_energy_hartree"]),
+                        "ref_energy_eh": float(e_ref),
                         "ref_forces_eh_bohr": lbl["forces_eh_bohr"],
                     }
                 )
