@@ -419,7 +419,9 @@ def extract_fixed_density_features(
             for sid in pending
         ]
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-            for rec in pool.map(_extract_worker_cpu, tasks, chunksize=1):
+            futs = [pool.submit(_extract_worker_cpu, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                rec = fut.result()
                 features[rec["species_id"]] = rec
                 done_since_save += 1
                 if done_since_save >= 25:
@@ -980,7 +982,9 @@ def replay_candidate_scf(
     total_wall = 0.0
 
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        for sid, e_tot, conv, wall, pol in pool.map(_replay_worker, tasks, chunksize=1):
+        futs = [pool.submit(_replay_worker, t) for t in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            sid, e_tot, conv, wall, pol = fut.result()
             conv_counts[pol][1] += 1
             total_wall += wall
             if conv and e_tot is not None:

@@ -125,7 +125,9 @@ def run_single_shot_blind_eval(
         (sid, bundle["species"][sid], candidate, auxbasis, grid_level) for sid in blind_species_ids
     ]
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        for sid, e_tot, conv, wall, pol in pool.map(_blind_species_worker, tasks, chunksize=1):
+        futs = [pool.submit(_blind_species_worker, t) for t in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            sid, e_tot, conv, wall, pol = fut.result()
             conv_counts[pol][1] += 1
             total_wall += wall
             if conv and e_tot is not None:

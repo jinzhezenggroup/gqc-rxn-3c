@@ -468,7 +468,9 @@ def run_ts_benchmark(
 
     results: list[TSOptResult] = []
     with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        for res in pool.map(_ts_worker, tasks, chunksize=1):
+        futs = [pool.submit(_ts_worker, t) for t in tasks]
+        for fut in concurrent.futures.as_completed(futs):
+            res = fut.result()
             results.append(res)
             print(
                 f"[m2_ts] {res.ts_id} ({res.spin_policy}, N={res.n_atoms}): "
