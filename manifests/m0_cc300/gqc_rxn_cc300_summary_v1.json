@@ -1,0 +1,22 @@
+{
+  "archive_bytes": 1722833,
+  "archive_sha256": "f7043cbf01456ba2d2d450da3f62307b4b5b726ed898f9738787bcf4f8884929",
+  "convergence_rate": 1.0,
+  "level_of_theory": "DF-CCSD(T)/CBS(cc-pVDZ->cc-pVTZ)",
+  "n_frames_converged": 1500,
+  "n_frames_total": 1500,
+  "n_paths_completed": 300,
+  "n_paths_total": 300,
+  "schema": "gqc-rxn.cc300-summary.v1",
+  "split_frames": {
+    "blind_test": 415,
+    "train": 690,
+    "val": 395
+  },
+  "split_paths": {
+    "blind_test": 83,
+    "train": 138,
+    "val": 79
+  },
+  "version": "2026-12-04-v1"
+}
