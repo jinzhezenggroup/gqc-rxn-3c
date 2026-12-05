@@ -6,7 +6,11 @@ import pytest
 
 from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
 from gqc_rxn.m3_diagnostics import diagnose_validation_residuals
-from gqc_rxn.m4_blind_eval import run_single_shot_blind_eval, verify_blind_lock
+from gqc_rxn.m4_blind_eval import (
+    merge_blind_eval_shards,
+    run_single_shot_blind_eval,
+    verify_blind_lock,
+)
 
 
 def _mock_bundle() -> dict:
@@ -98,3 +102,47 @@ def test_m4_blind_eval_refuses_without_unseal_and_checks_sha() -> None:
         verify_blind_lock(bundle, expected_sha256="0" * 64)
     with pytest.raises(RuntimeError, match="unseal_blind_test=True"):
         run_single_shot_blind_eval(bundle, {}, unseal_blind_test=False)
+
+
+def test_m4_blind_eval_merge_shards_and_cc300() -> None:
+    bundle = _mock_bundle()
+    sha = verify_blind_lock(bundle)
+    s0 = {
+        "schema": "gqc-rxn.m4-blind-shard.v1",
+        "bundle_version": "mock-v1",
+        "blind_lock_sha256": sha,
+        "shard_index": 0,
+        "shard_count": 2,
+        "blind_species_total": 2,
+        "shard_species_count": 1,
+        "energies": {"A": 0.0},
+        "conv_counts": {"rks": [1, 1], "uks": [0, 0]},
+        "total_species_cpu_seconds": 1.2,
+    }
+    s1 = {
+        "schema": "gqc-rxn.m4-blind-shard.v1",
+        "bundle_version": "mock-v1",
+        "blind_lock_sha256": sha,
+        "shard_index": 1,
+        "shard_count": 2,
+        "blind_species_total": 2,
+        "shard_species_count": 1,
+        "energies": {"B": 13.0 / HARTREE_TO_KCAL_MOL},
+        "conv_counts": {"rks": [1, 1], "uks": [0, 0]},
+        "total_species_cpu_seconds": 1.5,
+    }
+    merged = merge_blind_eval_shards(
+        bundle,
+        {"name": "frozen"},
+        [s0, s1],
+        unseal_blind_test=True,
+        expected_blind_sha256=sha,
+        cc300_summary={"evaluated": True, "frames_total": 10, "frames_converged": 10},
+    )
+    assert merged["blind_species_total"] == 2
+    assert merged["scf_convergence"]["rks"]["converged"] == 2
+    assert merged["by_dataset"]["BH76"]["mae"] == 1.0
+    assert merged["cc300_blind"]["frames_converged"] == 10
+
+    with pytest.raises(ValueError, match="Missing blind eval shard"):
+        merge_blind_eval_shards(bundle, {}, [s0], unseal_blind_test=True, expected_blind_sha256=sha)

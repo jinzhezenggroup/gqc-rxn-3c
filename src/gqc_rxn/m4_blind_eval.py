@@ -96,6 +96,141 @@ def _blind_cc300_worker(
         return {"frame_id": frame["frame_id"], "converged": False, "wall": time.perf_counter() - t0}
 
 
+def _aggregate_blind_reactions(
+    bundle: dict[str, Any],
+    candidate: dict[str, Any],
+    *,
+    blind_sha: str,
+    blind_species_total: int,
+    energies: dict[str, float],
+    conv_counts: dict[str, list[int]],
+    total_wall: float,
+    cc300_summary: dict[str, Any],
+) -> dict[str, Any]:
+    """Compute final blind-test reaction metrics from evaluated species energies."""
+    blind_rxns = [rxn for rxn in bundle["reactions"] if rxn["split"] == "blind_test"]
+    by_ds: dict[str, list[float]] = defaultdict(list)
+    by_ds_spin: dict[str, list[float]] = defaultdict(list)
+    bh9_barriers: list[float] = []
+    bh9_barriers_spin: dict[str, list[float]] = defaultdict(list)
+    bh9_re: list[float] = []
+
+    for rxn in blind_rxns:
+        if any(str(sid) not in energies for sid, _c in rxn["stoichiometry"]):
+            continue
+        pred = (
+            sum(float(c) * energies[str(sid)] for sid, c in rxn["stoichiometry"])
+            * HARTREE_TO_KCAL_MOL
+        )
+        err = pred - float(rxn["reference_kcal_mol"])
+        ds = rxn["dataset"]
+        pol = rxn["spin_policy"]
+        by_ds[ds].append(err)
+        by_ds_spin[f"{ds}::{pol}"].append(err)
+        if ds == "BH9":
+            if rxn["observable"] in ("barrier_fwd", "barrier_rev"):
+                bh9_barriers.append(err)
+                bh9_barriers_spin[pol].append(err)
+            else:
+                bh9_re.append(err)
+
+    def _agg(vals: list[float]) -> dict[str, Any]:
+        if not vals:
+            return {"count": 0, "mae": None, "rmse": None, "md": None}
+        a = np.asarray(vals, dtype=np.float64)
+        return {
+            "count": int(len(a)),
+            "mae": round(float(np.mean(np.abs(a))), 4),
+            "rmse": round(float(np.sqrt(np.mean(a * a))), 4),
+            "md": round(float(np.mean(a)), 4),
+        }
+
+    return {
+        "schema": "gqc-rxn.m4-single-shot-blind-eval.v1",
+        "bundle_version": bundle["version"],
+        "blind_lock_sha256": blind_sha,
+        "candidate": candidate,
+        "blind_species_total": blind_species_total,
+        "scf_convergence": {
+            pol: {
+                "converged": c[0],
+                "total": c[1],
+                "rate": round(c[0] / c[1], 6) if c[1] else 1.0,
+            }
+            for pol, c in conv_counts.items()
+        },
+        "total_species_cpu_seconds": round(total_wall, 2),
+        "bh9_blind_barriers": _agg(bh9_barriers),
+        "bh9_blind_barriers_rks": _agg(bh9_barriers_spin["rks"]),
+        "bh9_blind_barriers_uks": _agg(bh9_barriers_spin["uks"]),
+        "bh9_blind_reaction_energies": _agg(bh9_re),
+        "by_dataset": {k: _agg(v) for k, v in sorted(by_ds.items())},
+        "by_dataset_and_spin": {k: _agg(v) for k, v in sorted(by_ds_spin.items())},
+        "cc300_blind": cc300_summary,
+    }
+
+
+def merge_blind_eval_shards(
+    bundle: dict[str, Any],
+    candidate: dict[str, Any],
+    shard_payloads: list[dict[str, Any]],
+    *,
+    unseal_blind_test: bool,
+    expected_blind_sha256: str | None = None,
+    cc300_summary: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Merge multi-GPU blind species shards (and optional CC300 blind eval) into final JSON."""
+    if not unseal_blind_test:
+        raise RuntimeError(
+            "Refusing to merge blind_test shards without explicit unseal_blind_test=True"
+        )
+    blind_sha = verify_blind_lock(bundle, expected_sha256=expected_blind_sha256)
+    if not shard_payloads:
+        raise ValueError("No shard payloads provided to merge_blind_eval_shards")
+
+    expected_count = int(shard_payloads[0]["shard_count"])
+    seen_indices: set[int] = set()
+    energies: dict[str, float] = {}
+    conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+    total_wall = 0.0
+    blind_species_total = int(shard_payloads[0]["blind_species_total"])
+
+    for sh in shard_payloads:
+        if sh.get("blind_lock_sha256") != blind_sha:
+            raise RuntimeError(
+                f"Shard blind_lock_sha256 mismatch: {sh.get('blind_lock_sha256')} != {blind_sha}"
+            )
+        if int(sh["shard_count"]) != expected_count:
+            raise ValueError(
+                f"Inconsistent shard_count: {sh['shard_count']} != {expected_count}"
+            )
+        idx = int(sh["shard_index"])
+        if idx in seen_indices:
+            raise ValueError(f"Duplicate shard_index {idx}")
+        seen_indices.add(idx)
+        for sid, e_val in sh["energies"].items():
+            energies[str(sid)] = float(e_val)
+        for pol in ("rks", "uks"):
+            conv_counts[pol][0] += int(sh["conv_counts"][pol][0])
+            conv_counts[pol][1] += int(sh["conv_counts"][pol][1])
+        total_wall += float(sh["total_species_cpu_seconds"])
+
+    missing = set(range(expected_count)) - seen_indices
+    if missing:
+        raise ValueError(f"Missing blind eval shard indices: {sorted(missing)}")
+
+    return _aggregate_blind_reactions(
+        bundle,
+        candidate,
+        blind_sha=blind_sha,
+        blind_species_total=blind_species_total,
+        energies=energies,
+        conv_counts=conv_counts,
+        total_wall=total_wall,
+        cc300_summary=cc300_summary or {"evaluated": False},
+    )
+
+
 def run_single_shot_blind_eval(
     bundle: dict[str, Any],
     candidate: dict[str, Any],
@@ -109,22 +244,31 @@ def run_single_shot_blind_eval(
     workers: int = 32,
     use_gpu: bool = False,
     cc300_only: bool = False,
+    shard_index: int = 0,
+    shard_count: int = 1,
 ) -> dict[str, Any]:
     """Execute one-time sealed blind-test evaluation across BH9, GMTKN55, and CC300."""
     if not unseal_blind_test:
         raise RuntimeError(
             "Refusing to evaluate blind_test without explicit unseal_blind_test=True"
         )
+    if shard_count < 1 or not (0 <= shard_index < shard_count):
+        raise ValueError(f"Invalid shard specification: {shard_index}/{shard_count}")
     blind_sha = verify_blind_lock(bundle, expected_sha256=expected_blind_sha256)
 
     blind_rxns = [rxn for rxn in bundle["reactions"] if rxn["split"] == "blind_test"]
-    blind_species_ids = (
+    all_blind_species_ids = (
         []
         if cc300_only
         else sorted(
             {str(sid) for rxn in blind_rxns for sid, _c in rxn["stoichiometry"]},
-            key=lambda s: -len(bundle["species"][s]["symbols"]),
+            key=lambda s: (-len(bundle["species"][s]["symbols"]), s),
         )
+    )
+    blind_species_ids = (
+        all_blind_species_ids[shard_index::shard_count]
+        if shard_count > 1
+        else all_blind_species_ids
     )
 
     energies: dict[str, float] = {}
@@ -173,30 +317,19 @@ def run_single_shot_blind_eval(
                         flush=True,
                     )
 
-    by_ds: dict[str, list[float]] = defaultdict(list)
-    by_ds_spin: dict[str, list[float]] = defaultdict(list)
-    bh9_barriers: list[float] = []
-    bh9_barriers_spin: dict[str, list[float]] = defaultdict(list)
-    bh9_re: list[float] = []
-
-    for rxn in blind_rxns:
-        if any(str(sid) not in energies for sid, _c in rxn["stoichiometry"]):
-            continue
-        pred = (
-            sum(float(c) * energies[str(sid)] for sid, c in rxn["stoichiometry"])
-            * HARTREE_TO_KCAL_MOL
-        )
-        err = pred - float(rxn["reference_kcal_mol"])
-        ds = rxn["dataset"]
-        pol = rxn["spin_policy"]
-        by_ds[ds].append(err)
-        by_ds_spin[f"{ds}::{pol}"].append(err)
-        if ds == "BH9":
-            if rxn["observable"] in ("barrier_fwd", "barrier_rev"):
-                bh9_barriers.append(err)
-                bh9_barriers_spin[pol].append(err)
-            else:
-                bh9_re.append(err)
+    if shard_count > 1:
+        return {
+            "schema": "gqc-rxn.m4-blind-shard.v1",
+            "bundle_version": bundle["version"],
+            "blind_lock_sha256": blind_sha,
+            "shard_index": shard_index,
+            "shard_count": shard_count,
+            "blind_species_total": len(all_blind_species_ids),
+            "shard_species_count": len(blind_species_ids),
+            "energies": energies,
+            "conv_counts": conv_counts,
+            "total_species_cpu_seconds": round(total_wall, 2),
+        }
 
     def _agg(vals: list[float]) -> dict[str, Any]:
         if not vals:
@@ -290,29 +423,16 @@ def run_single_shot_blind_eval(
                 "path_barriers_kcal_mol": _agg(barrier_errs),
             }
 
-    return {
-        "schema": "gqc-rxn.m4-single-shot-blind-eval.v1",
-        "bundle_version": bundle["version"],
-        "blind_lock_sha256": blind_sha,
-        "candidate": candidate,
-        "blind_species_total": len(blind_species_ids),
-        "scf_convergence": {
-            pol: {
-                "converged": c[0],
-                "total": c[1],
-                "rate": round(c[0] / c[1], 6) if c[1] else 1.0,
-            }
-            for pol, c in conv_counts.items()
-        },
-        "total_species_cpu_seconds": round(total_wall, 2),
-        "bh9_blind_barriers": _agg(bh9_barriers),
-        "bh9_blind_barriers_rks": _agg(bh9_barriers_spin["rks"]),
-        "bh9_blind_barriers_uks": _agg(bh9_barriers_spin["uks"]),
-        "bh9_blind_reaction_energies": _agg(bh9_re),
-        "by_dataset": {k: _agg(v) for k, v in sorted(by_ds.items())},
-        "by_dataset_and_spin": {k: _agg(v) for k, v in sorted(by_ds_spin.items())},
-        "cc300_blind": cc300_summary,
-    }
+    return _aggregate_blind_reactions(
+        bundle,
+        candidate,
+        blind_sha=blind_sha,
+        blind_species_total=len(all_blind_species_ids),
+        energies=energies,
+        conv_counts=conv_counts,
+        total_wall=total_wall,
+        cc300_summary=cc300_summary,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -328,36 +448,60 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument("--cc300-only", action="store_true")
+    p.add_argument("--shard-index", type=int, default=0)
+    p.add_argument("--shard-count", type=int, default=1)
+    p.add_argument("--merge-shards", type=Path, nargs="*", default=[])
+    p.add_argument("--merge-cc300", type=Path, default=None)
     args = p.parse_args(argv)
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     cand = json.loads(args.candidate.read_text(encoding="utf-8"))
     if "final_candidate" in cand:
         cand = cand["final_candidate"]
-    cc300_geoms = (
-        json.loads(args.cc300_geoms.read_text(encoding="utf-8"))
-        if args.cc300_geoms is not None
-        else None
-    )
-    cc300_labels: dict[str, dict[str, Any]] | None = None
-    if args.cc300_labels:
-        cc300_labels = {}
-        for lp in args.cc300_labels:
-            if lp.exists():
-                cc300_labels.update(json.loads(lp.read_text(encoding="utf-8")).get("frames", {}))
 
-    out = run_single_shot_blind_eval(
-        bundle,
-        cand,
-        unseal_blind_test=args.unseal_blind_test,
-        expected_blind_sha256=args.expected_blind_sha256,
-        cc300_geoms=cc300_geoms,
-        cc300_labels=cc300_labels,
-        grid_level=args.grid_level,
-        workers=args.workers,
-        use_gpu=args.use_gpu,
-        cc300_only=args.cc300_only,
-    )
+    if args.merge_shards:
+        shard_payloads = [json.loads(sp.read_text(encoding="utf-8")) for sp in args.merge_shards]
+        cc300_summary = None
+        if args.merge_cc300 is not None:
+            cc300_raw = json.loads(args.merge_cc300.read_text(encoding="utf-8"))
+            cc300_summary = cc300_raw.get("cc300_blind", cc300_raw)
+        out = merge_blind_eval_shards(
+            bundle,
+            cand,
+            shard_payloads,
+            unseal_blind_test=args.unseal_blind_test,
+            expected_blind_sha256=args.expected_blind_sha256,
+            cc300_summary=cc300_summary,
+        )
+    else:
+        cc300_geoms = (
+            json.loads(args.cc300_geoms.read_text(encoding="utf-8"))
+            if args.cc300_geoms is not None
+            else None
+        )
+        cc300_labels: dict[str, dict[str, Any]] | None = None
+        if args.cc300_labels:
+            cc300_labels = {}
+            for lp in args.cc300_labels:
+                if lp.exists():
+                    cc300_labels.update(
+                        json.loads(lp.read_text(encoding="utf-8")).get("frames", {})
+                    )
+
+        out = run_single_shot_blind_eval(
+            bundle,
+            cand,
+            unseal_blind_test=args.unseal_blind_test,
+            expected_blind_sha256=args.expected_blind_sha256,
+            cc300_geoms=cc300_geoms,
+            cc300_labels=cc300_labels,
+            grid_level=args.grid_level,
+            workers=args.workers,
+            use_gpu=args.use_gpu,
+            cc300_only=args.cc300_only,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+        )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return 0

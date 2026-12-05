@@ -494,36 +494,63 @@ def _ts_worker(
     )
 
 
-def run_ts_benchmark(
-    bundle: dict[str, Any],
-    candidate: dict[str, Any],
-    *,
-    cc300_geoms: dict[str, Any] | None = None,
-    target_count: int = 50,
-    auxbasis: str = "def2-universal-jkfit",
-    grid_level: int = 3,
-    max_steps: int = 35,
-    workers: int = 32,
-) -> dict[str, Any]:
-    """Run the 50-TS P-RFO + unique-imaginary-frequency benchmark strictly on Val TSs."""
-    ts_items = select_validation_ts_set(bundle, cc300_geoms, target_count=target_count)
-    # Schedule largest TS geometries first so heavy numerical Hessians start immediately.
-    ts_items_sched = sorted(ts_items, key=lambda d: (-len(d["symbols"]), d["ts_id"]))
-    tasks = [(item, candidate, auxbasis, grid_level, max_steps) for item in ts_items_sched]
+def _build_gqc_cuda_evaluator(
+    ts_item: dict[str, Any],
+    calc_cache: dict[str, Any],
+) -> Callable[[np.ndarray], tuple[float, np.ndarray, bool]]:
+    """Create a native AOT CUDA GenerativeQC ``GQC-Rxn-3c`` E+F evaluator for one TS."""
+    from generativeqc import Calculator
 
-    results: list[TSOptResult] = []
-    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-        futs = [pool.submit(_ts_worker, t) for t in tasks]
-        for fut in concurrent.futures.as_completed(futs):
-            res = fut.result()
-            results.append(res)
-            print(
-                f"[m2_ts] {res.ts_id} ({res.spin_policy}, N={res.n_atoms}): "
-                f"conv={res.converged} uniq_imag={res.unique_imag_passed} "
-                f"freqs={res.lowest_freqs_cm1[:2]} rmsd={res.heavy_rmsd_angstrom}A "
-                f"steps={res.n_steps} wall={res.wall_seconds}s",
-                flush=True,
+    from gqc_rxn.m4_promotion import _def2_universal_jkfit_basis
+
+    pol = str(ts_item["spin_policy"])
+    method = "gqc-rxn-3c-rks" if pol == "rks" else "gqc-rxn-3c-uks"
+    if method not in calc_cache:
+        if "_aux_jkfit" not in calc_cache:
+            calc_cache["_aux_jkfit"] = _def2_universal_jkfit_basis()
+        calc_cache[method] = Calculator(
+            method=method,
+            basis="def2-svp",
+            device="cuda",
+            density_fitting="cuda",
+            auxiliary_basis=calc_cache["_aux_jkfit"],
+        )
+    calc = calc_cache[method]
+    z_list = [int(z) for z in ts_item["atomic_numbers"]]
+    charge = int(ts_item["charge"])
+    mult = int(ts_item["multiplicity"])
+
+    def _eval_ef(coords_bohr: np.ndarray) -> tuple[float, np.ndarray, bool]:
+        atoms = [
+            (z, (float(p[0]), float(p[1]), float(p[2])))
+            for z, p in zip(z_list, coords_bohr, strict=True)
+        ]
+        try:
+            res = calc.singlepoint(
+                atoms,
+                charge=charge,
+                multiplicity=mult,
+                properties=("energy", "forces"),
             )
+            e_tot = float(res.energy)
+            forces = np.asarray(res.forces, dtype=np.float64)
+            if not (np.isfinite(e_tot) and np.all(np.isfinite(forces))):
+                return 0.0, np.zeros_like(coords_bohr), False
+            return e_tot, forces, True
+        except Exception:
+            return 0.0, np.zeros_like(coords_bohr), False
+
+    return _eval_ef
+
+
+def aggregate_ts_results(
+    results: list[TSOptResult],
+    *,
+    bundle_version: str,
+    candidate_basis: str,
+    backend: str = "pyscf-cpu",
+) -> dict[str, Any]:
+    """Aggregate individual TS optimization results into the M2-2 benchmark schema."""
 
     def _agg(sub: list[TSOptResult]) -> dict[str, Any]:
         if not sub:
@@ -540,13 +567,85 @@ def run_ts_benchmark(
 
     return {
         "schema": "gqc-rxn.m2-ts-benchmark.v1",
-        "bundle_version": bundle["version"],
-        "candidate_basis": candidate["basis"],
+        "bundle_version": bundle_version,
+        "candidate_basis": candidate_basis,
+        "backend": backend,
         "overall": _agg(results),
         "rks": _agg([r for r in results if r.spin_policy == "rks"]),
         "uks": _agg([r for r in results if r.spin_policy == "uks"]),
-        "results": [asdict(r) for r in results],
+        "by_dataset": {
+            ds: _agg([r for r in results if r.dataset == ds])
+            for ds in sorted({r.dataset for r in results})
+        },
+        "results": [asdict(r) for r in sorted(results, key=lambda r: (r.dataset, r.ts_id))],
     }
+
+
+def run_ts_benchmark(
+    bundle: dict[str, Any],
+    candidate: dict[str, Any],
+    *,
+    cc300_geoms: dict[str, Any] | None = None,
+    target_count: int = 50,
+    auxbasis: str = "def2-universal-jkfit",
+    grid_level: int = 3,
+    max_steps: int = 35,
+    workers: int = 32,
+    backend: str = "pyscf-cpu",
+    shard_index: int = 0,
+    shard_count: int = 1,
+) -> dict[str, Any]:
+    """Run the 50-TS P-RFO + unique-imaginary-frequency benchmark strictly on Val TSs."""
+    ts_items = select_validation_ts_set(bundle, cc300_geoms, target_count=target_count)
+    # Schedule largest TS geometries first so heavy numerical Hessians balance across shards.
+    ts_items_sched = sorted(ts_items, key=lambda d: (-len(d["symbols"]), d["ts_id"]))
+    if shard_count > 1:
+        ts_items_sched = ts_items_sched[shard_index::shard_count]
+
+    results: list[TSOptResult] = []
+    if backend == "gqc-cuda":
+        calc_cache: dict[str, Any] = {}
+        for idx, item in enumerate(ts_items_sched, 1):
+            eval_ef = _build_gqc_cuda_evaluator(item, calc_cache)
+            res = optimize_ts_prfo(
+                ts_id=item["ts_id"],
+                dataset=item["dataset"],
+                spin_policy=item["spin_policy"],
+                atomic_numbers=np.asarray(item["atomic_numbers"], dtype=np.int64),
+                init_coords_angstrom=np.asarray(item["coords_angstrom"], dtype=np.float64),
+                eval_ef=eval_ef,
+                max_steps=max_steps,
+            )
+            results.append(res)
+            print(
+                f"[m2_ts gqc-cuda s{shard_index}/{shard_count} {idx}/{len(ts_items_sched)}] "
+                f"{res.ts_id} ({res.spin_policy}, N={res.n_atoms}): "
+                f"conv={res.converged} uniq_imag={res.unique_imag_passed} "
+                f"freqs={res.lowest_freqs_cm1[:2]} rmsd={res.heavy_rmsd_angstrom}A "
+                f"steps={res.n_steps} wall={res.wall_seconds}s",
+                flush=True,
+            )
+    else:
+        tasks = [(item, candidate, auxbasis, grid_level, max_steps) for item in ts_items_sched]
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(_ts_worker, t) for t in tasks]
+            for fut in concurrent.futures.as_completed(futs):
+                res = fut.result()
+                results.append(res)
+                print(
+                    f"[m2_ts] {res.ts_id} ({res.spin_policy}, N={res.n_atoms}): "
+                    f"conv={res.converged} uniq_imag={res.unique_imag_passed} "
+                    f"freqs={res.lowest_freqs_cm1[:2]} rmsd={res.heavy_rmsd_angstrom}A "
+                    f"steps={res.n_steps} wall={res.wall_seconds}s",
+                    flush=True,
+                )
+
+    return aggregate_ts_results(
+        results,
+        bundle_version=bundle["version"],
+        candidate_basis=str(candidate["basis"]),
+        backend=backend,
+    )
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -559,6 +658,10 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--max-steps", type=int, default=35)
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument("--backend", choices=("pyscf-cpu", "gqc-cuda"), default="pyscf-cpu")
+    p.add_argument("--shard-index", type=int, default=0)
+    p.add_argument("--shard-count", type=int, default=1)
+    p.add_argument("--merge-shards", type=Path, nargs="*", default=[])
     return p
 
 
@@ -574,20 +677,42 @@ def main(argv: list[str] | None = None) -> int:
         cand = cand["overall_best_all_grid"][0]
     elif "top_candidates" in cand and cand["top_candidates"]:
         cand = cand["top_candidates"][0]
-    cc300_geoms = (
-        json.loads(args.cc300_geoms.read_text(encoding="utf-8"))
-        if args.cc300_geoms is not None
-        else None
-    )
-    out = run_ts_benchmark(
-        bundle,
-        cand,
-        cc300_geoms=cc300_geoms,
-        target_count=args.count,
-        grid_level=args.grid_level,
-        max_steps=args.max_steps,
-        workers=args.workers,
-    )
+
+    if args.merge_shards:
+        merged_by_id: dict[str, TSOptResult] = {}
+        backends: set[str] = set()
+        for sp in args.merge_shards:
+            raw = json.loads(sp.read_text(encoding="utf-8"))
+            if "backend" in raw:
+                backends.add(str(raw["backend"]))
+            for r in raw.get("results", []):
+                rec = dict(r)
+                rec["lowest_freqs_cm1"] = tuple(rec.get("lowest_freqs_cm1", ()))
+                merged_by_id[str(rec["ts_id"])] = TSOptResult(**rec)
+        out = aggregate_ts_results(
+            list(merged_by_id.values()),
+            bundle_version=bundle["version"],
+            candidate_basis=str(cand["basis"]),
+            backend="+".join(sorted(backends)) if backends else args.backend,
+        )
+    else:
+        cc300_geoms = (
+            json.loads(args.cc300_geoms.read_text(encoding="utf-8"))
+            if args.cc300_geoms is not None
+            else None
+        )
+        out = run_ts_benchmark(
+            bundle,
+            cand,
+            cc300_geoms=cc300_geoms,
+            target_count=args.count,
+            grid_level=args.grid_level,
+            max_steps=args.max_steps,
+            workers=args.workers,
+            backend=args.backend,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+        )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return 0

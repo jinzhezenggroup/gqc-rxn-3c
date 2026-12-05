@@ -783,6 +783,11 @@ def run_stage2_val_evaluation(
     params: Stage2RxnXCParams | None = None,
     grid_level: int = 3,
     use_gpu: bool = True,
+    shard_index: int = 0,
+    shard_count: int = 1,
+    precomputed_sp_e: dict[str, float] | None = None,
+    precomputed_conv: dict[str, list[int]] | None = None,
+    merge_only: bool = False,
 ) -> dict[str, Any]:
     """Evaluate Stage-2 ``GQC-Rxn-XC`` self-consistently on difficult/open-shell Val subsets.
 
@@ -790,8 +795,6 @@ def run_stage2_val_evaluation(
     using the exact frozen M2 D4/SRB tail so the XC functional comparison is strictly controlled.
     """
     import time
-
-    from pyscf.dispersion import dftd4
 
     from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
     from gqc_rxn.datasets import ANGSTROM_TO_BOHR
@@ -806,9 +809,9 @@ def run_stage2_val_evaluation(
     _, val_rxns, _ = select_train_val_data(bundle)
     target_ds = {"BH9", "RSE43", "SIE4x4"}
     sub_rxns = [r for r in val_rxns if r["dataset"] in target_ds]
-    sp_ids = sorted(
+    all_sp_ids = sorted(
         {str(sid) for rxn in sub_rxns for sid, _c in rxn["stoichiometry"]},
-        key=lambda s: -len(bundle["species"][s]["symbols"]),
+        key=lambda s: (-len(bundle["species"][s]["symbols"]), s),
     )
 
     s8 = float(Fraction(m2_candidate["d4_s8"]))
@@ -816,34 +819,62 @@ def run_stage2_val_evaluation(
     srb_terms = [(float(eta), float(Fraction(sw))) for eta, sw in m2_candidate["srb_weights"]]
 
     t0 = time.perf_counter()
-    sp_e: dict[str, float] = {}
-    conv_counts = {"rks": [0, 0], "uks": [0, 0]}
-    for idx, sid in enumerate(sp_ids, 1):
-        sp = bundle["species"][sid]
-        pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
-        conv_counts[pol][1] += 1
-        mol = _species_to_pyscf_mol(sp, basis=str(m2_candidate["basis"]))
-        mf = build_pyscf_stage2_calculator(mol, p, grid_level=grid_level, use_gpu=use_gpu)
-        e_elec = _run_scf_with_safe_fallback(mf)
-        if mf.converged:
-            d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
-            d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
-            e_d4 = float(d4.get_dispersion()["energy"])
-            z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
-            coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
-            e_srb = sum(
-                sw * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[0]
-                for eta, sw in srb_terms
-            )
-            sp_e[sid] = float(e_elec + e_d4 + e_srb)
-            conv_counts[pol][0] += 1
-        if idx % 25 == 0 or idx == len(sp_ids):
-            print(
-                f"[m3_stage2] {idx}/{len(sp_ids)} "
-                f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
-                f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
-                flush=True,
-            )
+    sp_e: dict[str, float] = dict(precomputed_sp_e) if precomputed_sp_e is not None else {}
+    pending_all = [] if merge_only else [sid for sid in all_sp_ids if sid not in sp_e]
+    sp_ids = [sid for i, sid in enumerate(pending_all) if i % shard_count == shard_index]
+
+    if precomputed_conv is not None and not sp_ids:
+        conv_counts = {k: list(v) for k, v in precomputed_conv.items()}
+    else:
+        conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+        if sp_ids:
+            from pyscf.dispersion import dftd4
+
+            for idx, sid in enumerate(sp_ids, 1):
+                sp = bundle["species"][sid]
+                pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
+                conv_counts[pol][1] += 1
+                mol = _species_to_pyscf_mol(sp, basis=str(m2_candidate["basis"]))
+                mf = build_pyscf_stage2_calculator(mol, p, grid_level=grid_level, use_gpu=use_gpu)
+                e_elec = _run_scf_with_safe_fallback(mf)
+                if mf.converged:
+                    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+                    d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
+                    e_d4 = float(d4.get_dispersion()["energy"])
+                    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+                    coords_bohr = (
+                        np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+                    )
+                    e_srb = sum(
+                        sw * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[0]
+                        for eta, sw in srb_terms
+                    )
+                    sp_e[sid] = float(e_elec + e_d4 + e_srb)
+                    conv_counts[pol][0] += 1
+                if idx % 15 == 0 or idx == len(sp_ids):
+                    print(
+                        f"[m3_stage2 s{shard_index}/{shard_count}] {idx}/{len(sp_ids)} "
+                        f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                        f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                        flush=True,
+                    )
+        if shard_count > 1:
+            return {
+                "schema": "gqc-rxn.m3-stage2-shard.v1",
+                "shard_index": shard_index,
+                "shard_count": shard_count,
+                "stage2_params": {k: str(getattr(p, k)) for k in p.__dataclass_fields__},
+                "conv_counts": conv_counts,
+                "species_energies_eh": sp_e,
+                "wall_seconds": round(time.perf_counter() - t0, 2),
+            }
+        # Compute exact unique-species convergence counts across all Val species
+        conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+        for sid in all_sp_ids:
+            pol = "rks" if int(bundle["species"][sid]["multiplicity"]) == 1 else "uks"
+            conv_counts[pol][1] += 1
+            if sid in sp_e:
+                conv_counts[pol][0] += 1
 
     def _mae(rxns_list: list[dict[str, Any]]) -> float:
         errs = []
@@ -930,7 +961,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--c-x-sr", type=str, default="1/5")
     p.add_argument("--fit-train-corr", action="store_true")
+    p.add_argument("--fit-only-out", type=Path, default=None)
+    p.add_argument("--params-in", type=Path, default=None)
     p.add_argument("--max-fit-atoms", type=int, default=25)
+    p.add_argument("--shard-index", type=int, default=0)
+    p.add_argument("--shard-count", type=int, default=1)
+    p.add_argument("--resume-shards", type=Path, nargs="*", default=[])
+    p.add_argument("--merge-shards", type=Path, nargs="*", default=[])
     p.add_argument("--use-gpu", action="store_true")
     args = p.parse_args(argv)
 
@@ -942,7 +979,12 @@ def main(argv: list[str] | None = None) -> int:
 
     base_params = Stage2RxnXCParams(c_x_sr=Fraction(args.c_x_sr))
     fit_info: dict[str, Any] | None = None
-    if args.fit_train_corr:
+    if args.params_in is not None:
+        raw_p = json.loads(args.params_in.read_text(encoding="utf-8"))
+        p_dict = raw_p.get("stage2_params", raw_p)
+        eval_params = Stage2RxnXCParams(**{k: Fraction(v) for k, v in p_dict.items()})
+        fit_info = raw_p.get("train_fit_summary")
+    elif args.fit_train_corr:
         eval_params, fit_info = fit_stage2_corr_on_train(
             bundle,
             cand,
@@ -951,17 +993,51 @@ def main(argv: list[str] | None = None) -> int:
             use_gpu=args.use_gpu,
             max_fit_atoms=args.max_fit_atoms,
         )
+        if args.fit_only_out is not None:
+            payload = {
+                "stage2_params": {k: str(getattr(eval_params, k)) for k in eval_params.__dataclass_fields__},
+                "train_fit_summary": fit_info,
+            }
+            args.fit_only_out.parent.mkdir(parents=True, exist_ok=True)
+            args.fit_only_out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+            print(json.dumps(payload, indent=2), flush=True)
+            return 0
     else:
         eval_params = base_params
 
-    out = run_stage2_val_evaluation(
-        bundle,
-        cand,
-        m2_metrics,
-        params=eval_params,
-        grid_level=args.grid_level,
-        use_gpu=args.use_gpu,
-    )
+    if args.merge_shards:
+        merged_e: dict[str, float] = {}
+        for sp_path in args.merge_shards:
+            sh = json.loads(sp_path.read_text(encoding="utf-8"))
+            merged_e.update(sh["species_energies_eh"])
+        out = run_stage2_val_evaluation(
+            bundle,
+            cand,
+            m2_metrics,
+            params=eval_params,
+            grid_level=args.grid_level,
+            use_gpu=False,
+            precomputed_sp_e=merged_e,
+            merge_only=True,
+        )
+    else:
+        pre_e: dict[str, float] | None = None
+        if args.resume_shards:
+            pre_e = {}
+            for sp_path in args.resume_shards:
+                sh = json.loads(sp_path.read_text(encoding="utf-8"))
+                pre_e.update(sh["species_energies_eh"])
+        out = run_stage2_val_evaluation(
+            bundle,
+            cand,
+            m2_metrics,
+            params=eval_params,
+            grid_level=args.grid_level,
+            use_gpu=args.use_gpu,
+            shard_index=args.shard_index,
+            shard_count=args.shard_count,
+            precomputed_sp_e=pre_e,
+        )
     if fit_info is not None:
         out["train_fit_summary"] = fit_info
     args.out.parent.mkdir(parents=True, exist_ok=True)

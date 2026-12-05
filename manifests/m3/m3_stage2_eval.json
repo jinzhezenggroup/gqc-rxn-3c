@@ -1,0 +1,75 @@
+{
+  "bundle_version": "2026-12-04-v1",
+  "final_decision": "FREEZE_STAGE1_GQC_RXN_3C_FOR_M4",
+  "final_keep_stage2": false,
+  "gate_bh9_uks": {
+    "decision": "RETAIN_STAGE1_GQC_RXN_3C_M2",
+    "keep_stage2": false,
+    "m2_unseen_open_shell_mae": 2.2598,
+    "relative_reduction": -0.8403,
+    "stage2_unseen_open_shell_mae": 4.1588,
+    "threshold": 0.15
+  },
+  "gate_open_shell_composite": {
+    "decision": "RETAIN_STAGE1_GQC_RXN_3C_M2",
+    "keep_stage2": false,
+    "m2_unseen_open_shell_mae": 2.9493,
+    "relative_reduction": -0.3623,
+    "stage2_unseen_open_shell_mae": 4.0177,
+    "threshold": 0.15
+  },
+  "m2_stage1_val_metrics": {
+    "BH9_barrier": 1.804,
+    "BH9_barrier::uks": 2.2598,
+    "RSE43": 0.7473,
+    "SIE4x4": 18.0354,
+    "open_shell_composite": 2.9493
+  },
+  "no_bh9_regression": false,
+  "scf_convergence": {
+    "rks": {
+      "converged": 164,
+      "total": 164
+    },
+    "uks": {
+      "converged": 88,
+      "total": 88
+    }
+  },
+  "schema": "gqc-rxn.m3-stage2-eval.v1",
+  "stage2_params": {
+    "beta1": "1/2",
+    "beta2": "3/2",
+    "c2": "1/20",
+    "c_os0": "431/411",
+    "c_os1": "285/211",
+    "c_os2": "430/403",
+    "c_ss0": "-107/399",
+    "c_ss1": "-3",
+    "c_x_sr": "1/5",
+    "d1": "1/2",
+    "kappa0": "4/5",
+    "omega": "3/10"
+  },
+  "stage2_val_metrics": {
+    "BH9_barrier": 4.2236,
+    "BH9_barrier::rks": 4.2702,
+    "BH9_barrier::uks": 4.1588,
+    "RSE43": 0.9162,
+    "SIE4x4": 12.4752,
+    "open_shell_composite": 4.0177
+  },
+  "train_fit_summary": {
+    "fitted_corr_fractions": [
+      "-107/399",
+      "-3",
+      "431/411",
+      "285/211",
+      "430/403"
+    ],
+    "train_reactions_used": 236,
+    "train_species_converged": 307,
+    "train_species_total": 307
+  },
+  "wall_seconds": 0.0
+}
