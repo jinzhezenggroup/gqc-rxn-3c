@@ -197,23 +197,37 @@ def numerical_hessian_from_forces(
     eval_ef: Callable[[np.ndarray], tuple[float, np.ndarray, bool]],
     *,
     step_bohr: float = 5.0e-3,
+    one_sided: bool = False,
+    f0: np.ndarray | None = None,
 ) -> np.ndarray:
-    """Compute exact central-difference Cartesian Hessian (Eh/bohr^2) from analytic forces."""
+    """Compute Cartesian Hessian (Eh/bohr^2) from analytic forces via central or forward FD."""
     n = len(atomic_numbers)
     dim = 3 * n
     hess = np.zeros((dim, dim), dtype=np.float64)
     x0 = coords_bohr.reshape(-1)
+    f0_flat = f0.reshape(-1) if f0 is not None else None
+    if one_sided and f0_flat is None:
+        _, f_ref, ok_ref = eval_ef(coords_bohr)
+        if not ok_ref:
+            raise RuntimeError("SCF failed at Hessian reference geometry")
+        f0_flat = f_ref.reshape(-1)
     for k in range(dim):
         xp = x0.copy()
         xp[k] += step_bohr
-        xm = x0.copy()
-        xm[k] -= step_bohr
         _, fp, ok_p = eval_ef(xp.reshape(n, 3))
-        _, fm, ok_m = eval_ef(xm.reshape(n, 3))
-        if not (ok_p and ok_m):
-            raise RuntimeError(f"SCF failed during Hessian displacement {k}")
-        # H_{:, k} = d(grad)/dx_k = -(F(x+h) - F(x-h)) / (2h)
-        hess[:, k] = -(fp.reshape(-1) - fm.reshape(-1)) / (2.0 * step_bohr)
+        if not ok_p:
+            raise RuntimeError(f"SCF failed during Hessian +displacement {k}")
+        if one_sided:
+            assert f0_flat is not None
+            hess[:, k] = -(fp.reshape(-1) - f0_flat) / step_bohr
+        else:
+            xm = x0.copy()
+            xm[k] -= step_bohr
+            _, fm, ok_m = eval_ef(xm.reshape(n, 3))
+            if not ok_m:
+                raise RuntimeError(f"SCF failed during Hessian -displacement {k}")
+            # H_{:, k} = d(grad)/dx_k = -(F(x+h) - F(x-h)) / (2h)
+            hess[:, k] = -(fp.reshape(-1) - fm.reshape(-1)) / (2.0 * step_bohr)
     return 0.5 * (hess + hess.T)
 
 
@@ -265,7 +279,11 @@ def optimize_ts_prfo(
         if not ok:
             raise RuntimeError("Initial TS SCF failed")
         g_cur = -f_cur.reshape(-1)
-        hess = numerical_hessian_from_forces(z, x, eval_ef, step_bohr=hess_step_bohr)
+        # Use 1-sided forward-FD for the initial P-RFO Hessian guess (2x faster; Bofill
+        # updates refine it during optimization) and exact central-FD for final verification.
+        hess = numerical_hessian_from_forces(
+            z, x, eval_ef, step_bohr=hess_step_bohr, one_sided=True, f0=f_cur
+        )
 
         converged = False
         steps = 0
@@ -386,13 +404,20 @@ def select_validation_ts_set(
     bh9_uks.sort(key=lambda d: (len(d["symbols"]), d["ts_id"]))
 
     selected: list[dict[str, Any]] = []
-    # Balance BH9 val UKS (radicals) and RKS (concerted/polar) TSs first.
-    n_uks = min(len(bh9_uks), target_count // 2)
-    selected.extend(bh9_uks[:n_uks])
-    n_rks = min(len(bh9_rks), target_count - len(selected))
-    selected.extend(bh9_rks[:n_rks])
+    if cc300_geoms is not None:
+        # When CC300-val is available, balance across all three Val TS populations:
+        # BH9-val UKS (radicals), BH9-val RKS (polar/concerted), and CC300-val TSs.
+        n_uks = min(len(bh9_uks), max(1, target_count // 5))
+        n_rks_bh9 = min(len(bh9_rks), max(1, target_count // 5))
+        selected.extend(bh9_uks[:n_uks])
+        selected.extend(bh9_rks[:n_rks_bh9])
+    else:
+        n_uks = min(len(bh9_uks), target_count // 2)
+        selected.extend(bh9_uks[:n_uks])
+        n_rks = min(len(bh9_rks), target_count - len(selected))
+        selected.extend(bh9_rks[:n_rks])
 
-    # Top up from CC300 val TS frames if fewer than target_count BH9 val TSs exist.
+    # Top up from CC300 val TS frames (and remaining BH9 val TSs if needed).
     if cc300_geoms is not None and len(selected) < target_count:
         cc_ts: list[dict[str, Any]] = []
         for path_rec in cc300_geoms["paths"]:
@@ -419,6 +444,12 @@ def select_validation_ts_set(
                     )
         cc_ts.sort(key=lambda d: (len(d["symbols"]), d["ts_id"]))
         selected.extend(cc_ts[: max(0, target_count - len(selected))])
+        if len(selected) < target_count:
+            seen = {d["ts_id"] for d in selected}
+            for item in bh9_uks + bh9_rks:
+                if item["ts_id"] not in seen and len(selected) < target_count:
+                    selected.append(item)
+                    seen.add(item["ts_id"])
 
     return selected[:target_count]
 
