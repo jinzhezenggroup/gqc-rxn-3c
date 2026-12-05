@@ -104,3 +104,30 @@ def test_stage2_formula_export_and_keep_gate() -> None:
     reject = evaluate_stage2_keep_decision(2.40, 2.20)
     assert reject["keep_stage2"] is False
     assert reject["decision"] == "RETAIN_STAGE1_GQC_RXN_3C_M2"
+
+
+def test_stage2_pyscf_rks_and_uks_scf_and_corr_basis() -> None:
+    pyscf = pytest.importorskip("pyscf")
+    from gqc_rxn.m3_stage2_xc import (
+        _integrate_stage2_corr_basis,
+        build_pyscf_stage2_calculator,
+    )
+
+    p = Stage2RxnXCParams()
+    # Closed-shell RKS (H2)
+    mol_r = pyscf.gto.M(atom="H 0 0 0; H 0 0 0.74", basis="def2-svp", spin=0, verbose=0)
+    mf_r = build_pyscf_stage2_calculator(mol_r, p, grid_level=1, use_gpu=False)
+    e_r = mf_r.kernel()
+    assert mf_r.converged and np.isfinite(e_r)
+    feats_r = _integrate_stage2_corr_basis(mf_r, mf_r.make_rdm1())
+    assert feats_r.shape == (5,) and np.all(np.isfinite(feats_r))
+
+    # Open-shell UKS (H2+)
+    mol_u = pyscf.gto.M(atom="H 0 0 0; H 0 0 1.06", basis="def2-svp", charge=1, spin=1, verbose=0)
+    mf_u = build_pyscf_stage2_calculator(mol_u, p, grid_level=1, use_gpu=False)
+    e_u = mf_u.kernel()
+    assert mf_u.converged and np.isfinite(e_u)
+    feats_u = _integrate_stage2_corr_basis(mf_u, mf_u.make_rdm1())
+    assert feats_u.shape == (5,) and np.all(np.isfinite(feats_u))
+    # H2+ is 1-electron -> opposite-spin correlation basis must be ~0
+    assert abs(float(feats_u[2])) < 1.0e-8

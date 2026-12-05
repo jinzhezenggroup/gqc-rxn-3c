@@ -1,0 +1,130 @@
+{
+  "all_gates_passed": true,
+  "gate1_contract_identity": {
+    "identities": {
+      "polarized": {
+        "builtin_identity": "67b8456b6b460a06abcfcc7eb22e9aa35717aac1d788e3e218c0460054de3265",
+        "composed_identity": "67b8456b6b460a06abcfcc7eb22e9aa35717aac1d788e3e218c0460054de3265",
+        "parity_matched": true
+      },
+      "unpolarized": {
+        "builtin_identity": "27ee723c8e2f6223baab30107f7dc9745f0fe691ffa680b23b895896993a2f80",
+        "composed_identity": "27ee723c8e2f6223baab30107f7dc9745f0fe691ffa680b23b895896993a2f80",
+        "parity_matched": true
+      }
+    },
+    "passed": true,
+    "phase1_elements": [
+      1,
+      5,
+      6,
+      7,
+      8,
+      9,
+      14,
+      15,
+      16,
+      17,
+      35
+    ]
+  },
+  "gate2_cpu_cuda_fd_parity": {
+    "cases": [
+      {
+        "cpu_cuda_energy_diff_eh": 1.4878764886816498e-11,
+        "cpu_cuda_max_force_diff_eh_bohr": 4.368631845164117e-11,
+        "cpu_cuda_parity_passed": true,
+        "energy_cpu_eh": -77.6805450113,
+        "energy_cuda_eh": -77.6805450113,
+        "fd_gate_5e6_passed": true,
+        "max_analytic_vs_fd_force_err_eh_bohr": 2.046343536843409e-07,
+        "method": "gqc-rxn-3c-rks",
+        "name": "H2O_rks"
+      },
+      {
+        "cpu_cuda_energy_diff_eh": 3.1001617628589884e-07,
+        "cpu_cuda_max_force_diff_eh_bohr": 1.6031185858800256e-06,
+        "cpu_cuda_parity_passed": true,
+        "energy_cpu_eh": -76.9082332194,
+        "energy_cuda_eh": -76.9082335294,
+        "fd_gate_5e6_passed": true,
+        "max_analytic_vs_fd_force_err_eh_bohr": 4.758367397238931e-08,
+        "method": "gqc-rxn-3c-uks",
+        "name": "OH_rad_uks"
+      }
+    ],
+    "passed": true
+  },
+  "gate3_boundary_errors": {
+    "error": "NotImplementedError: orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data",
+    "passed": true,
+    "rejected": true,
+    "test_molecule": "FeH (Z=26 unsupported)"
+  },
+  "gate4_5_memory_and_rtx5090_timing": {
+    "benchmarks": [
+      {
+        "energy_eh": -403.69646713,
+        "force_norm_max_eh_bohr": 0.070513,
+        "n_atoms": 32,
+        "name": "C10H22",
+        "ok": true,
+        "wall_seconds": 8.4227
+      },
+      {
+        "energy_eh": -604.99873462,
+        "force_norm_max_eh_bohr": 0.07053,
+        "n_atoms": 47,
+        "name": "C15H32",
+        "ok": true,
+        "wall_seconds": 12.1391
+      },
+      {
+        "energy_eh": -806.30099062,
+        "force_norm_max_eh_bohr": 0.070532,
+        "n_atoms": 62,
+        "name": "C20H42",
+        "ok": true,
+        "wall_seconds": 20.6622
+      },
+      {
+        "energy_eh": -1249.16594782,
+        "force_norm_max_eh_bohr": 0.070534,
+        "n_atoms": 95,
+        "name": "C31H64",
+        "ok": true,
+        "wall_seconds": 58.4982
+      },
+      {
+        "energy_eh": -1329.68684918,
+        "force_norm_max_eh_bohr": 0.070534,
+        "n_atoms": 101,
+        "name": "C33H68",
+        "ok": true,
+        "wall_seconds": 80.1669
+      }
+    ],
+    "device": "cuda",
+    "passed": true,
+    "zero_python_callbacks": true
+  },
+  "gate6_public_capabilities": {
+    "passed": true,
+    "registered_selectors": {
+      "gqc-rxn-3c": [
+        "GQC-RXN-3C",
+        "unpolarized"
+      ],
+      "gqc-rxn-3c-rks": [
+        "GQC-RXN-3C",
+        "unpolarized"
+      ],
+      "gqc-rxn-3c-uks": [
+        "GQC-RXN-3C",
+        "polarized"
+      ]
+    }
+  },
+  "method": "GQC-RXN-3C",
+  "schema": "gqc-rxn.m4-promotion-gates.v1"
+}

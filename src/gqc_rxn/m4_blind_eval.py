@@ -108,6 +108,7 @@ def run_single_shot_blind_eval(
     grid_level: int = 3,
     workers: int = 32,
     use_gpu: bool = False,
+    cc300_only: bool = False,
 ) -> dict[str, Any]:
     """Execute one-time sealed blind-test evaluation across BH9, GMTKN55, and CC300."""
     if not unseal_blind_test:
@@ -117,9 +118,13 @@ def run_single_shot_blind_eval(
     blind_sha = verify_blind_lock(bundle, expected_sha256=expected_blind_sha256)
 
     blind_rxns = [rxn for rxn in bundle["reactions"] if rxn["split"] == "blind_test"]
-    blind_species_ids = sorted(
-        {str(sid) for rxn in blind_rxns for sid, _c in rxn["stoichiometry"]},
-        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    blind_species_ids = (
+        []
+        if cc300_only
+        else sorted(
+            {str(sid) for rxn in blind_rxns for sid, _c in rxn["stoichiometry"]},
+            key=lambda s: -len(bundle["species"][s]["symbols"]),
+        )
     )
 
     energies: dict[str, float] = {}
@@ -128,8 +133,8 @@ def run_single_shot_blind_eval(
     tasks = [
         (sid, bundle["species"][sid], candidate, auxbasis, grid_level) for sid in blind_species_ids
     ]
-    if use_gpu:
-        for sid, sp, cand, ab, gl in tasks:
+    if tasks and use_gpu:
+        for idx, (sid, sp, cand, ab, gl) in enumerate(tasks, 1):
             pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
             t0 = time.perf_counter()
             try:
@@ -143,16 +148,30 @@ def run_single_shot_blind_eval(
             if conv and e_tot is not None:
                 conv_counts[pol][0] += 1
                 energies[sid] = e_tot
-    else:
+            if idx % 50 == 0 or idx == len(tasks):
+                print(
+                    f"[m4_blind] species {idx}/{len(tasks)} "
+                    f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                    f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                    flush=True,
+                )
+    elif tasks:
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             futs = [pool.submit(_blind_species_worker, t) for t in tasks]
-            for fut in concurrent.futures.as_completed(futs):
+            for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
                 sid, e_tot, conv, wall, pol = fut.result()
                 conv_counts[pol][1] += 1
                 total_wall += wall
                 if conv and e_tot is not None:
                     conv_counts[pol][0] += 1
                     energies[sid] = e_tot
+                if idx % 50 == 0 or idx == len(tasks):
+                    print(
+                        f"[m4_blind] species {idx}/{len(tasks)} "
+                        f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                        f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                        flush=True,
+                    )
 
     by_ds: dict[str, list[float]] = defaultdict(list)
     by_ds_spin: dict[str, list[float]] = defaultdict(list)
@@ -222,58 +241,53 @@ def run_single_shot_blind_eval(
             blind_frames.sort(key=lambda fr: -len(fr["symbols"]))
             f_tasks = [(fr, candidate, auxbasis, grid_level) for fr in blind_frames]
             f_recs = []
-            if use_gpu:
-                for fr, cand, ab, gl in f_tasks:
-                    t0 = time.perf_counter()
-                    try:
-                        e_tot, forces, conv = evaluate_rxn3c_energy_and_forces(
-                            fr, cand, auxbasis=ab, grid_level=gl, compute_forces=True, use_gpu=True
-                        )
-                        if not conv or forces is None:
-                            f_recs.append(
-                                {
-                                    "frame_id": fr["frame_id"],
-                                    "converged": False,
-                                    "wall": time.perf_counter() - t0,
-                                }
-                            )
-                        else:
-                            diff = forces - np.asarray(fr["ref_forces_eh_bohr"], dtype=np.float64)
-                            f_recs.append(
-                                {
-                                    "frame_id": fr["frame_id"],
-                                    "path_id": fr["path_id"],
-                                    "role": fr.get("role", "unknown"),
-                                    "converged": True,
-                                    "pred_energy_eh": float(e_tot),
-                                    "ref_energy_eh": float(fr["ref_energy_eh"]),
-                                    "force_mse": float(np.mean(diff * diff)),
-                                    "force_mae": float(np.mean(np.abs(diff))),
-                                    "wall": time.perf_counter() - t0,
-                                }
-                            )
-                    except Exception:
-                        f_recs.append(
-                            {
-                                "frame_id": fr["frame_id"],
-                                "converged": False,
-                                "wall": time.perf_counter() - t0,
-                            }
-                        )
-            else:
-                with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
-                    futs = [pool.submit(_blind_cc300_worker, t) for t in f_tasks]
-                    for fut in concurrent.futures.as_completed(futs):
-                        f_recs.append(fut.result())
+            # Custom moving-grid forces always use exact CPU PySCF (grid_response=True).
+            with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+                futs = [pool.submit(_blind_cc300_worker, t) for t in f_tasks]
+                for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
+                    f_recs.append(fut.result())
+                    if idx % 25 == 0 or idx == len(f_tasks):
+                        print(f"[m4_blind_cc300] frames {idx}/{len(f_tasks)}", flush=True)
             ok_recs = [r for r in f_recs if r.get("converged")]
             mses = [r["force_mse"] for r in ok_recs]
             maes = [r["force_mae"] for r in ok_recs]
+            by_role: dict[str, list[float]] = defaultdict(list)
+            by_path: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
+            for rec in ok_recs:
+                by_role[str(rec.get("role", "unknown"))].append(float(rec["force_mse"]))
+                by_path[str(rec["path_id"])][str(rec.get("role", "unknown"))] = rec
+            barrier_errs: list[float] = []
+            for p_roles in by_path.values():
+                if "TS" in p_roles and "R" in p_roles:
+                    pred_b = (
+                        p_roles["TS"]["pred_energy_eh"] - p_roles["R"]["pred_energy_eh"]
+                    ) * HARTREE_TO_KCAL_MOL
+                    ref_b = (
+                        p_roles["TS"]["ref_energy_eh"] - p_roles["R"]["ref_energy_eh"]
+                    ) * HARTREE_TO_KCAL_MOL
+                    barrier_errs.append(pred_b - ref_b)
+                if "TS" in p_roles and "P" in p_roles:
+                    pred_b = (
+                        p_roles["TS"]["pred_energy_eh"] - p_roles["P"]["pred_energy_eh"]
+                    ) * HARTREE_TO_KCAL_MOL
+                    ref_b = (
+                        p_roles["TS"]["ref_energy_eh"] - p_roles["P"]["ref_energy_eh"]
+                    ) * HARTREE_TO_KCAL_MOL
+                    barrier_errs.append(pred_b - ref_b)
             cc300_summary = {
                 "evaluated": True,
                 "frames_total": len(blind_frames),
                 "frames_converged": len(ok_recs),
                 "force_rmse_eh_bohr": round(float(np.sqrt(np.mean(mses))), 6) if mses else None,
                 "force_mae_eh_bohr": round(float(np.mean(maes)), 6) if maes else None,
+                "by_role": {
+                    role: {
+                        "count": len(vals),
+                        "force_rmse_eh_bohr": round(float(np.sqrt(np.mean(vals))), 6),
+                    }
+                    for role, vals in sorted(by_role.items())
+                },
+                "path_barriers_kcal_mol": _agg(barrier_errs),
             }
 
     return {
@@ -313,6 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
+    p.add_argument("--cc300-only", action="store_true")
     args = p.parse_args(argv)
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
@@ -341,6 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         grid_level=args.grid_level,
         workers=args.workers,
         use_gpu=args.use_gpu,
+        cc300_only=args.cc300_only,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")

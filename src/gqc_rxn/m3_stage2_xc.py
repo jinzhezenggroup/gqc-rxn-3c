@@ -440,3 +440,535 @@ def evaluate_stage2_keep_decision(
         "keep_stage2": keep,
         "decision": "PROMOTE_STAGE2_GQC_RXN_XC" if keep else "RETAIN_STAGE1_GQC_RXN_3C_M2",
     }
+
+
+def build_pyscf_stage2_calculator(
+    mol: Any,
+    params: Stage2RxnXCParams,
+    *,
+    auxbasis: str = "def2-universal-jkfit",
+    grid_level: int = 3,
+    use_gpu: bool = False,
+) -> Any:
+    """Build a self-consistent PySCF / GPU4PySCF calculator for Stage-2 ``GQC-Rxn-XC``."""
+    from pyscf import dft
+    from pyscf.dft import xc_deriv
+
+    omega = float(params.omega)
+    c_x_sr = float(params.c_x_sr)
+
+    def _eval_xc(
+        _xc_code: str,
+        rho: np.ndarray,
+        spin: int = 0,
+        relativity: int = 0,
+        deriv: int = 1,
+        omega: float | None = None,
+        verbose: Any = None,
+    ) -> tuple[np.ndarray, tuple[np.ndarray, ...], None, None]:
+        del relativity, deriv, omega, verbose
+        is_gpu = hasattr(rho, "get")
+        if is_gpu:
+            import cupy as cp
+
+            rho_np = cp.asnumpy(rho)
+        else:
+            cp = None
+            rho_np = np.asarray(rho, dtype=np.float64)
+
+        if spin == 0:
+            r_tot = np.maximum(rho_np[0], 0.0)
+            gx, gy, gz = rho_np[1], rho_np[2], rho_np[3]
+            tau_tot = np.maximum(rho_np[-1], 0.0)
+            ra = 0.5 * r_tot
+            rb = ra
+            saa = 0.25 * (gx * gx + gy * gy + gz * gz)
+            sbb = saa
+            ta = 0.5 * tau_tot
+            tb = ta
+            res = eval_stage2_xc_spin(ra, rb, saa, sbb, ta, tb, params)
+            exc = np.where(r_tot > 1.0e-13, res["e_vol"] / np.maximum(r_tot, 1.0e-30), 0.0)
+            vrho = res["vrho_a"]
+            vsigma = 0.5 * res["vsigma_aa"]
+            vtau = res["vtau_a"]
+            vxc = (vrho, vsigma, None, vtau)
+        else:
+            ra = np.maximum(rho_np[0][0], 0.0)
+            rb = np.maximum(rho_np[1][0], 0.0)
+            r_tot = ra + rb
+            saa = rho_np[0][1] ** 2 + rho_np[0][2] ** 2 + rho_np[0][3] ** 2
+            sbb = rho_np[1][1] ** 2 + rho_np[1][2] ** 2 + rho_np[1][3] ** 2
+            ta = np.maximum(rho_np[0][-1], 0.0)
+            tb = np.maximum(rho_np[1][-1], 0.0)
+            res = eval_stage2_xc_spin(ra, rb, saa, sbb, ta, tb, params)
+            exc = np.where(r_tot > 1.0e-13, res["e_vol"] / np.maximum(r_tot, 1.0e-30), 0.0)
+            vrho = np.stack([res["vrho_a"], res["vrho_b"]], axis=-1)
+            vsigma = np.stack(
+                [res["vsigma_aa"], np.zeros_like(res["vsigma_aa"]), res["vsigma_bb"]], axis=-1
+            )
+            vtau = np.stack([res["vtau_a"], res["vtau_b"]], axis=-1)
+            vxc = (vrho, vsigma, None, vtau)
+
+        if is_gpu and cp is not None:
+            return (
+                cp.asarray(exc),
+                tuple(None if v is None else cp.asarray(v) for v in vxc),
+                None,
+                None,
+            )
+        return exc, vxc, None, None
+
+    if use_gpu:
+        import cupy as cp  # type: ignore[import-not-found]
+        from gpu4pyscf.dft import rks as gpu_rks
+        from gpu4pyscf.dft import uks as gpu_uks
+
+        mf = (gpu_rks.RKS if mol.spin == 0 else gpu_uks.UKS)(mol).density_fit(auxbasis=auxbasis)
+        mf.xc = "HYB_MGGA_XC_WB97M_V"
+        mf.do_nlc = lambda: False
+
+        def _eval_xc_eff(
+            xc_code: Any,
+            rho: Any,
+            deriv: int = 1,
+            omega: Any = None,
+            xctype: Any = None,
+            verbose: Any = None,
+            spin: Any = None,
+            work: Any = None,
+        ) -> tuple[Any, Any, None, None]:
+            del xctype, verbose, work
+            if spin is None:
+                spin = 1 if (rho.ndim >= 2 and rho.shape[0] == 2) else 0
+            rho_np = rho.get() if hasattr(rho, "get") else np.asarray(rho)
+            exc, vxc_s, _, _ = _eval_xc(
+                xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega
+            )
+            vxc_eff = xc_deriv.transform_vxc(rho_np, vxc_s, "MGGA", int(spin))
+            return cp.asarray(exc), cp.asarray(vxc_eff), None, None
+
+        mf._numint.eval_xc_eff = _eval_xc_eff
+        mf._numint.rsh_and_hybrid_coeff = lambda _xc, spin=0: (omega, 1.0, c_x_sr)
+        mf._numint._xc_type = lambda _xc: "MGGA"
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-9
+        mf.max_cycle = 120
+        return mf
+
+    mf = (dft.RKS if mol.spin == 0 else dft.UKS)(mol).density_fit(auxbasis=auxbasis)
+    # PySCF RSH convention: rsh=(omega, alpha=c_LR, beta=c_SR - c_LR), hyb=c_SR.
+    mf.define_xc_(_eval_xc, xctype="MGGA", hyb=c_x_sr, rsh=(omega, 1.0, c_x_sr - 1.0))
+    mf._numint.libxc.is_hybrid_xc = lambda *args, **kwargs: True
+    mf.grids.level = grid_level
+    mf.conv_tol = 1.0e-9
+    mf.max_cycle = 120
+    return mf
+
+
+def _integrate_stage2_corr_basis(mf: Any, dm: Any, *, dens_tol: float = 1.0e-13) -> np.ndarray:
+    """Integrate the 5 linear Stage-2 correlation basis terms on ``mf.grids`` at converged ``dm``."""
+    from pyscf.dft import numint
+
+    mol = mf.mol
+    coords = mf.grids.coords.get() if hasattr(mf.grids.coords, "get") else np.asarray(mf.grids.coords)
+    weights = (
+        mf.grids.weights.get() if hasattr(mf.grids.weights, "get") else np.asarray(mf.grids.weights)
+    )
+    dm_np = dm.get() if hasattr(dm, "get") else np.asarray(dm)
+    ni = numint.NumInt()
+    is_uks = dm_np.ndim == 3
+
+    feats = np.zeros(5, dtype=np.float64)
+    gamma_ss = 0.2
+    gamma_os = 0.006
+    blksize = 4096
+    for i0 in range(0, len(weights), blksize):
+        i1 = min(i0 + blksize, len(weights))
+        ao = ni.eval_ao(mol, coords[i0:i1], deriv=1)
+        w = weights[i0:i1]
+        if is_uks:
+            rho_a_blk = ni.eval_rho(mol, ao, dm_np[0], xctype="MGGA", with_lapl=False)
+            rho_b_blk = ni.eval_rho(mol, ao, dm_np[1], xctype="MGGA", with_lapl=False)
+            ra = np.maximum(rho_a_blk[0], 0.0)
+            rb = np.maximum(rho_b_blk[0], 0.0)
+            saa = rho_a_blk[1] ** 2 + rho_a_blk[2] ** 2 + rho_a_blk[3] ** 2
+            sbb = rho_b_blk[1] ** 2 + rho_b_blk[2] ** 2 + rho_b_blk[3] ** 2
+            ta = np.maximum(rho_a_blk[-1], 0.0)
+            tb = np.maximum(rho_b_blk[-1], 0.0)
+        else:
+            rho_blk = ni.eval_rho(mol, ao, dm_np, xctype="MGGA", with_lapl=False)
+            ra = 0.5 * np.maximum(rho_blk[0], 0.0)
+            rb = ra
+            saa = 0.25 * (rho_blk[1] ** 2 + rho_blk[2] ** 2 + rho_blk[3] ** 2)
+            sbb = saa
+            ta = 0.5 * np.maximum(rho_blk[-1], 0.0)
+            tb = ta
+
+        e_par_a, e_par_b, e_os_all, *_ = pw92_modified_with_derivs(ra, rb)
+        xa_all = np.zeros_like(ra)
+        aa_all = np.zeros_like(ra)
+        xb_all = np.zeros_like(rb)
+        ab_all = np.zeros_like(rb)
+
+        for r, s, t, e_par, x_out, a_out in (
+            (ra, saa, ta, e_par_a, xa_all, aa_all),
+            (rb, sbb, tb, e_par_b, xb_all, ab_all),
+        ):
+            m = r > dens_tol
+            if np.any(m):
+                rm, sm, tm = r[m], s[m], t[m]
+                xm = _S2_PREF * sm / np.power(rm, 8.0 / 3.0)
+                am, _, _, _ = _smooth_alpha_and_derivs(rm, sm, tm)
+                x_out[m] = xm
+                a_out[m] = am
+                s1 = (am * am) / (1.0 + am * am)
+                gx = gamma_ss * xm
+                u_ss = gx / (1.0 + gx)
+                ep = e_par[m] * s1 * w[m]
+                feats[0] += float(np.sum(ep))
+                feats[1] += float(np.sum(ep * u_ss))
+
+        mos = (ra > dens_tol) & (rb > dens_tol)
+        if np.any(mos):
+            x_av = 0.5 * (xa_all[mos] + xb_all[mos])
+            a_av = 0.5 * (aa_all[mos] + ab_all[mos])
+            u_os = (gamma_os * x_av) / (1.0 + gamma_os * x_av)
+            w_os = a_av / (1.0 + a_av)
+            eos_w = e_os_all[mos] * w[mos]
+            feats[2] += float(np.sum(eos_w))
+            feats[3] += float(np.sum(eos_w * u_os))
+            feats[4] += float(np.sum(eos_w * w_os))
+    return feats
+
+
+def fit_stage2_corr_on_train(
+    bundle: dict[str, Any],
+    m2_candidate: dict[str, Any],
+    base_params: Stage2RxnXCParams,
+    *,
+    grid_level: int = 3,
+    use_gpu: bool = True,
+    ridge: float = 1.0e-2,
+    max_fit_atoms: int = 25,
+) -> tuple[Stage2RxnXCParams, dict[str, Any]]:
+    """Fit the 5 exact-rational Stage-2 correlation coefficients strictly on ``train`` split.
+
+    Runs one self-consistent pass with ``base_params`` across ``train`` reactions
+    (``BH9``, ``RSE43``, ``SIE4x4``, ``W4-17``, ``S66x8`` with ``<= max_fit_atoms``),
+    integrates the 5 correlation basis functions on each converged density, solves
+    regularized ridge least-squares centered on the physical prior ``(1, 0, 1, 0, 0)``,
+    and quantizes to exact ``Fraction``.
+    """
+    from pyscf.dispersion import dftd4
+
+    from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
+    from gqc_rxn.datasets import ANGSTROM_TO_BOHR
+    from gqc_rxn.m1_screen import (
+        _run_scf_with_safe_fallback,
+        _species_to_pyscf_mol,
+        select_train_val_data,
+    )
+    from gqc_rxn.rxn3c_model import SRBParams, srb_energy_and_forces
+
+    train_rxns_all, _, _ = select_train_val_data(bundle)
+    if max_fit_atoms > 0:
+        train_rxns = [
+            rxn
+            for rxn in train_rxns_all
+            if all(
+                len(bundle["species"][str(sid)]["symbols"]) <= max_fit_atoms
+                for sid, _c in rxn["stoichiometry"]
+            )
+        ]
+    else:
+        train_rxns = train_rxns_all
+    sp_ids = sorted(
+        {str(sid) for rxn in train_rxns for sid, _c in rxn["stoichiometry"]},
+        key=lambda s: len(bundle["species"][s]["symbols"]),
+    )
+    s8 = float(Fraction(m2_candidate["d4_s8"]))
+    a1, a2 = float(m2_candidate["d4_a1"]), float(m2_candidate["d4_a2"])
+    srb_terms = [(float(eta), float(Fraction(sw))) for eta, sw in m2_candidate["srb_weights"]]
+
+    c_prior = np.array(
+        [
+            float(base_params.c_ss0),
+            float(base_params.c_ss1),
+            float(base_params.c_os0),
+            float(base_params.c_os1),
+            float(base_params.c_os2),
+        ],
+        dtype=np.float64,
+    )
+    sp_e_nocorr: dict[str, float] = {}
+    sp_feats: dict[str, np.ndarray] = {}
+    n_conv = 0
+    for idx, sid in enumerate(sp_ids, 1):
+        sp = bundle["species"][sid]
+        mol = _species_to_pyscf_mol(sp, basis=str(m2_candidate["basis"]))
+        mf = build_pyscf_stage2_calculator(mol, base_params, grid_level=grid_level, use_gpu=use_gpu)
+        e_elec = _run_scf_with_safe_fallback(mf)
+        if mf.converged:
+            dm = mf.make_rdm1()
+            feats = _integrate_stage2_corr_basis(mf, dm)
+            d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+            d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
+            e_d4 = float(d4.get_dispersion()["energy"])
+            z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+            coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+            e_srb = sum(
+                sw * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[0]
+                for eta, sw in srb_terms
+            )
+            # Subtract current linear correlation contribution to obtain exact base energy
+            sp_e_nocorr[sid] = float(e_elec + e_d4 + e_srb - float(np.dot(c_prior, feats)))
+            sp_feats[sid] = feats
+            n_conv += 1
+        if idx % 25 == 0 or idx == len(sp_ids):
+            print(f"[m3_stage2_fit] train {idx}/{len(sp_ids)} (conv={n_conv})", flush=True)
+
+    # Assemble weighted linear least-squares system over train reactions (emphasizing BH9 + SIE + RSE)
+    ds_weights = {"BH9": 2.5, "SIE4x4": 2.0, "RSE43": 2.0, "S66x8": 1.0, "W4-17": 0.4}
+    rows_a: list[np.ndarray] = []
+    rows_b: list[float] = []
+    for rxn in train_rxns:
+        if any(str(sid) not in sp_e_nocorr for sid, _c in rxn["stoichiometry"]):
+            continue
+        w = math.sqrt(ds_weights.get(rxn["dataset"], 1.0))
+        if rxn["dataset"] == "BH9" and rxn["observable"] in ("barrier_fwd", "barrier_rev"):
+            w *= 1.5
+        e0 = sum(float(c) * sp_e_nocorr[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+        f_rxn = (
+            sum(float(c) * sp_feats[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+        )
+        rows_a.append(w * f_rxn)
+        rows_b.append(w * (float(rxn["reference_kcal_mol"]) - e0))
+
+    mat_a = np.vstack(rows_a)
+    vec_b = np.asarray(rows_b, dtype=np.float64)
+    # Solve min ||A(c - c_prior) - (b - A c_prior)||^2 + ridge * len(b) * ||c - c_prior||^2
+    lhs = mat_a.T @ mat_a + (ridge * len(vec_b)) * np.eye(5)
+    rhs = mat_a.T @ (vec_b - mat_a @ c_prior)
+    dc = np.linalg.solve(lhs, rhs)
+    c_fit = np.clip(c_prior + dc, -3.0, 3.0)
+    c_fracs = [Fraction(float(v)).limit_denominator(500) for v in c_fit]
+
+    fitted = Stage2RxnXCParams(
+        omega=base_params.omega,
+        c_x_sr=base_params.c_x_sr,
+        kappa0=base_params.kappa0,
+        c2=base_params.c2,
+        d1=base_params.d1,
+        beta1=base_params.beta1,
+        beta2=base_params.beta2,
+        c_ss0=c_fracs[0],
+        c_ss1=c_fracs[1],
+        c_os0=c_fracs[2],
+        c_os1=c_fracs[3],
+        c_os2=c_fracs[4],
+    )
+    return fitted, {
+        "train_species_converged": n_conv,
+        "train_species_total": len(sp_ids),
+        "train_reactions_used": len(vec_b),
+        "fitted_corr_fractions": [str(f) for f in c_fracs],
+    }
+
+
+def run_stage2_val_evaluation(
+    bundle: dict[str, Any],
+    m2_candidate: dict[str, Any],
+    m2_val_metrics: dict[str, Any],
+    *,
+    params: Stage2RxnXCParams | None = None,
+    grid_level: int = 3,
+    use_gpu: bool = True,
+) -> dict[str, Any]:
+    """Evaluate Stage-2 ``GQC-Rxn-XC`` self-consistently on difficult/open-shell Val subsets.
+
+    Covers all Val ``BH9`` (RKS + UKS), ``RSE43``, and ``SIE4x4`` species (zero blind access)
+    using the exact frozen M2 D4/SRB tail so the XC functional comparison is strictly controlled.
+    """
+    import time
+
+    from pyscf.dispersion import dftd4
+
+    from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
+    from gqc_rxn.datasets import ANGSTROM_TO_BOHR
+    from gqc_rxn.m1_screen import (
+        _run_scf_with_safe_fallback,
+        _species_to_pyscf_mol,
+        select_train_val_data,
+    )
+    from gqc_rxn.rxn3c_model import SRBParams, srb_energy_and_forces
+
+    p = params or Stage2RxnXCParams()
+    _, val_rxns, _ = select_train_val_data(bundle)
+    target_ds = {"BH9", "RSE43", "SIE4x4"}
+    sub_rxns = [r for r in val_rxns if r["dataset"] in target_ds]
+    sp_ids = sorted(
+        {str(sid) for rxn in sub_rxns for sid, _c in rxn["stoichiometry"]},
+        key=lambda s: -len(bundle["species"][s]["symbols"]),
+    )
+
+    s8 = float(Fraction(m2_candidate["d4_s8"]))
+    a1, a2 = float(m2_candidate["d4_a1"]), float(m2_candidate["d4_a2"])
+    srb_terms = [(float(eta), float(Fraction(sw))) for eta, sw in m2_candidate["srb_weights"]]
+
+    t0 = time.perf_counter()
+    sp_e: dict[str, float] = {}
+    conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+    for idx, sid in enumerate(sp_ids, 1):
+        sp = bundle["species"][sid]
+        pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
+        conv_counts[pol][1] += 1
+        mol = _species_to_pyscf_mol(sp, basis=str(m2_candidate["basis"]))
+        mf = build_pyscf_stage2_calculator(mol, p, grid_level=grid_level, use_gpu=use_gpu)
+        e_elec = _run_scf_with_safe_fallback(mf)
+        if mf.converged:
+            d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+            d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
+            e_d4 = float(d4.get_dispersion()["energy"])
+            z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+            coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+            e_srb = sum(
+                sw * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[0]
+                for eta, sw in srb_terms
+            )
+            sp_e[sid] = float(e_elec + e_d4 + e_srb)
+            conv_counts[pol][0] += 1
+        if idx % 25 == 0 or idx == len(sp_ids):
+            print(
+                f"[m3_stage2] {idx}/{len(sp_ids)} "
+                f"(rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
+                f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
+                flush=True,
+            )
+
+    def _mae(rxns_list: list[dict[str, Any]]) -> float:
+        errs = []
+        for rxn in rxns_list:
+            if any(str(sid) not in sp_e for sid, _c in rxn["stoichiometry"]):
+                continue
+            pred = sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+            errs.append(abs(pred - float(rxn["reference_kcal_mol"])))
+        return round(float(np.mean(errs)), 4) if errs else float("nan")
+
+    bh9_bar_all = [r for r in sub_rxns if r["dataset"] == "BH9" and r["observable"] in ("barrier_fwd", "barrier_rev")]
+    bh9_bar_rks = [r for r in bh9_bar_all if r["spin_policy"] == "rks"]
+    bh9_bar_uks = [r for r in bh9_bar_all if r["spin_policy"] == "uks"]
+    rse_rxns = [r for r in sub_rxns if r["dataset"] == "RSE43"]
+    sie_rxns = [r for r in sub_rxns if r["dataset"] == "SIE4x4"]
+
+    s2_bh9 = _mae(bh9_bar_all)
+    s2_bh9_rks = _mae(bh9_bar_rks)
+    s2_bh9_uks = _mae(bh9_bar_uks)
+    s2_rse = _mae(rse_rxns)
+    s2_sie = _mae(sie_rxns)
+
+    # Composite unseen difficult/open-shell Val MAE: BH9-UKS barriers (46) + RSE43 (13) + SIE4x4 (4)
+    m2_bh9_uks = float(m2_val_metrics["BH9_barrier::uks"]["mae"])
+    m2_rse = float(m2_val_metrics["RSE43"]["mae"])
+    m2_sie = float(m2_val_metrics["SIE4x4"]["mae"])
+    m2_bh9_all = float(m2_val_metrics["BH9_barrier"]["mae"])
+
+    n_u, n_r, n_s = len(bh9_bar_uks), len(rse_rxns), len(sie_rxns)
+    m2_open_shell_composite = (n_u * m2_bh9_uks + n_r * m2_rse + n_s * m2_sie) / (n_u + n_r + n_s)
+    s2_open_shell_composite = (n_u * s2_bh9_uks + n_r * s2_rse + n_s * s2_sie) / (n_u + n_r + n_s)
+
+    gate_open_shell = evaluate_stage2_keep_decision(
+        m2_open_shell_composite, s2_open_shell_composite, min_relative_reduction=0.15
+    )
+    gate_bh9_uks = evaluate_stage2_keep_decision(
+        m2_bh9_uks, s2_bh9_uks, min_relative_reduction=0.15
+    )
+    no_bh9_regression = s2_bh9 <= m2_bh9_all + 0.10
+    final_keep = bool(gate_open_shell["keep_stage2"] and gate_bh9_uks["keep_stage2"] and no_bh9_regression)
+
+    return {
+        "schema": "gqc-rxn.m3-stage2-eval.v1",
+        "bundle_version": bundle["version"],
+        "stage2_params": {k: str(getattr(p, k)) for k in p.__dataclass_fields__},
+        "scf_convergence": {
+            "rks": {"converged": conv_counts["rks"][0], "total": conv_counts["rks"][1]},
+            "uks": {"converged": conv_counts["uks"][0], "total": conv_counts["uks"][1]},
+        },
+        "stage2_val_metrics": {
+            "BH9_barrier": s2_bh9,
+            "BH9_barrier::rks": s2_bh9_rks,
+            "BH9_barrier::uks": s2_bh9_uks,
+            "RSE43": s2_rse,
+            "SIE4x4": s2_sie,
+            "open_shell_composite": round(s2_open_shell_composite, 4),
+        },
+        "m2_stage1_val_metrics": {
+            "BH9_barrier": round(m2_bh9_all, 4),
+            "BH9_barrier::uks": round(m2_bh9_uks, 4),
+            "RSE43": round(m2_rse, 4),
+            "SIE4x4": round(m2_sie, 4),
+            "open_shell_composite": round(m2_open_shell_composite, 4),
+        },
+        "gate_open_shell_composite": gate_open_shell,
+        "gate_bh9_uks": gate_bh9_uks,
+        "no_bh9_regression": no_bh9_regression,
+        "final_keep_stage2": final_keep,
+        "final_decision": "PROMOTE_STAGE2_GQC_RXN_XC" if final_keep else "FREEZE_STAGE1_GQC_RXN_3C_FOR_M4",
+        "wall_seconds": round(time.perf_counter() - t0, 2),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    import json
+    from pathlib import Path
+
+    p = argparse.ArgumentParser(description="M3-2 Stage-2 GQC-Rxn-XC self-consistent Val evaluation")
+    p.add_argument("--bundle", type=Path, required=True)
+    p.add_argument("--m2-candidate", type=Path, required=True)
+    p.add_argument("--m2-replay", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--grid-level", type=int, default=3)
+    p.add_argument("--c-x-sr", type=str, default="1/5")
+    p.add_argument("--fit-train-corr", action="store_true")
+    p.add_argument("--max-fit-atoms", type=int, default=25)
+    p.add_argument("--use-gpu", action="store_true")
+    args = p.parse_args(argv)
+
+    bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
+    cand_raw = json.loads(args.m2_candidate.read_text(encoding="utf-8"))
+    cand = cand_raw.get("final_candidate", cand_raw)
+    rep_raw = json.loads(args.m2_replay.read_text(encoding="utf-8"))
+    m2_metrics = rep_raw["replays"][0]["val_metrics"] if "replays" in rep_raw else rep_raw["val_metrics"]
+
+    base_params = Stage2RxnXCParams(c_x_sr=Fraction(args.c_x_sr))
+    fit_info: dict[str, Any] | None = None
+    if args.fit_train_corr:
+        eval_params, fit_info = fit_stage2_corr_on_train(
+            bundle,
+            cand,
+            base_params,
+            grid_level=args.grid_level,
+            use_gpu=args.use_gpu,
+            max_fit_atoms=args.max_fit_atoms,
+        )
+    else:
+        eval_params = base_params
+
+    out = run_stage2_val_evaluation(
+        bundle,
+        cand,
+        m2_metrics,
+        params=eval_params,
+        grid_level=args.grid_level,
+        use_gpu=args.use_gpu,
+    )
+    if fit_info is not None:
+        out["train_fit_summary"] = fit_info
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+    print(json.dumps(out, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

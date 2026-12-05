@@ -86,3 +86,49 @@ def test_prfo_converges_analytic_triatomic_saddle() -> None:
     assert res.n_imag_gt_50cm1 == 1
     assert res.lowest_freqs_cm1[0] < -100.0
     assert res.lowest_freqs_cm1[1] > 100.0
+
+
+def test_select_validation_ts_excludes_pre_and_post_ts() -> None:
+    from gqc_rxn.m2_ts_bench import select_validation_ts_set
+
+    bundle = {
+        "species": {
+            "A": {
+                "symbols": ["H"],
+                "atomic_numbers": [1],
+                "coords_angstrom": [[0, 0, 0]],
+                "charge": 0,
+                "multiplicity": 1,
+            }
+        },
+        "reactions": [
+            {"dataset": "W4-17", "split": "train", "stoichiometry": [["A", 1.0]]},
+            {"dataset": "W4-17", "split": "val", "stoichiometry": [["A", 1.0]]},
+        ],
+    }
+    cc300 = {
+        "paths": [
+            {
+                "path_id": "p1",
+                "split": "val",
+                "symbols": ["H", "H"],
+                "atomic_numbers": [1, 1],
+                "frames": [
+                    {"frame_id": "p1::R", "role": "R", "coords_angstrom": [[0, 0, 0], [0, 0, 1]]},
+                    {
+                        "frame_id": "p1::pre_TS",
+                        "role": "pre_TS",
+                        "coords_angstrom": [[0, 0, 0], [0, 0, 1.2]],
+                    },
+                    {"frame_id": "p1::TS", "role": "TS", "coords_angstrom": [[0, 0, 0], [0, 0, 1.4]]},
+                    {
+                        "frame_id": "p1::post_TS",
+                        "role": "post_TS",
+                        "coords_angstrom": [[0, 0, 0], [0, 0, 1.6]],
+                    },
+                ],
+            }
+        ]
+    }
+    sel = select_validation_ts_set(bundle, cc300, target_count=10)
+    assert [x["ts_id"] for x in sel] == ["p1::TS"]

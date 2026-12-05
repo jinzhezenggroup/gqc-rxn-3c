@@ -1,0 +1,210 @@
+{
+  "bh9_val_barriers": {
+    "count": 110,
+    "mae": 1.804,
+    "max_abs": 7.5334,
+    "md": -0.4596,
+    "rmse": 2.4775
+  },
+  "bh9_val_reaction_energies": {
+    "count": 55,
+    "mae": 2.435,
+    "max_abs": 7.5716,
+    "md": -0.8105,
+    "rmse": 3.1672
+  },
+  "bundle_version": "2026-12-04-v1",
+  "by_dataset": {
+    "BH9": {
+      "count": 165,
+      "mae": 2.0144,
+      "max_abs": 7.5716,
+      "md": -0.5765,
+      "rmse": 2.7268
+    },
+    "RSE43": {
+      "count": 13,
+      "mae": 0.7473,
+      "max_abs": 3.477,
+      "md": -0.3517,
+      "rmse": 1.131
+    },
+    "S66x8": {
+      "count": 160,
+      "mae": 0.6555,
+      "max_abs": 2.0633,
+      "md": -0.3865,
+      "rmse": 0.8439
+    },
+    "SIE4x4": {
+      "count": 4,
+      "mae": 18.0354,
+      "max_abs": 20.8688,
+      "md": 18.0354,
+      "rmse": 18.2546
+    },
+    "W4-17": {
+      "count": 58,
+      "mae": 4.8657,
+      "max_abs": 45.6734,
+      "md": -1.0762,
+      "rmse": 10.1139
+    }
+  },
+  "by_dataset_and_spin": {
+    "BH9::rks": {
+      "count": 96,
+      "mae": 1.6845,
+      "max_abs": 7.5334,
+      "md": 0.0687,
+      "rmse": 2.1755
+    },
+    "BH9::uks": {
+      "count": 69,
+      "mae": 2.4733,
+      "max_abs": 7.5716,
+      "md": -1.4743,
+      "rmse": 3.3461
+    },
+    "RSE43::uks": {
+      "count": 13,
+      "mae": 0.7473,
+      "max_abs": 3.477,
+      "md": -0.3517,
+      "rmse": 1.131
+    },
+    "S66x8::rks": {
+      "count": 160,
+      "mae": 0.6555,
+      "max_abs": 2.0633,
+      "md": -0.3865,
+      "rmse": 0.8439
+    },
+    "SIE4x4::uks": {
+      "count": 4,
+      "mae": 18.0354,
+      "max_abs": 20.8688,
+      "md": 18.0354,
+      "rmse": 18.2546
+    },
+    "W4-17::uks": {
+      "count": 58,
+      "mae": 4.8657,
+      "max_abs": 45.6734,
+      "md": -1.0762,
+      "rmse": 10.1139
+    }
+  },
+  "cc300_val_forces_by_role": {
+    "P": {
+      "count": 79,
+      "force_rmse_eh_bohr": 0.002257
+    },
+    "R": {
+      "count": 79,
+      "force_rmse_eh_bohr": 0.002178
+    },
+    "TS": {
+      "count": 79,
+      "force_rmse_eh_bohr": 0.003293
+    },
+    "post_TS": {
+      "count": 79,
+      "force_rmse_eh_bohr": 0.002543
+    },
+    "pre_TS": {
+      "count": 79,
+      "force_rmse_eh_bohr": 0.002479
+    }
+  },
+  "schema": "gqc-rxn.m3-residual-diagnostics.v1",
+  "stage2_gate": {
+    "bh9_val_barrier_mae": 1.804,
+    "decision": "TRIGGER_STAGE2_GQC_RXN_XC",
+    "rse43_val_mae": 0.7473,
+    "sie4x4_val_mae": 18.0354,
+    "stage2_triggered": true
+  },
+  "worst_bh9_val_families": [
+    {
+      "count": 4,
+      "family_key": "bh9_fam_03_c0eac4e09d",
+      "mae": 4.6294,
+      "max_abs": 5.0313,
+      "md": -4.6294,
+      "rmse": 4.6369
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_02_395687a3a6",
+      "mae": 4.456,
+      "max_abs": 7.5334,
+      "md": 4.456,
+      "rmse": 5.4154
+    },
+    {
+      "count": 8,
+      "family_key": "bh9_fam_04_494c5d2539",
+      "mae": 3.6852,
+      "max_abs": 6.9427,
+      "md": -2.3974,
+      "rmse": 4.4488
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_04_b730dfa584",
+      "mae": 3.1094,
+      "max_abs": 5.7261,
+      "md": -3.1094,
+      "rmse": 4.0639
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_08_19e5a72a49",
+      "mae": 2.7688,
+      "max_abs": 3.6326,
+      "md": 2.7688,
+      "rmse": 2.9004
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_03_7e1202d9a2",
+      "mae": 2.6873,
+      "max_abs": 5.2125,
+      "md": 2.6873,
+      "rmse": 3.6876
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_04_51b882570c",
+      "mae": 2.5517,
+      "max_abs": 2.6342,
+      "md": -2.5517,
+      "rmse": 2.553
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_03_35242b751b",
+      "mae": 2.4425,
+      "max_abs": 3.4793,
+      "md": -2.4425,
+      "rmse": 2.6534
+    },
+    {
+      "count": 6,
+      "family_key": "bh9_fam_09_432cc12967",
+      "mae": 2.307,
+      "max_abs": 4.3826,
+      "md": -1.8938,
+      "rmse": 2.6429
+    },
+    {
+      "count": 2,
+      "family_key": "bh9_fam_08_8c2c330892",
+      "mae": 2.0869,
+      "max_abs": 2.4164,
+      "md": -0.3295,
+      "rmse": 2.1128
+    }
+  ]
+}

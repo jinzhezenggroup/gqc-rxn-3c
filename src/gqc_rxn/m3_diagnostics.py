@@ -57,7 +57,7 @@ def diagnose_validation_residuals(
         if ds == "BH9":
             if rxn["observable"] in ("barrier_fwd", "barrier_rev"):
                 bh9_barriers.append(err)
-                fam = str(rxn.get("family_key", "unknown"))
+                fam = str(rxn.get("reaction_family_id") or rxn.get("family_key") or "unknown")
                 by_bh9_family[fam].append(err)
             else:
                 bh9_re.append(err)
@@ -142,16 +142,20 @@ def main(argv: list[str] | None = None) -> int:
     if isinstance(val_payload, dict) and "val_species_energies" in val_payload:
         val_e = val_payload["val_species_energies"]
         cc300_recs = val_payload.get("val_cc300_frames")
+    elif isinstance(val_payload, dict) and "replays" in val_payload and val_payload["replays"]:
+        val_e = val_payload["replays"][0]["val_species_energies"]
+        cc300_recs = None
     else:
         val_e = val_payload
         cc300_recs = None
     if args.cc300_val_forces is not None:
         cc300_payload = json.loads(args.cc300_val_forces.read_text(encoding="utf-8"))
-        cc300_recs = (
-            cc300_payload["val_cc300_frames"]
-            if isinstance(cc300_payload, dict) and "val_cc300_frames" in cc300_payload
-            else cc300_payload
-        )
+        if isinstance(cc300_payload, dict) and "val_cc300_frames" in cc300_payload:
+            cc300_recs = cc300_payload["val_cc300_frames"]
+        elif isinstance(cc300_payload, dict) and "records" in cc300_payload:
+            cc300_recs = cc300_payload["records"]
+        else:
+            cc300_recs = cc300_payload
     out = diagnose_validation_residuals(bundle, val_e, cc300_val_force_records=cc300_recs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")

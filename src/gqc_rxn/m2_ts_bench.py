@@ -424,7 +424,14 @@ def select_validation_ts_set(
             if path_rec["split"] != "val":
                 continue
             for fr in path_rec["frames"]:
-                if fr.get("role") == "TS" or fr["frame_id"].endswith("_TS"):
+                role = str(fr.get("role", ""))
+                fid = str(fr["frame_id"])
+                is_true_ts = (role == "TS") or (
+                    role == ""
+                    and fid.endswith(("::TS", "_TS"))
+                    and not fid.endswith(("pre_TS", "post_TS"))
+                )
+                if is_true_ts:
                     cc_ts.append(
                         {
                             "ts_id": fr["frame_id"],
