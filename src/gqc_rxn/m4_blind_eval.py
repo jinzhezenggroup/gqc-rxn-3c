@@ -34,9 +34,8 @@ def verify_blind_lock(bundle: dict[str, Any], expected_sha256: str | None = None
     blind_ids = sorted(
         str(rxn["reaction_id"]) for rxn in bundle["reactions"] if rxn["split"] == "blind_test"
     )
-    digest = hashlib.sha256(
-        json.dumps(blind_ids, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    # Match datasets.py:761 canonical blind_partition_sha256 serialization.
+    digest = hashlib.sha256(json.dumps(blind_ids).encode("utf-8")).hexdigest()
     if expected_sha256 is not None and digest != expected_sha256:
         raise RuntimeError(
             f"Blind-test lock SHA-256 mismatch: computed {digest} != expected {expected_sha256}"
