@@ -242,6 +242,8 @@ def compute_gmtkn55_wtmad2(
     subset_metrics: dict[str, dict[str, Any]] = {}
     cat_num: dict[str, float] = defaultdict(float)
     cat_den: dict[str, int] = defaultdict(int)
+    comp_cat_num: dict[str, float] = defaultdict(float)
+    comp_cat_den: dict[str, int] = defaultdict(int)
 
     for subset, meta in sorted(bundle["subset_meta"].items()):
         errs = by_subset.get(subset, [])
@@ -255,6 +257,9 @@ def compute_gmtkn55_wtmad2(
         cat = str(meta["category"])
         cat_num[cat] += n_eval * w * mae
         cat_den[cat] += n_eval
+        if bool(meta["complete_phase1"]):
+            comp_cat_num[cat] += n_eval * w * mae
+            comp_cat_den[cat] += n_eval
         subset_metrics[subset] = {
             "category": cat,
             "complete_phase1": bool(meta["complete_phase1"]),
@@ -266,17 +271,22 @@ def compute_gmtkn55_wtmad2(
             "wtmad2_contribution": round(w * mae, 4),
         }
 
-    wtmad2_by_cat: dict[str, float | None] = {}
-    for cat in GMTKN55_CATEGORIES:
-        wtmad2_by_cat[cat] = (
-            round(cat_num[cat] / cat_den[cat], 2) if cat_den[cat] > 0 else None
-        )
-    nci_num = cat_num["nci_inter"] + cat_num["nci_intra"]
-    nci_den = cat_den["nci_inter"] + cat_den["nci_intra"]
-    wtmad2_by_cat["nci_all"] = round(nci_num / nci_den, 2) if nci_den > 0 else None
-    tot_num = sum(cat_num.values())
+    def _summarize_wtmad2(
+        c_num: dict[str, float], c_den: dict[str, int]
+    ) -> tuple[float | None, dict[str, float | None]]:
+        by_cat: dict[str, float | None] = {}
+        for cat in GMTKN55_CATEGORIES:
+            by_cat[cat] = round(c_num[cat] / c_den[cat], 2) if c_den[cat] > 0 else None
+        nci_n = c_num["nci_inter"] + c_num["nci_intra"]
+        nci_d = c_den["nci_inter"] + c_den["nci_intra"]
+        by_cat["nci_all"] = round(nci_n / nci_d, 2) if nci_d > 0 else None
+        tn = sum(c_num.values())
+        td = sum(c_den.values())
+        return (round(tn / td, 2) if td > 0 else None), by_cat
+
+    wtmad2_overall, wtmad2_by_cat = _summarize_wtmad2(cat_num, cat_den)
+    wtmad2_complete_overall, wtmad2_complete_by_cat = _summarize_wtmad2(comp_cat_num, comp_cat_den)
     tot_den = sum(cat_den.values())
-    wtmad2_overall = round(tot_num / tot_den, 2) if tot_den > 0 else None
 
     if conv_counts is None:
         conv_counts = {"rks": [0, 0], "uks": [0, 0]}
@@ -291,6 +301,9 @@ def compute_gmtkn55_wtmad2(
         "method": method_name,
         "full_subsets_only": bool(bundle["full_subsets_only"]),
         "n_subsets_evaluated": len(subset_metrics),
+        "n_complete_subsets_evaluated": sum(
+            1 for m in subset_metrics.values() if m["complete_phase1"]
+        ),
         "n_reactions_evaluated": tot_den,
         "n_species_total": len(bundle["species"]),
         "scf_convergence": {
@@ -303,6 +316,8 @@ def compute_gmtkn55_wtmad2(
         },
         "wtmad2_overall": wtmad2_overall,
         "wtmad2_by_category": wtmad2_by_cat,
+        "wtmad2_complete_subsets_overall": wtmad2_complete_overall,
+        "wtmad2_complete_subsets_by_category": wtmad2_complete_by_cat,
         "by_subset": subset_metrics,
         "total_species_wall_seconds": round(total_wall_seconds, 2),
     }
@@ -315,6 +330,7 @@ def _evaluate_species_energy(
     candidate: dict[str, Any] | None,
     grid_level: int,
     use_gpu: bool,
+    vdzp_cache: dict[str, Any] | None = None,
 ) -> tuple[float | None, bool]:
     """Evaluate single-point energy for one species under the chosen method."""
     if method == "gqc-rxn-3c":
@@ -331,12 +347,93 @@ def _evaluate_species_energy(
         )
         return (float(e_tot) if conv else None), bool(conv)
 
-    from gqc_rxn.baselines import evaluate_pyscf_baseline_species
+    from pyscf import dft, gto
 
-    res = evaluate_pyscf_baseline_species(sp, method=method, use_gpu=use_gpu)
-    return (float(res["energy_hartree"]) if res.get("converged") else None), bool(
-        res.get("converged")
-    )
+    mult = int(sp["multiplicity"])
+    charge = int(sp["charge"])
+    spin_pol = "rks" if mult == 1 else "uks"
+    atoms = [
+        (sym, (float(x), float(y), float(z)))
+        for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+    ]
+
+    if method == "wb97x-3c":
+        from pyscf.dispersion import dftd4
+
+        assert vdzp_cache is not None
+        basis_dict, ecp_dict = vdzp_cache["basis"], vdzp_cache["ecp"]
+        present = sorted(set(sp["symbols"]))
+        mol = gto.M(
+            atom=atoms,
+            basis={el: basis_dict[el] for el in present},
+            ecp={el: ecp_dict[el] for el in present if el in ecp_dict},
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        if use_gpu:
+            from gpu4pyscf.dft import rks as gpu_rks
+            from gpu4pyscf.dft import uks as gpu_uks
+
+            mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        else:
+            mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        mf.xc = "HYB_GGA_XC_WB97X_V"
+        mf.do_nlc = lambda: False
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-9
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged:
+            mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
+            e_elec = float(mf_cpu.kernel())
+            ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
+        else:
+            ok = bool(np.isfinite(e_elec))
+        d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
+        e_d4 = float(d4.get_dispersion()["energy"])
+        return (e_elec + e_d4 if ok else None), ok
+
+    if method == "wb97m-v":
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvpd",
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        if use_gpu:
+            from gpu4pyscf.dft import rks as gpu_rks
+            from gpu4pyscf.dft import uks as gpu_uks
+
+            mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        else:
+            mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        mf.xc = "wb97m_v"
+        mf.grids.level = grid_level
+        mf.nlcgrids.level = 1
+        mf.conv_tol = 1.0e-9
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged:
+            mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
+            e_elec = float(mf_cpu.kernel())
+            ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
+        else:
+            ok = bool(np.isfinite(e_elec))
+        return (e_elec if ok else None), ok
+
+    raise ValueError(f"Unsupported pub_gmtkn55 method: {method!r}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -344,6 +441,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--gmtkn55-root", type=Path, required=True)
     p.add_argument("--method", type=str, default="gqc-rxn-3c")
     p.add_argument("--candidate", type=Path, default=None)
+    p.add_argument("--vdzp-nwchem", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--include-partial", action="store_true")
     p.add_argument("--subsets", type=str, nargs="*", default=[])
@@ -352,6 +450,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--shard-index", type=int, default=0)
     p.add_argument("--shard-count", type=int, default=1)
     p.add_argument("--merge-shards", type=Path, nargs="*", default=[])
+    p.add_argument("--export-bundle", type=Path, default=None)
+    p.add_argument("--from-baseline-checkpoints", type=Path, nargs="*", default=[])
     args = p.parse_args(argv)
 
     bundle = load_gmtkn55_phase1_bundle(
@@ -359,6 +459,42 @@ def main(argv: list[str] | None = None) -> int:
         full_subsets_only=not args.include_partial,
         subsets_filter=args.subsets or None,
     )
+    bundle["version"] = "gmtkn55-phase1-v1"
+
+    if args.export_bundle is not None:
+        args.export_bundle.parent.mkdir(parents=True, exist_ok=True)
+        args.export_bundle.write_text(json.dumps(bundle) + "\n")
+        print(
+            f"[pub_gmtkn55] exported {bundle['n_subsets']} subsets, "
+            f"{bundle['n_reactions']} rxns, {bundle['n_species']} species -> {args.export_bundle}",
+            flush=True,
+        )
+        return 0
+
+    if args.from_baseline_checkpoints:
+        energies_ckpt: dict[str, float] = {}
+        total_wall_ckpt = 0.0
+        for cp in args.from_baseline_checkpoints:
+            raw = json.loads(cp.read_text(encoding="utf-8"))
+            for sid, rec in raw.get("species", {}).items():
+                if rec.get("converged") and rec.get("energy_hartree") is not None:
+                    energies_ckpt[str(sid)] = float(rec["energy_hartree"])
+                total_wall_ckpt += float(rec.get("wall_seconds", 0.0))
+        out = compute_gmtkn55_wtmad2(
+            bundle,
+            energies_ckpt,
+            method_name=args.method,
+            total_wall_seconds=total_wall_ckpt,
+        )
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
+        print(
+            f"[pub_gmtkn55] {args.method}: WTMAD-2(all)={out['wtmad2_overall']} "
+            f"WTMAD-2(complete39)={out['wtmad2_complete_subsets_overall']} "
+            f"cats={out['wtmad2_complete_subsets_by_category']}",
+            flush=True,
+        )
+        return 0
 
     if args.merge_shards:
         energies: dict[str, float] = {}
@@ -376,8 +512,9 @@ def main(argv: list[str] | None = None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         print(
-            f"[pub_gmtkn55] {args.method}: WTMAD-2={out['wtmad2_overall']} "
-            f"cats={out['wtmad2_by_category']}",
+            f"[pub_gmtkn55] {args.method}: WTMAD-2(all)={out['wtmad2_overall']} "
+            f"WTMAD-2(complete39)={out['wtmad2_complete_subsets_overall']} "
+            f"cats={out['wtmad2_complete_subsets_by_category']}",
             flush=True,
         )
         return 0
@@ -386,6 +523,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.candidate is not None:
         raw_c = json.loads(args.candidate.read_text(encoding="utf-8"))
         cand = raw_c.get("final_candidate", raw_c)
+
+    vdzp_cache = None
+    if args.method == "wb97x-3c":
+        from gqc_rxn.baselines import load_vdzp_basis_and_ecp
+
+        assert args.vdzp_nwchem is not None, "--vdzp-nwchem required for wb97x-3c"
+        b_dict, e_dict = load_vdzp_basis_and_ecp(args.vdzp_nwchem)
+        vdzp_cache = {"basis": b_dict, "ecp": e_dict}
 
     all_sids = sorted(
         bundle["species"].keys(),
@@ -409,6 +554,7 @@ def main(argv: list[str] | None = None) -> int:
                 candidate=cand,
                 grid_level=args.grid_level,
                 use_gpu=args.use_gpu,
+                vdzp_cache=vdzp_cache,
             )
         except Exception:
             e_val, ok = None, False
