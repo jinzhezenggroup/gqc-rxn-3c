@@ -574,6 +574,22 @@ def evaluate_b97m_rsh_xc_vxc(
     }
 
 
+def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, str]:
+    """Resolve logical GQC-Rxn basis aliases into a PySCF ``basis`` argument.
+
+    In PySCF, ``"ma-def2-svp"`` drops hydrogen p-polarization (2 AOs/H instead of 5),
+    matching ``ma-def2-SV(P)``.  The ``"ma-def2-svp-pol"`` alias restores ``def2-svp``
+    on hydrogen while applying Truhlar's minimal diffuse s/p augmentation
+    (``ma-def2-svp``, +4 AOs/atom) to all non-hydrogen elements.
+    """
+    if basis.lower() == "ma-def2-svp-pol":
+        return {
+            el: ("def2-svp" if el == "H" else "ma-def2-svp")
+            for el in sorted({str(sym) for sym in symbols})
+        }
+    return basis
+
+
 @dataclass(frozen=True, slots=True)
 class SRBParams:
     """Short-Range Basis (SRB) pairwise correction parameters (exact rationalizable)."""

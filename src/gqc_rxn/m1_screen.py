@@ -45,6 +45,7 @@ from gqc_rxn.rxn3c_model import (
     SRBParams,
     evaluate_b97m_rsh_basis_integrals,
     evaluate_b97m_rsh_xc_vxc,
+    resolve_pyscf_basis,
     srb_energy_and_forces,
 )
 from gqc_rxn.screening import solve_bounded_ridge
@@ -122,7 +123,7 @@ def _species_to_pyscf_mol(sp: dict[str, Any], *, basis: str) -> Any:
     spin = int(sp["multiplicity"]) - 1
     return gto.M(
         atom=atoms,
-        basis=basis,
+        basis=resolve_pyscf_basis(basis, sp["symbols"]),
         charge=charge,
         spin=spin,
         unit="Angstrom",
@@ -152,12 +153,13 @@ def _compute_d4_basis(
 def _compute_srb_basis(
     sp: dict[str, Any],
     etas: tuple[float, ...] = DEFAULT_SRB_ETAS,
+    z_exp: float = 1.5,
 ) -> list[float]:
     """Evaluate unit-amplitude (``s_srb=1.0``) pairwise SRB energies for each ``eta``."""
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
     return [
-        float(srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[0])
+        float(srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta, z_exp=z_exp))[0])
         for eta in etas
     ]
 
@@ -485,6 +487,7 @@ class StepACandidateSummary:
     selection_score: float
     val_metrics: dict[str, Any]
     train_metrics: dict[str, Any]
+    srb_z_exp: float = 1.5
 
 
 def _reaction_weight(rxn: dict[str, Any]) -> float:
@@ -609,10 +612,24 @@ def run_step_a_screening(
     lambdas: tuple[float, ...] = DEFAULT_LAMBDAS,
     top_k: int = 3,
     max_denominator: int = 1000,
+    srb_z_exp: float | None = None,
 ) -> dict[str, Any]:
     """Run Step-A bounded weighted Ridge QP sweep and select Top-K exact candidates."""
     train_rxns, val_rxns, _ = select_train_val_data(bundle)
-    features = feature_payload["features"]
+    resolved_z_exp = float(
+        srb_z_exp if srb_z_exp is not None else feature_payload.get("srb_z_exp", 1.5)
+    )
+    if srb_z_exp is not None and abs(resolved_z_exp - float(feature_payload.get("srb_z_exp", 1.5))) > 1.0e-12:
+        # Recompute analytic SRB basis columns on the fly without re-running SCF.
+        sp_map = bundle["species"]
+        features = {}
+        for sid, fd in feature_payload["features"].items():
+            fd_copy = dict(fd)
+            if sid in sp_map and fd_copy.get("converged"):
+                fd_copy["srb_basis"] = _compute_srb_basis(sp_map[sid], z_exp=resolved_z_exp)
+            features[sid] = fd_copy
+    else:
+        features = feature_payload["features"]
     omegas_str = tuple(feature_payload["omegas"])
     dampings = tuple(tuple(pair) for pair in feature_payload["d4_dampings"])
     basis = str(feature_payload["basis"])
@@ -735,6 +752,7 @@ def run_step_a_screening(
                             selection_score=round(float(score), 5),
                             val_metrics=va_metrics,
                             train_metrics=tr_metrics,
+                            srb_z_exp=resolved_z_exp,
                         )
                     )
 
@@ -975,13 +993,16 @@ def evaluate_rxn3c_energy_and_forces(
     # Smooth pairwise SRB energy and analytic forces.
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(candidate.get("srb_z_exp", 1.5))
     e_srb = 0.0
     f_srb = np.zeros((len(z), 3), dtype=np.float64)
     for eta, s_str in candidate["srb_weights"]:
         s_val = float(Fraction(s_str))
         if s_val == 0.0:
             continue
-        es, fs = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=s_val, eta=float(eta)))
+        es, fs = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=s_val, eta=float(eta), z_exp=z_exp)
+        )
         e_srb += es
         f_srb += fs
 
@@ -1161,6 +1182,13 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ext.add_argument("--workers", type=int, default=1)
     p_ext.add_argument("--shard-index", type=int, default=0)
     p_ext.add_argument("--shard-count", type=int, default=1)
+    p_ext.add_argument(
+        "--omegas",
+        type=str,
+        nargs="+",
+        default=None,
+        help="Optional subset of exact rational omega values (e.g. 3/10) for faster extraction.",
+    )
 
     p_mrg = sub.add_parser("merge", help="Merge feature shards into one compact file")
     p_mrg.add_argument("--shards", type=Path, nargs="+", required=True)
@@ -1171,6 +1199,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_scr.add_argument("--features", type=Path, required=True)
     p_scr.add_argument("--out", type=Path, required=True)
     p_scr.add_argument("--top-k", type=int, default=3)
+    p_scr.add_argument(
+        "--srb-z-exp",
+        type=float,
+        default=None,
+        help="Optional override for SRB nuclear-charge exponent z_exp (default: 1.5).",
+    )
 
     p_rep = sub.add_parser("replay", help="Run full self-consistent SCF replay on Top-K Val splits")
     p_rep.add_argument("--bundle", type=Path, required=True)
@@ -1192,6 +1226,7 @@ def main(argv: list[str] | None = None) -> int:
             bundle,
             basis=args.basis,
             auxbasis=args.auxbasis,
+            omegas=tuple(args.omegas) if args.omegas else DEFAULT_OMEGAS,
             grid_level=args.grid_level,
             checkpoint_path=args.checkpoint,
             use_gpu=args.use_gpu,
@@ -1221,7 +1256,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "screen":
         bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
         feat_payload = json.loads(args.features.read_text(encoding="utf-8"))
-        out = run_step_a_screening(bundle, feat_payload, top_k=args.top_k)
+        out = run_step_a_screening(
+            bundle, feat_payload, top_k=args.top_k, srb_z_exp=args.srb_z_exp
+        )
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         for cand in out["top_candidates"]:

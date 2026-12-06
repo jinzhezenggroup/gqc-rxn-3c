@@ -56,6 +56,7 @@ from gqc_rxn.rxn3c_model import (
     RXN3C_X_POWERS,
     SRBParams,
     evaluate_b97m_rsh_basis_integrals,
+    resolve_pyscf_basis,
     srb_energy_and_forces,
 )
 from gqc_rxn.screening import rationalize_vector
@@ -175,7 +176,7 @@ def _build_mol(sp: dict[str, Any], *, basis: str) -> Any:
     ]
     return gto.M(
         atom=atoms,
-        basis=basis,
+        basis=resolve_pyscf_basis(basis, sp["symbols"]),
         charge=int(sp["charge"]),
         spin=int(sp["multiplicity"]) - 1,
         unit="Angstrom",
@@ -226,10 +227,13 @@ def evaluate_species_energy_and_envelope_grad(
     # SRB energy and exact linear derivatives.
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(candidate.get("srb_z_exp", 1.5))
     e_srb = 0.0
     grad_srb: list[float] = []
     for eta, s_str in candidate["srb_weights"]:
-        e_unit, _ = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        e_unit, _ = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp)
+        )
         e_srb += float(Fraction(s_str)) * e_unit
         grad_srb.append(float(e_unit))
 
@@ -290,12 +294,15 @@ def evaluate_frame_forces_and_adjoint_grad(
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_ang = np.asarray(sp["coords_angstrom"], dtype=np.float64)
     coords_bohr = coords_ang * ANGSTROM_TO_BOHR
+    z_exp = float(candidate.get("srb_z_exp", 1.5))
     e_srb = 0.0
     f_srb = np.zeros_like(ref_f)
     e_srb_units: list[float] = []
     f_srb_units: list[np.ndarray] = []
     for eta, s_str in candidate["srb_weights"]:
-        eu, fu = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        eu, fu = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp)
+        )
         s_val = float(Fraction(s_str))
         e_srb += s_val * eu
         f_srb += s_val * fu
@@ -443,6 +450,45 @@ def load_cc300_train_val_frames(
     return train_frames, val_frames
 
 
+def load_w417_train_eq_force_frames(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build exact zero-force equilibrium anchors from strictly ``train`` W4-17 polyatomics.
+
+    Karton's W4-17 reference geometries are CCSD(T)/cc-pV(Q+d)Z equilibrium structures
+    whose exact nuclear gradient is identically zero.  Restricting strictly to
+    ``split == "train"`` guarantees zero leakage into ``W4-17-val`` (58 species) or any
+    blind test set while supplying heavy main-group (B, F, Si, P, S, Cl) and open-shell
+    UKS force supervision at zero additional CCSD(T) cost.
+    """
+    sp_map = bundle["species"]
+    train_sids: set[str] = set()
+    for rxn in bundle["reactions"]:
+        if rxn.get("dataset") == "W4-17" and rxn.get("split") == "train":
+            for sid, _coeff in rxn["stoichiometry"]:
+                if len(sp_map[str(sid)]["symbols"]) >= 2:
+                    train_sids.add(str(sid))
+
+    frames: list[dict[str, Any]] = []
+    for sid in sorted(train_sids):
+        sp = sp_map[sid]
+        n_at = len(sp["symbols"])
+        frames.append(
+            {
+                "frame_id": f"W417_EQ::{sid}",
+                "path_id": sid,
+                "role": "w417_eq",
+                "split": "train",
+                "symbols": list(sp["symbols"]),
+                "atomic_numbers": list(sp["atomic_numbers"]),
+                "coords_angstrom": list(sp["coords_angstrom"]),
+                "charge": int(sp["charge"]),
+                "multiplicity": int(sp["multiplicity"]),
+                "ref_energy_eh": 0.0,
+                "ref_forces_eh_bohr": np.zeros((n_at, 3), dtype=np.float64),
+            }
+        )
+    return frames
+
+
 def _val_energy_worker(
     task: tuple[str, dict[str, Any], dict[str, Any], str, int],
 ) -> tuple[str, float, bool]:
@@ -465,9 +511,12 @@ def _val_energy_worker(
     e_d4 = float(d4.get_dispersion()["energy"])
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(cand.get("srb_z_exp", 1.5))
     e_srb = sum(
         float(Fraction(s_str))
-        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))[0]
+        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp))[
+            0
+        ]
         for eta, s_str in cand["srb_weights"]
     )
     return sid, float(e_elec + e_d4 + e_srb), bool(mf.converged)
@@ -500,10 +549,13 @@ def _val_force_worker(
     g_d4 = np.asarray(d4_res["gradient"], dtype=np.float64)
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(cand.get("srb_z_exp", 1.5))
     e_srb = 0.0
     f_srb = np.zeros_like(ref_f)
     for eta, s_str in cand["srb_weights"]:
-        eu, fu = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        eu, fu = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp)
+        )
         s_val = float(Fraction(s_str))
         e_srb += s_val * eu
         f_srb += s_val * fu
@@ -702,9 +754,30 @@ def run_step_b_finetune(
             if abs(float(pair[0]) - float(init_candidate["d4_a1"])) < 1.0e-9
             and abs(float(pair[1]) - float(init_candidate["d4_a2"])) < 1.0e-9
         )
+        z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
+        feats_for_anchor = step_a_features_payload["features"]
+        if abs(z_exp_init - float(step_a_features_payload.get("srb_z_exp", 1.5))) > 1.0e-12:
+            # Recompute analytic SRB anchor columns when candidate uses a softened z_exp.
+            feats_for_anchor = {}
+            etas_anchor = tuple(float(eta) for eta, _s in init_candidate["srb_weights"])
+            for sid, fd in step_a_features_payload["features"].items():
+                fd_c = dict(fd)
+                if sid in bundle["species"] and fd_c.get("converged"):
+                    sp_a = bundle["species"][sid]
+                    z_a = np.asarray(sp_a["atomic_numbers"], dtype=np.int64)
+                    pos_a = np.asarray(sp_a["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+                    fd_c["srb_basis"] = [
+                        float(
+                            srb_energy_and_forces(
+                                z_a, pos_a, SRBParams(s_srb=1.0, eta=eta, z_exp=z_exp_init)
+                            )[0]
+                        )
+                        for eta in etas_anchor
+                    ]
+                feats_for_anchor[sid] = fd_c
         anchor_x, anchor_y, anchor_w, anchor_rxns = _assemble_rxn_arrays(
             train_rxns,
-            step_a_features_payload["features"],
+            feats_for_anchor,
             omega_idx=omega_idx,
             c_x_sr_float=float(Fraction(init_candidate["c_x_sr"])),
             d4_idx=d4_idx,
@@ -750,6 +823,7 @@ def run_step_b_finetune(
         if train_frames_sorted and force_weight > 0.0 and n_srb > 0:
             h_srb = np.zeros((n_srb, n_srb), dtype=np.float64)
             etas = [float(eta) for eta, _s in init_candidate["srb_weights"]]
+            z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
             for fr in train_frames_sorted:
                 z = np.asarray(fr["atomic_numbers"], dtype=np.int64)
                 coords_bohr = (
@@ -758,9 +832,9 @@ def run_step_b_finetune(
                 j_srb = np.column_stack(
                     [
                         SRB_COORD_SCALE
-                        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[
-                            1
-                        ].ravel()
+                        * srb_energy_and_forces(
+                            z, coords_bohr, SRBParams(s_srb=1.0, eta=eta, z_exp=z_exp_init)
+                        )[1].ravel()
                         for eta in etas
                     ]
                 )
@@ -1062,6 +1136,11 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--step-a-anchor-weight", type=float, default=1.0)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument(
+        "--include-w417-train-forces",
+        action="store_true",
+        help="Include strictly train-split W4-17 CCSD(T)/cc-pV(Q+d)Z zero-force equilibrium anchors.",
+    )
+    p.add_argument(
         "--skip-val-eval",
         action="store_true",
         help="Skip the final self-consistent Val + CC300-Val evaluation pass.",
@@ -1074,6 +1153,14 @@ def main(argv: list[str] | None = None) -> int:
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     init_cand = _unwrap_init_candidate(json.loads(args.init_candidate.read_text(encoding="utf-8")))
     train_frames, val_frames = load_cc300_train_val_frames(args.cc300_geoms, args.cc300_labels)
+    if args.include_w417_train_forces:
+        w417_eq_frames = load_w417_train_eq_force_frames(bundle)
+        train_frames = [*train_frames, *w417_eq_frames]
+        print(
+            f"[m2_adjoint] Added {len(w417_eq_frames)} W4-17-train equilibrium zero-force anchors "
+            f"(total force frames={len(train_frames)})",
+            flush=True,
+        )
     step_a_feats = (
         json.loads(args.step_a_features.read_text(encoding="utf-8"))
         if args.step_a_features is not None
