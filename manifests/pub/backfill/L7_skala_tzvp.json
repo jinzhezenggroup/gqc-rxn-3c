@@ -1,0 +1,56 @@
+{
+  "dataset": "L7",
+  "method": "skala-tzvp",
+  "count": 7,
+  "mae": 1.3435,
+  "rmse": 1.5859,
+  "md": 0.7759,
+  "max_abs": 2.9393,
+  "species_converged": 21,
+  "species_total": 21,
+  "wall_seconds": 1256.7,
+  "reactions": [
+    {
+      "reaction_id": "L7::l7_1",
+      "ref": -24.36,
+      "pred": -21.4207,
+      "err": 2.9393
+    },
+    {
+      "reaction_id": "L7::l7_2",
+      "ref": -18.19,
+      "pred": -16.5001,
+      "err": 1.6899
+    },
+    {
+      "reaction_id": "L7::l7_3",
+      "ref": -31.25,
+      "pred": -29.3755,
+      "err": 1.8745
+    },
+    {
+      "reaction_id": "L7::l7_4",
+      "ref": -11.06,
+      "pred": -12.3341,
+      "err": -1.2741
+    },
+    {
+      "reaction_id": "L7::l7_5",
+      "ref": -14.37,
+      "pred": -15.0826,
+      "err": -0.7126
+    },
+    {
+      "reaction_id": "L7::l7_6",
+      "ref": -2.4,
+      "pred": -2.0959,
+      "err": 0.3041
+    },
+    {
+      "reaction_id": "L7::l7_7",
+      "ref": -25.76,
+      "pred": -25.1497,
+      "err": 0.6103
+    }
+  ]
+}

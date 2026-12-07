@@ -1,0 +1,79 @@
+{
+  "method": "r2scan-3c",
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "species_converged": 17,
+  "species_total": 18,
+  "systems": [
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 3.5857,
+      "favored_enantiomer": "S",
+      "n_atoms": 78,
+      "system": "Doyle_JACS_2021",
+      "wall_seconds_ts_r": 211.724
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 1.7001,
+      "favored_enantiomer": "S",
+      "n_atoms": 98,
+      "system": "Huo_NatCommun_2021",
+      "wall_seconds_ts_r": 330.898
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -2.971,
+      "favored_enantiomer": "R",
+      "n_atoms": 132,
+      "system": "Liu_JACS_2024",
+      "wall_seconds_ts_r": 463.53
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -6.1639,
+      "favored_enantiomer": "R",
+      "n_atoms": 90,
+      "system": "Lu_ACSCatal_2021",
+      "wall_seconds_ts_r": 252.101
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 96,
+      "system": "Lu_NatCommun_2019",
+      "wall_seconds_ts_r": 353.446
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 3.8791,
+      "favored_enantiomer": "S",
+      "n_atoms": 131,
+      "system": "Milo_NatCommun_2023",
+      "wall_seconds_ts_r": 648.3
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 7.9558,
+      "favored_enantiomer": "S",
+      "n_atoms": 93,
+      "system": "Nevado_JACS_2023",
+      "wall_seconds_ts_r": 334.995
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 0.8989,
+      "favored_enantiomer": "S",
+      "n_atoms": 82,
+      "system": "Reisman_JACS_2014",
+      "wall_seconds_ts_r": 283.106
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -7.3194,
+      "favored_enantiomer": "R",
+      "n_atoms": 118,
+      "system": "Reisman_JACS_2017",
+      "wall_seconds_ts_r": 531.054
+    }
+  ],
+  "total_wall_seconds": 7549.6
+}

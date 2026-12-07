@@ -46,6 +46,7 @@ from gqc_rxn.rxn3c_model import (
     evaluate_b97m_rsh_basis_integrals,
     evaluate_b97m_rsh_xc_vxc,
     resolve_pyscf_basis,
+    resolve_pyscf_ecp,
     srb_energy_and_forces,
 )
 from gqc_rxn.screening import solve_bounded_ridge
@@ -121,9 +122,11 @@ def _species_to_pyscf_mol(sp: dict[str, Any], *, basis: str) -> Any:
     ]
     charge = int(sp["charge"])
     spin = int(sp["multiplicity"]) - 1
+    ecp = resolve_pyscf_ecp(basis, sp["symbols"])
     return gto.M(
         atom=atoms,
         basis=resolve_pyscf_basis(basis, sp["symbols"]),
+        ecp=ecp or {},
         charge=charge,
         spin=spin,
         unit="Angstrom",
@@ -516,13 +519,14 @@ def _assemble_rxn_arrays(
     d4_idx: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[dict[str, Any]]]:
     """Assemble ``(X, y, weights, kept_rxns)`` in kcal/mol for one ``(omega, c_x_sr, d4)``."""
-    # Free linear columns (20 total):
-    #   [0:5]   c_x[1:6]  (x_powers[1:], since c_x[0] = 1 - c_x_sr is fixed by UEG)
-    #   [5:10]  c_ss[0:5]
-    #   [10:15] c_os[0:5]
-    #   [15]    d4_s8     (s6=1, s9=1 fixed by exact asymptotic London dispersion)
-    #   [16:20] srb[0:4]  (eta in DEFAULT_SRB_ETAS)
-    n_srb = len(DEFAULT_SRB_ETAS)
+    # Free linear columns (16 + n_srb total):
+    #   [0:5]       c_x[1:6]  (x_powers[1:], since c_x[0] = 1 - c_x_sr is fixed by UEG)
+    #   [5:10]      c_ss[0:5]
+    #   [10:15]     c_os[0:5]
+    #   [15]        d4_s8     (s6=1, s9=1 fixed by exact asymptotic London dispersion)
+    #   [16:16+k]   srb[0:k]  (1-scale or multi-scale SRB)
+    first_conv = next((fd for fd in features.values() if fd.get("converged")), None)
+    n_srb = len(first_conv["srb_basis"]) if first_conv is not None else len(DEFAULT_SRB_ETAS)
     n_cols = 5 + 5 + 5 + 1 + n_srb
     x_rows: list[np.ndarray] = []
     y_rows: list[float] = []

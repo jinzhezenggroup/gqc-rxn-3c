@@ -1,0 +1,123 @@
+{
+  "schema": "gqc-rxn.rost61-outlier-audit.v1",
+  "benchmark": "ROST61 (open-shell 3d-5d transition-metal reactions, UKS)",
+  "max_outlier_reaction": {
+    "id": "ROST61_16",
+    "equation": "[CpVBr2]+ + Cp- -> Cp2VBr2",
+    "ref_kcal_mol": -193.43,
+    "gqc_rxn3c_err_kcal_mol": 44.17,
+    "gqc_rxn3c_delta_1srb_kcal_mol": 36.51,
+    "gqc_rxn3c_elec_plus_d4_residual_kcal_mol": 7.66,
+    "srb_fraction_of_error_pct": 82.66,
+    "other_methods_err_kcal_mol": {
+      "wb97x-3c": -5.02,
+      "r2scan-3c": 4.97,
+      "m062x-d3_tzvp": 5.84,
+      "mace-omol-0": -3.54,
+      "g-xtb": 6.30
+    },
+    "species_diagnostics": {
+      "ROST61_m30": {
+        "formula": "Br2C5H5V",
+        "charge": 1,
+        "multiplicity": 2,
+        "s2_exact": 0.75,
+        "gqc_s2": 0.8013,
+        "gqc_2s_plus_1": 2.0506,
+        "v_br_bond_lengths_angstrom": [2.2616, 2.2572],
+        "e_1srb_kcal_mol": -101.38
+      },
+      "ROST61_m31": {
+        "formula": "C5H5",
+        "charge": -1,
+        "multiplicity": 1,
+        "e_1srb_kcal_mol": -8.45
+      },
+      "ROST61_m32": {
+        "formula": "Br2C10H10V",
+        "charge": 0,
+        "multiplicity": 2,
+        "s2_exact": 0.75,
+        "gqc_s2": 0.7913,
+        "gqc_2s_plus_1": 2.0409,
+        "v_br_bond_lengths_angstrom": [2.5587, 2.5579],
+        "e_1srb_kcal_mol": -73.32
+      }
+    },
+    "physical_origin": "Both reactant [CpVBr2]+ (<S^2>=0.801) and product Cp2VBr2 (<S^2>=0.791) are clean, nearly spin-pure d^1 doublets. Upon Cp- coordination, the two V-Br bonds elongate by +0.30 A (2.26 -> 2.56 A); because all-electron 3d V (Z_eff=23) and Br (Z_eff=35) carry a large unscreened charge product Z_eff(V)*Z_eff(Br)=805 in the main-group-fitted attractive 1-SRB potential, V-Br bond elongation reduces 1-SRB stabilization by +36.51 kcal/mol (82.7% of the +44.17 kcal/mol error), leaving an electronic+D4 residual of only +7.66 kcal/mol."
+  },
+  "homologous_cross_checks": [
+    {
+      "id": "ROST61_17",
+      "equation": "[CpTaBr2]+ + Cp- -> Cp2TaBr2 (5d def2-ECP congener, Z_eff(Ta)=13)",
+      "ref_kcal_mol": -200.10,
+      "gqc_err_kcal_mol": 20.94,
+      "delta_1srb_kcal_mol": 12.35,
+      "elec_plus_d4_residual_kcal_mol": 8.59
+    },
+    {
+      "id": "ROST61_31",
+      "equation": "[CpTiCl2]+ + Cp- -> Cp2TiCl2 (3d Ti/Cl analog, Z_eff(Ti)*Z_eff(Cl)=374)",
+      "ref_kcal_mol": -63.73,
+      "gqc_err_kcal_mol": 15.14,
+      "delta_1srb_kcal_mol": 10.55,
+      "elec_plus_d4_residual_kcal_mol": 4.59
+    }
+  ],
+  "shared_high_hfx_electronic_outliers": [
+    {
+      "id": "ROST61_10",
+      "description": "Cr(III) quartet -> sextet spin-state flip (C12CrH27NS2+)",
+      "ref_kcal_mol": -21.20,
+      "delta_1srb_kcal_mol": 3.66,
+      "errors_kcal_mol": {
+        "gqc-rxn-3c": -16.05,
+        "wb97x-3c": -12.52,
+        "m062x-d3_tzvp": -15.97,
+        "g-xtb": -25.04,
+        "r2scan-3c": 1.11
+      }
+    },
+    {
+      "id": "ROST61_52",
+      "description": "Open-shell Rh(III/II) C-H reductive elimination (C20Cl2H28N2O2Rh)",
+      "ref_kcal_mol": -42.72,
+      "delta_1srb_kcal_mol": -0.09,
+      "errors_kcal_mol": {
+        "gqc-rxn-3c": -33.75,
+        "wb97x-3c": -9.36,
+        "m062x-d3_tzvp": 6.88,
+        "r2scan-3c": 6.91
+      }
+    },
+    {
+      "id": "ROST61_13",
+      "description": "Co(II) doublet ligand-exchange reaction (M06-2X-D3 max outlier)",
+      "ref_kcal_mol": -178.96,
+      "errors_kcal_mol": {
+        "gqc-rxn-3c": 3.49,
+        "wb97x-3c": -15.30,
+        "m062x-d3_tzvp": 38.57,
+        "r2scan-3c": -1.71
+      }
+    },
+    {
+      "id": "ROST61_26",
+      "description": "Cr(III) quartet silyl-ether cleavage (wB97X-3c max outlier)",
+      "ref_kcal_mol": -47.73,
+      "errors_kcal_mol": {
+        "gqc-rxn-3c": -3.46,
+        "wb97x-3c": -27.53,
+        "m062x-d3_tzvp": -2.82,
+        "r2scan-3c": 1.19
+      }
+    }
+  ],
+  "mor41_top5_1srb_kcal_mol": [
+    ["MOR41_27", -15.92],
+    ["MOR41_28", -15.33],
+    ["MOR41_29", -15.26],
+    ["MOR41_31", -14.72],
+    ["MOR41_26", -14.07]
+  ]
+}

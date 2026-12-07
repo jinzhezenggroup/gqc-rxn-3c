@@ -134,13 +134,30 @@ def verify_gate1_contract_and_identity() -> dict[str, Any]:
     }
 
 
+def _load_basis_arg(basis_bse: Path | None) -> Any:
+    """Return ``BasisSet`` imported from BSE JSON when provided, else ``'def2-svp'``."""
+    if basis_bse is None:
+        return "def2-svp"
+    from generativeqc.basis_import import import_bse
+
+    return import_bse(
+        basis_bse,
+        source="PySCF/MolSSI-BSE",
+        source_version="def2-svp+ma-def2-svp",
+        license="BSD-3-Clause",
+    )
+
+
 def verify_gate2_cpu_cuda_and_fd_parity(
     *,
     run_cuda: bool = True,
     fd_step_bohr: float = 1.0e-4,
+    basis_bse: Path | None = None,
 ) -> dict[str, Any]:
     """Gate 2 + #6 exit gate: CPU/CUDA parity and analytic-vs-FD forces <= 5e-6 Eh/bohr."""
     from generativeqc import Calculator
+
+    basis_obj = _load_basis_arg(basis_bse)
 
     test_cases = [
         {
@@ -169,7 +186,7 @@ def verify_gate2_cpu_cuda_and_fd_parity(
         atoms = _to_atoms_bohr(tc["symbols"], coords_bohr)
         calc_cpu = Calculator(
             method=tc["method"],
-            basis="def2-svp",
+            basis=basis_obj,
             device="cpu",
             density_fitting="cpu",
             auxiliary_basis=aux_jkfit,
@@ -219,7 +236,7 @@ def verify_gate2_cpu_cuda_and_fd_parity(
         if run_cuda:
             calc_gpu = Calculator(
                 method=tc["method"],
-                basis="def2-svp",
+                basis=basis_obj,
                 device="cuda",
                 density_fitting="cuda",
                 auxiliary_basis=aux_jkfit,
@@ -278,13 +295,16 @@ def verify_gate3_boundary_errors(*, device: str = "cpu") -> dict[str, Any]:
     }
 
 
-def verify_gate4_and_5_memory_and_timing(*, run_cuda: bool = True) -> dict[str, Any]:
+def verify_gate4_and_5_memory_and_timing(
+    *, run_cuda: bool = True, basis_bse: Path | None = None
+) -> dict[str, Any]:
     """Gates 4 & 5: bounded VRAM on 95-101 atom systems + native RTX 5090 E+F timing."""
     if not run_cuda:
         return {"passed": False, "skipped": True, "reason": "CUDA disabled"}
 
     from generativeqc import Calculator
 
+    basis_obj = _load_basis_arg(basis_bse)
     systems = [
         ("C10H22", 10),
         ("C15H32", 15),
@@ -295,7 +315,7 @@ def verify_gate4_and_5_memory_and_timing(*, run_cuda: bool = True) -> dict[str, 
     aux_jkfit = _def2_universal_jkfit_basis()
     calc = Calculator(
         method="gqc-rxn-3c-rks",
-        basis="def2-svp",
+        basis=basis_obj,
         device="cuda",
         density_fitting="cuda",
         auxiliary_basis=aux_jkfit,
@@ -361,12 +381,14 @@ def verify_gate6_public_capabilities() -> dict[str, Any]:
     }
 
 
-def run_all_promotion_gates(*, run_cuda: bool = True) -> dict[str, Any]:
+def run_all_promotion_gates(
+    *, run_cuda: bool = True, basis_bse: Path | None = None
+) -> dict[str, Any]:
     """Run all six GenerativeQC Promotion Gates and return structured manifest."""
     g1 = verify_gate1_contract_and_identity()
-    g2 = verify_gate2_cpu_cuda_and_fd_parity(run_cuda=run_cuda)
+    g2 = verify_gate2_cpu_cuda_and_fd_parity(run_cuda=run_cuda, basis_bse=basis_bse)
     g3 = verify_gate3_boundary_errors(device="cuda" if run_cuda else "cpu")
-    g45 = verify_gate4_and_5_memory_and_timing(run_cuda=run_cuda)
+    g45 = verify_gate4_and_5_memory_and_timing(run_cuda=run_cuda, basis_bse=basis_bse)
     g6 = verify_gate6_public_capabilities()
     all_passed = bool(
         g1["passed"] and g2["passed"] and g3["passed"] and g45["passed"] and g6["passed"]
@@ -374,6 +396,7 @@ def run_all_promotion_gates(*, run_cuda: bool = True) -> dict[str, Any]:
     return {
         "schema": "gqc-rxn.m4-promotion-gates.v1",
         "method": "GQC-RXN-3C",
+        "basis": basis_bse.stem if basis_bse is not None else "def2-svp",
         "all_gates_passed": all_passed,
         "gate1_contract_identity": g1,
         "gate2_cpu_cuda_fd_parity": g2,
@@ -387,9 +410,10 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Run all 6 GenerativeQC M4-1 Promotion Gates")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--cpu-only", action="store_true")
+    p.add_argument("--basis-bse", type=Path, default=None)
     args = p.parse_args(argv)
 
-    rep = run_all_promotion_gates(run_cuda=not args.cpu_only)
+    rep = run_all_promotion_gates(run_cuda=not args.cpu_only, basis_bse=args.basis_bse)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
     print(json.dumps(rep, indent=2))

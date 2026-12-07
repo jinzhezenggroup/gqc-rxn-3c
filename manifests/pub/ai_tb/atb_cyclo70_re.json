@@ -1,0 +1,15 @@
+{
+  "dataset": "CYCLO70_RE",
+  "method": "atb",
+  "n_species_converged": 185,
+  "n_species_total": 195,
+  "overall": {
+    "count": 65,
+    "mae": 10.5482,
+    "max_abs": 22.6812,
+    "md": 9.8303,
+    "rmse": 12.6629
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 45.28
+}

@@ -1,0 +1,154 @@
+{
+  "gmtkn55_6subset_unweighted_mean_mae": 4.3035,
+  "method": "m062x",
+  "metrics": {
+    "BH76": {
+      "count": 76,
+      "mae": 3.4884,
+      "md": -2.2123,
+      "rmse": 5.2051
+    },
+    "BH76::rks": {
+      "count": 20,
+      "mae": 6.8793,
+      "md": -4.4141,
+      "rmse": 8.9014
+    },
+    "BH76::uks": {
+      "count": 56,
+      "mae": 2.2774,
+      "md": -1.4259,
+      "rmse": 2.9105
+    },
+    "BH9": {
+      "count": 777,
+      "mae": 2.9899,
+      "md": -1.7089,
+      "rmse": 4.1185
+    },
+    "BH9::rks": {
+      "count": 417,
+      "mae": 2.7874,
+      "md": -1.2902,
+      "rmse": 4.0115
+    },
+    "BH9::uks": {
+      "count": 360,
+      "mae": 3.2244,
+      "md": -2.1939,
+      "rmse": 4.2391
+    },
+    "BH9_barrier": {
+      "count": 518,
+      "mae": 3.0399,
+      "md": -1.8865,
+      "rmse": 4.1582
+    },
+    "BH9_barrier::rks": {
+      "count": 278,
+      "mae": 2.6033,
+      "md": -1.1239,
+      "rmse": 3.7214
+    },
+    "BH9_barrier::uks": {
+      "count": 240,
+      "mae": 3.5455,
+      "md": -2.7698,
+      "rmse": 4.6127
+    },
+    "BH9_re": {
+      "count": 259,
+      "mae": 2.8899,
+      "md": -1.3538,
+      "rmse": 4.0379
+    },
+    "BH9_re::rks": {
+      "count": 139,
+      "mae": 3.1555,
+      "md": -1.6228,
+      "rmse": 4.5363
+    },
+    "BH9_re::uks": {
+      "count": 120,
+      "mae": 2.5823,
+      "md": -1.0423,
+      "rmse": 3.3698
+    },
+    "BHDIV10": {
+      "count": 10,
+      "mae": 1.7243,
+      "md": -1.3611,
+      "rmse": 2.0406
+    },
+    "BHDIV10::rks": {
+      "count": 10,
+      "mae": 1.7243,
+      "md": -1.3611,
+      "rmse": 2.0406
+    },
+    "BHPERI": {
+      "count": 26,
+      "mae": 2.1725,
+      "md": -0.73,
+      "rmse": 2.6761
+    },
+    "BHPERI::rks": {
+      "count": 26,
+      "mae": 2.1725,
+      "md": -0.73,
+      "rmse": 2.6761
+    },
+    "INV24": {
+      "count": 24,
+      "mae": 2.5523,
+      "md": 0.5709,
+      "rmse": 4.4535
+    },
+    "INV24::rks": {
+      "count": 24,
+      "mae": 2.5523,
+      "md": 0.5709,
+      "rmse": 4.4535
+    },
+    "PX13": {
+      "count": 13,
+      "mae": 10.1888,
+      "md": -10.1888,
+      "rmse": 10.5092
+    },
+    "PX13::rks": {
+      "count": 13,
+      "mae": 10.1888,
+      "md": -10.1888,
+      "rmse": 10.5092
+    },
+    "WCPT18": {
+      "count": 18,
+      "mae": 5.6945,
+      "md": -5.0556,
+      "rmse": 7.2766
+    },
+    "WCPT18::rks": {
+      "count": 18,
+      "mae": 5.6945,
+      "md": -5.0556,
+      "rmse": 7.2766
+    }
+  },
+  "n_reactions_evaluated": 944,
+  "n_reactions_total": 944,
+  "scf_convergence": {
+    "rks": {
+      "converged": 870,
+      "rate": 1.0,
+      "total": 870
+    },
+    "uks": {
+      "converged": 403,
+      "rate": 1.0,
+      "total": 403
+    }
+  },
+  "schema": "gqc-rxn.pub-ai-tb-blind.v1",
+  "total_species_wall_seconds": 4914.73
+}

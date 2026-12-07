@@ -1,0 +1,87 @@
+{
+  "by_spin": {
+    "rks": {
+      "count": 7,
+      "mae": 1.5846,
+      "max_abs": 3.8275,
+      "md": 0.5628,
+      "rmse": 1.9159
+    }
+  },
+  "dataset": "L7",
+  "max_atoms": 112,
+  "method": "r2scan-3c",
+  "n_species_total": 21,
+  "overall": {
+    "count": 7,
+    "mae": 1.5846,
+    "max_abs": 3.8275,
+    "md": 0.5628,
+    "rmse": 1.9159
+  },
+  "reactions": [
+    {
+      "err_kcal_mol": 3.8275,
+      "pred_kcal_mol": -20.5325,
+      "reaction_id": "L7::l7_1",
+      "ref_kcal_mol": -24.36,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": 1.26,
+      "pred_kcal_mol": -16.93,
+      "reaction_id": "L7::l7_2",
+      "ref_kcal_mol": -18.19,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": 1.8789,
+      "pred_kcal_mol": -29.3711,
+      "reaction_id": "L7::l7_3",
+      "ref_kcal_mol": -31.25,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": 0.5495,
+      "pred_kcal_mol": -10.5105,
+      "reaction_id": "L7::l7_4",
+      "ref_kcal_mol": -11.06,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": -2.1425,
+      "pred_kcal_mol": -16.5125,
+      "reaction_id": "L7::l7_5",
+      "ref_kcal_mol": -14.37,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": -0.7727,
+      "pred_kcal_mol": -3.1727,
+      "reaction_id": "L7::l7_6",
+      "ref_kcal_mol": -2.4,
+      "spin_policy": "rks"
+    },
+    {
+      "err_kcal_mol": -0.6613,
+      "pred_kcal_mol": -26.4213,
+      "reaction_id": "L7::l7_7",
+      "ref_kcal_mol": -25.76,
+      "spin_policy": "rks"
+    }
+  ],
+  "scf_convergence": {
+    "rks": {
+      "converged": 21,
+      "rate": 1.0,
+      "total": 21
+    },
+    "uks": {
+      "converged": 0,
+      "rate": 1.0,
+      "total": 0
+    }
+  },
+  "schema": "gqc-rxn.pub-refdata-eval.v1",
+  "total_species_wall_seconds": 445.0
+}

@@ -1,0 +1,45 @@
+{
+  "method": "r2scan-3c-gpu4pyscf",
+  "rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "nao": 692,
+      "cold_seconds": 14.1065,
+      "warm_median_seconds": 11.1248,
+      "energy_hartree": -799.80127392
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "nao": 1106,
+      "cold_seconds": 33.905,
+      "warm_median_seconds": 33.8929,
+      "energy_hartree": -1452.24086598
+    },
+    {
+      "species_id": "BH9::BH9_02_19P",
+      "n_atoms": 59,
+      "nao": 1268,
+      "cold_seconds": 97.8718,
+      "warm_median_seconds": 52.9498,
+      "energy_hartree": -1101.32320131
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "nao": 1375,
+      "cold_seconds": 51.2143,
+      "warm_median_seconds": 51.5744,
+      "energy_hartree": -1310.90925829
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "nao": 1857,
+      "cold_seconds": 34.9438,
+      "warm_median_seconds": 33.9262,
+      "energy_hartree": -1219.56795509
+    }
+  ]
+}

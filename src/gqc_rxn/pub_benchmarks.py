@@ -37,8 +37,12 @@ def load_refdata_din_bundle(
     *,
     dataset_name: str,
     max_atoms: int | None = None,
+    all_elements: bool = False,
 ) -> dict[str, Any]:
-    """Load Phase-1-compatible reactions from an Otero-de-la-Roza ``refdata`` ``.din`` set."""
+    """Load Phase-1 (or full H-Rn) reactions from an Otero-de-la-Roza ``refdata`` ``.din`` set."""
+    from gqc_rxn.datasets import SYMBOL_TO_Z
+
+    allowed_elements = set(SYMBOL_TO_Z.keys()) if all_elements else set(PHASE1_ELEMENTS)
     entries = parse_din_entries(din_path)
     species: dict[str, dict[str, Any]] = {}
     reactions: list[dict[str, Any]] = []
@@ -58,7 +62,7 @@ def load_refdata_din_bundle(
                 except ValueError:
                     all_ok = False
                     break
-                if not all(sym in PHASE1_ELEMENTS for sym in geom.symbols):
+                if not all(sym in allowed_elements for sym in geom.symbols):
                     all_ok = False
                     break
                 if max_atoms is not None and len(geom.symbols) > max_atoms:
@@ -305,13 +309,18 @@ def run_cc300_blind_baseline(
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Publication zero-shot refdata & CC300 baseline benchmarks")
     p.add_argument("--mode", choices=("refdata", "cc300-baseline"), required=True)
-    p.add_argument("--method", choices=("gqc-rxn-3c", "wb97x-3c", "wb97m-v"), required=True)
+    p.add_argument(
+        "--method",
+        choices=("gqc-rxn-3c", "wb97x-3c", "wb97m-v", "r2scan-3c", "m062x-d3"),
+        required=True,
+    )
     p.add_argument("--candidate", type=Path, default=None)
     p.add_argument("--vdzp-nwchem", type=Path, default=None)
     p.add_argument("--din", type=Path, default=None)
     p.add_argument("--xyz-dir", type=Path, default=None)
     p.add_argument("--dataset-name", type=str, default="REFDATA")
     p.add_argument("--max-atoms", type=int, default=None)
+    p.add_argument("--all-elements", action="store_true")
     p.add_argument("--cc300-geoms", type=Path, default=None)
     p.add_argument("--cc300-labels", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)
@@ -353,7 +362,11 @@ def main(argv: list[str] | None = None) -> int:
 
     assert args.din is not None and args.xyz_dir is not None
     bundle = load_refdata_din_bundle(
-        args.din, args.xyz_dir, dataset_name=args.dataset_name, max_atoms=args.max_atoms
+        args.din,
+        args.xyz_dir,
+        dataset_name=args.dataset_name,
+        max_atoms=args.max_atoms,
+        all_elements=args.all_elements,
     )
     if args.merge_shards:
         energies: dict[str, float] = {}

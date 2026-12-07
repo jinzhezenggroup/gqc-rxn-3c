@@ -217,6 +217,92 @@ def _eval_method_ef_cpu(
         g_elec = np.asarray(g_obj.kernel(), dtype=np.float64)
         return e_elec, -g_elec, True
 
+    if method == "r2scan-3c":
+        from pyscf.dispersion import dftd4
+
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        ecp = resolve_pyscf_ecp("def2-svp", sp_mod["symbols"]) or {}
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-mtzvpp",
+            ecp=ecp,
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+            auxbasis="def2-universal-jkfit"
+        )
+        mf.xc = "r2scan"
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-10
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged:
+            mf = mf.newton()
+            e_elec = float(mf.kernel())
+        if not mf.converged:
+            return 0.0, np.zeros_like(coords_bohr), False
+        g_obj = mf.nuc_grad_method()
+        g_obj.grid_response = True
+        g_elec = np.asarray(g_obj.kernel(), dtype=np.float64)
+        d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
+        res_d4 = d4.get_dispersion(grad=True)
+        e_tot = e_elec + float(res_d4["energy"])
+        forces = -(g_elec + np.asarray(res_d4["gradient"], dtype=np.float64))
+        return e_tot, forces, True
+
+    if method == "m062x-d3":
+        from pyscf.dispersion import dftd3
+
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        ecp = resolve_pyscf_ecp("def2-svp", sp_mod["symbols"]) or {}
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+            auxbasis="def2-universal-jkfit"
+        )
+        mf.xc = "m062x"
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-10
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged:
+            mf = mf.newton()
+            e_elec = float(mf.kernel())
+        if not mf.converged:
+            return 0.0, np.zeros_like(coords_bohr), False
+        g_obj = mf.nuc_grad_method()
+        g_obj.grid_response = True
+        g_elec = np.asarray(g_obj.kernel(), dtype=np.float64)
+        d3 = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False)
+        res_d3 = d3.get_dispersion(grad=True)
+        e_tot = e_elec + float(res_d3["energy"])
+        forces = -(g_elec + np.asarray(res_d3["gradient"], dtype=np.float64))
+        return e_tot, forces, True
+
+    if method == "gxtb":
+        from gqc_rxn.pub_ai_tb_baselines import eval_gxtb_species
+
+        e_tot, forces, ok, _err = eval_gxtb_species(
+            sp_mod,
+            gxtb_bin=Path("/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb"),
+            compute_forces=True,
+        )
+        if not ok or e_tot is None or forces is None:
+            return 0.0, np.zeros_like(coords_bohr), False
+        return float(e_tot), np.asarray(forces, dtype=np.float64), True
+
     raise ValueError(f"Unsupported method for pub_geom_bench: {method!r}")
 
 
@@ -358,7 +444,11 @@ def aggregate_geometry_benchmark(
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="P0-2 W4-17-val equilibrium geometry benchmark")
     p.add_argument("--bundle", type=Path, required=True)
-    p.add_argument("--method", choices=("gqc-rxn-3c", "wb97x-3c", "wb97m-v"), required=True)
+    p.add_argument(
+        "--method",
+        choices=("gqc-rxn-3c", "wb97x-3c", "wb97m-v", "r2scan-3c", "m062x-d3", "gxtb"),
+        required=True,
+    )
     p.add_argument("--candidate", type=Path, default=None)
     p.add_argument("--vdzp-nwchem", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)

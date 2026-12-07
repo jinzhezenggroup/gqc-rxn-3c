@@ -1,0 +1,15 @@
+{
+  "dataset": "L7",
+  "method": "atb",
+  "n_species_converged": 21,
+  "n_species_total": 21,
+  "overall": {
+    "count": 7,
+    "mae": 3.0604,
+    "max_abs": 7.6396,
+    "md": -0.3085,
+    "rmse": 3.789
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 7.65
+}

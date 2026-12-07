@@ -493,16 +493,26 @@ def run_gpu4pyscf_wb97mv_baseline(
     return results
 
 
+_VDZP_CACHE: dict[Path, tuple[dict[str, Any], dict[str, Any]]] = {}
+
+
 def load_vdzp_basis_and_ecp(nwchem_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Parse Grimme vDZP spherical orbital basis and large-core ECPs for PySCF/GPU4PySCF."""
+    resolved = nwchem_path.resolve()
+    if resolved in _VDZP_CACHE:
+        return _VDZP_CACHE[resolved]
+
+    import re
     from pyscf import gto
 
-    raw = nwchem_path.read_text(encoding="utf-8")
+    raw = resolved.read_text(encoding="utf-8")
     basis_part = raw.split('BASIS "ao basis" SPHERICAL PRINT')[1].split("\nEND")[0]
     ecp_part = raw.split("\nECP\n")[1].split("\nEND")[0]
-    elems = ("H", "B", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Br")
-    basis_dict = {el: gto.basis.parse(basis_part, el) for el in elems}
-    ecp_dict = {el: gto.basis.parse_ecp(ecp_part, el) for el in elems if el != "H"}
+    basis_elems = sorted(set(re.findall(r"(?m)^([A-Z][a-z]?)\s+[SPDFGHspdfgh]\b", basis_part)))
+    ecp_elems = sorted(set(re.findall(r"(?m)^([A-Z][a-z]?)\s+nelec\b", ecp_part)))
+    basis_dict = {el: gto.basis.parse(basis_part, el) for el in basis_elems}
+    ecp_dict = {el: gto.basis.parse_ecp(ecp_part, el) for el in ecp_elems}
+    _VDZP_CACHE[resolved] = (basis_dict, ecp_dict)
     return basis_dict, ecp_dict
 
 

@@ -109,8 +109,12 @@ def load_gmtkn55_phase1_bundle(
     *,
     full_subsets_only: bool = True,
     subsets_filter: list[str] | None = None,
+    all_elements: bool = False,
 ) -> dict[str, Any]:
-    """Load Phase-1 11-element GMTKN55 subsets with official WTMAD-2 averages."""
+    """Load Phase-1 11-element (or full H-Rn when ``all_elements=True``) GMTKN55 subsets."""
+    from gqc_rxn.datasets import SYMBOL_TO_Z
+
+    allowed_elements = set(SYMBOL_TO_Z.keys()) if all_elements else set(PHASE1_ELEMENTS)
     wanted = set(subsets_filter) if subsets_filter else None
     species: dict[str, dict[str, Any]] = {}
     reactions: list[dict[str, Any]] = []
@@ -156,7 +160,7 @@ def load_gmtkn55_phase1_bundle(
                         except ValueError:
                             all_p1 = False
                             break
-                        if not all(sym in PHASE1_ELEMENTS for sym in geom.symbols):
+                        if not all(sym in allowed_elements for sym in geom.symbols):
                             all_p1 = False
                             break
                         local_sp[sid] = {
@@ -389,20 +393,24 @@ def _evaluate_species_energy(
         mf.conv_tol = 1.0e-9
         mf.max_cycle = 120
         e_elec = float(mf.kernel())
-        if not mf.converged:
+        if not mf.converged and not (use_gpu and len(atoms) >= 70):
             mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
             e_elec = float(mf_cpu.kernel())
             ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
         else:
-            ok = bool(np.isfinite(e_elec))
+            ok = bool(mf.converged) and bool(np.isfinite(e_elec))
         d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
         e_d4 = float(d4.get_dispersion()["energy"])
         return (e_elec + e_d4 if ok else None), ok
 
     if method == "wb97m-v":
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
         mol = gto.M(
             atom=atoms,
             basis="def2-tzvpd",
+            ecp=ecp,
             charge=charge,
             spin=mult - 1,
             unit="Angstrom",
@@ -425,12 +433,160 @@ def _evaluate_species_energy(
         mf.conv_tol = 1.0e-9
         mf.max_cycle = 120
         e_elec = float(mf.kernel())
-        if not mf.converged:
+        if not mf.converged and not (use_gpu and len(atoms) >= 70):
             mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
             e_elec = float(mf_cpu.kernel())
             ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
         else:
-            ok = bool(np.isfinite(e_elec))
+            ok = bool(mf.converged) and bool(np.isfinite(e_elec))
+        return (e_elec if ok else None), ok
+
+    if method == "r2scan-3c":
+        from pyscf.dispersion import dftd4
+
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-mtzvpp",
+            ecp=ecp,
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        if use_gpu:
+            from gpu4pyscf.dft import rks as gpu_rks
+            from gpu4pyscf.dft import uks as gpu_uks
+
+            mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        else:
+            mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        mf.xc = "r2scan"
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-9
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged and not (use_gpu and len(atoms) >= 70):
+            mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
+            e_elec = float(mf_cpu.kernel())
+            ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
+        else:
+            ok = bool(mf.converged) and bool(np.isfinite(e_elec))
+        d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
+        e_d4 = float(d4.get_dispersion()["energy"])
+        return (e_elec + e_d4 if ok else None), ok
+
+    if method == "m062x-d3":
+        from pyscf.dispersion import dftd3
+
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        if use_gpu:
+            from gpu4pyscf.dft import rks as gpu_rks
+            from gpu4pyscf.dft import uks as gpu_uks
+
+            mf = (gpu_rks.RKS if spin_pol == "rks" else gpu_uks.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        else:
+            mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
+                auxbasis="def2-universal-jkfit"
+            )
+        mf.xc = "m062x"
+        mf.grids.level = grid_level
+        mf.conv_tol = 1.0e-9
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged and not (use_gpu and len(atoms) >= 70):
+            mf_cpu = (mf.to_cpu() if use_gpu else mf).newton()
+            e_elec = float(mf_cpu.kernel())
+            ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
+        else:
+            ok = bool(mf.converged) and bool(np.isfinite(e_elec))
+        d3 = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False)
+        e_d3 = float(d3.get_dispersion()["energy"])
+        return (e_elec + e_d3 if ok else None), ok
+
+    if method == "skala-1.1":
+        import inspect
+        import os
+
+        from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
+
+        os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
+        ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=mult - 1,
+            unit="Angstrom",
+            verbose=0,
+        )
+        if use_gpu:
+            import gpu4pyscf.dft.numint as _gni
+
+            if "strict_grid_order" not in inspect.signature(_gni._block_loop).parameters:
+                _orig_bl = _gni.NumInt.block_loop
+                if not getattr(_orig_bl, "_gqc_rxn_compat", False):
+                    def _compat_bl(self: Any, *args: Any, **kwargs: Any) -> Any:
+                        kwargs.pop("strict_grid_order", None)
+                        return _orig_bl(self, *args, **kwargs)
+
+                    _compat_bl._gqc_rxn_compat = True  # type: ignore[attr-defined]
+                    _gni.NumInt.block_loop = _compat_bl
+            from skala.gpu4pyscf import SkalaKS as _SkalaKS
+
+            mf = _SkalaKS(
+                mol,
+                xc="skala-1.1",
+                with_density_fit=True,
+                with_dftd3=True,
+                auxbasis="def2-universal-jkfit",
+            )
+        else:
+            import torch
+            from skala.pyscf import SkalaKS as _SkalaKS
+
+            mf = _SkalaKS(
+                mol,
+                xc="skala-1.1",
+                with_density_fit=True,
+                with_dftd3=True,
+                auxbasis="def2-universal-jkfit",
+                device=torch.device("cpu"),
+            )
+        mf.conv_tol = 1.0e-8
+        mf.max_cycle = 120
+        e_elec = float(mf.kernel())
+        if not mf.converged:
+            dm0 = mf.make_rdm1()
+            mf.level_shift = 0.2
+            mf.max_cycle = 100
+            mf.kernel(dm0=dm0)
+            if mf.converged:
+                dm_shift = mf.make_rdm1()
+                mf.level_shift = 0.0
+                mf.max_cycle = 120
+                e_elec = float(mf.kernel(dm0=dm_shift))
+        ok = bool(mf.converged) and bool(np.isfinite(e_elec))
         return (e_elec if ok else None), ok
 
     raise ValueError(f"Unsupported pub_gmtkn55 method: {method!r}")
@@ -444,20 +600,24 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--vdzp-nwchem", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--include-partial", action="store_true")
+    p.add_argument("--all-elements", action="store_true")
     p.add_argument("--subsets", type=str, nargs="*", default=[])
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument("--shard-index", type=int, default=0)
     p.add_argument("--shard-count", type=int, default=1)
     p.add_argument("--merge-shards", type=Path, nargs="*", default=[])
+    p.add_argument("--skip-from-shards", type=Path, nargs="*", default=[])
     p.add_argument("--export-bundle", type=Path, default=None)
     p.add_argument("--from-baseline-checkpoints", type=Path, nargs="*", default=[])
+    p.add_argument("--sp-out", type=Path, default=None)
     args = p.parse_args(argv)
 
     bundle = load_gmtkn55_phase1_bundle(
         args.gmtkn55_root,
         full_subsets_only=not args.include_partial,
         subsets_filter=args.subsets or None,
+        all_elements=args.all_elements,
     )
     bundle["version"] = "gmtkn55-phase1-v1"
 
@@ -532,21 +692,37 @@ def main(argv: list[str] | None = None) -> int:
         b_dict, e_dict = load_vdzp_basis_and_ecp(args.vdzp_nwchem)
         vdzp_cache = {"basis": b_dict, "ecp": e_dict}
 
+    skip_sids: set[str] = set()
+    if args.skip_from_shards:
+        for sp_path in args.skip_from_shards:
+            sh = json.loads(sp_path.read_text(encoding="utf-8"))
+            skip_sids.update(sh.get("energies", {}).keys())
+
     all_sids = sorted(
-        bundle["species"].keys(),
+        (s for s in bundle["species"].keys() if s not in skip_sids),
         key=lambda s: (-len(bundle["species"][s]["symbols"]), s),
     )
     target_sids = (
         all_sids[args.shard_index :: args.shard_count] if args.shard_count > 1 else all_sids
     )
 
-    energies = {}
+    energies: dict[str, float] = {}
     conv_counts = {"rks": [0, 0], "uks": [0, 0]}
+    if args.sp_out is not None and args.sp_out.exists():
+        try:
+            cached = json.loads(args.sp_out.read_text(encoding="utf-8"))
+            energies = {str(k): float(v) for k, v in cached.get("energies", {}).items()}
+            print(f"[pub_gmtkn55 {args.method}] Resumed {len(energies)} cached species", flush=True)
+        except Exception:
+            energies = {}
     t_start = time.perf_counter()
     for idx, sid in enumerate(target_sids, 1):
         sp = bundle["species"][sid]
         pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
         conv_counts[pol][1] += 1
+        if sid in energies:
+            conv_counts[pol][0] += 1
+            continue
         try:
             e_val, ok = _evaluate_species_energy(
                 sp,
@@ -561,6 +737,11 @@ def main(argv: list[str] | None = None) -> int:
         if ok and e_val is not None:
             energies[sid] = e_val
             conv_counts[pol][0] += 1
+        if args.sp_out is not None and (idx % 20 == 0 or idx == len(target_sids)):
+            args.sp_out.parent.mkdir(parents=True, exist_ok=True)
+            tmp_p = args.sp_out.with_suffix(".tmp")
+            tmp_p.write_text(json.dumps({"energies": energies, "conv_counts": conv_counts}) + "\n", encoding="utf-8")
+            tmp_p.replace(args.sp_out)
         if idx % 40 == 0 or idx == len(target_sids):
             print(
                 f"[pub_gmtkn55 {args.method} s{args.shard_index}/{args.shard_count}] "

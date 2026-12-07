@@ -1,0 +1,12 @@
+{
+  "frames_converged": 395,
+  "frames_total": 395,
+  "force_rmse_eh_bohr": 0.003259,
+  "by_role_rmse": {
+    "P": 0.002966,
+    "R": 0.002861,
+    "TS": 0.003998,
+    "post_TS": 0.003227,
+    "pre_TS": 0.003118
+  }
+}

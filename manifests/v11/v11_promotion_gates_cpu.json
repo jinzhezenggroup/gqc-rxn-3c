@@ -1,0 +1,81 @@
+{
+  "all_gates_passed": false,
+  "basis": "ma_def2_svp_pol.bse",
+  "gate1_contract_identity": {
+    "identities": {
+      "polarized": {
+        "builtin_identity": "c7a665c23e9877a1ffe480ccbe1432f231550e1bd474be77b66c098f79de08b5",
+        "composed_identity": "c7a665c23e9877a1ffe480ccbe1432f231550e1bd474be77b66c098f79de08b5",
+        "parity_matched": true
+      },
+      "unpolarized": {
+        "builtin_identity": "7d8cd7ea26ee33ae594d8edb79b2a233f7d02a634c278457544c54daa03817b5",
+        "composed_identity": "7d8cd7ea26ee33ae594d8edb79b2a233f7d02a634c278457544c54daa03817b5",
+        "parity_matched": true
+      }
+    },
+    "passed": true,
+    "phase1_elements": [
+      1,
+      5,
+      6,
+      7,
+      8,
+      9,
+      14,
+      15,
+      16,
+      17,
+      35
+    ]
+  },
+  "gate2_cpu_cuda_fd_parity": {
+    "cases": [
+      {
+        "energy_cpu_eh": -77.4795531937,
+        "fd_gate_5e6_passed": true,
+        "max_analytic_vs_fd_force_err_eh_bohr": 2.0683763635175756e-07,
+        "method": "gqc-rxn-3c-rks",
+        "name": "H2O_rks"
+      },
+      {
+        "energy_cpu_eh": -76.7229275709,
+        "fd_gate_5e6_passed": true,
+        "max_analytic_vs_fd_force_err_eh_bohr": 4.046746888280994e-08,
+        "method": "gqc-rxn-3c-uks",
+        "name": "OH_rad_uks"
+      }
+    ],
+    "passed": true
+  },
+  "gate3_boundary_errors": {
+    "error": "NotImplementedError: orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data; orbital basis 'def2-svp': atom 0 Z=26 has no data",
+    "passed": true,
+    "rejected": true,
+    "test_molecule": "FeH (Z=26 unsupported)"
+  },
+  "gate4_5_memory_and_rtx5090_timing": {
+    "passed": false,
+    "reason": "CUDA disabled",
+    "skipped": true
+  },
+  "gate6_public_capabilities": {
+    "passed": true,
+    "registered_selectors": {
+      "gqc-rxn-3c": [
+        "GQC-RXN-3C",
+        "unpolarized"
+      ],
+      "gqc-rxn-3c-rks": [
+        "GQC-RXN-3C",
+        "unpolarized"
+      ],
+      "gqc-rxn-3c-uks": [
+        "GQC-RXN-3C",
+        "polarized"
+      ]
+    }
+  },
+  "method": "GQC-RXN-3C",
+  "schema": "gqc-rxn.m4-promotion-gates.v1"
+}

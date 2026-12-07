@@ -1,0 +1,154 @@
+{
+  "gmtkn55_6subset_unweighted_mean_mae": 7.955,
+  "method": "aimnet2",
+  "metrics": {
+    "BH76": {
+      "count": 76,
+      "mae": 9.6483,
+      "md": 7.8921,
+      "rmse": 13.2903
+    },
+    "BH76::rks": {
+      "count": 20,
+      "mae": 9.9725,
+      "md": 6.7594,
+      "rmse": 10.396
+    },
+    "BH76::uks": {
+      "count": 56,
+      "mae": 9.5325,
+      "md": 8.2966,
+      "rmse": 14.1815
+    },
+    "BH9": {
+      "count": 777,
+      "mae": 5.6527,
+      "md": 4.6172,
+      "rmse": 8.2457
+    },
+    "BH9::rks": {
+      "count": 417,
+      "mae": 7.5923,
+      "md": 7.06,
+      "rmse": 10.5019
+    },
+    "BH9::uks": {
+      "count": 360,
+      "mae": 3.406,
+      "md": 1.7876,
+      "rmse": 4.3586
+    },
+    "BH9_barrier": {
+      "count": 518,
+      "mae": 7.4915,
+      "md": 6.9048,
+      "rmse": 9.8679
+    },
+    "BH9_barrier::rks": {
+      "count": 278,
+      "mae": 10.5224,
+      "md": 10.3266,
+      "rmse": 12.6986
+    },
+    "BH9_barrier::uks": {
+      "count": 240,
+      "mae": 3.9806,
+      "md": 2.9412,
+      "rmse": 4.8356
+    },
+    "BH9_re": {
+      "count": 259,
+      "mae": 1.9752,
+      "md": 0.0419,
+      "rmse": 3.0372
+    },
+    "BH9_re::rks": {
+      "count": 139,
+      "mae": 1.732,
+      "md": 0.5266,
+      "rmse": 2.8916
+    },
+    "BH9_re::uks": {
+      "count": 120,
+      "mae": 2.2568,
+      "md": -0.5197,
+      "rmse": 3.1976
+    },
+    "BHDIV10": {
+      "count": 10,
+      "mae": 5.0785,
+      "md": 4.5437,
+      "rmse": 7.6187
+    },
+    "BHDIV10::rks": {
+      "count": 10,
+      "mae": 5.0785,
+      "md": 4.5437,
+      "rmse": 7.6187
+    },
+    "BHPERI": {
+      "count": 26,
+      "mae": 10.7825,
+      "md": 10.6391,
+      "rmse": 11.919
+    },
+    "BHPERI::rks": {
+      "count": 26,
+      "mae": 10.7825,
+      "md": 10.6391,
+      "rmse": 11.919
+    },
+    "INV24": {
+      "count": 24,
+      "mae": 3.4314,
+      "md": 1.7368,
+      "rmse": 4.6465
+    },
+    "INV24::rks": {
+      "count": 24,
+      "mae": 3.4314,
+      "md": 1.7368,
+      "rmse": 4.6465
+    },
+    "PX13": {
+      "count": 13,
+      "mae": 12.8586,
+      "md": 11.6708,
+      "rmse": 15.5111
+    },
+    "PX13::rks": {
+      "count": 13,
+      "mae": 12.8586,
+      "md": 11.6708,
+      "rmse": 15.5111
+    },
+    "WCPT18": {
+      "count": 18,
+      "mae": 5.931,
+      "md": 2.7364,
+      "rmse": 8.0481
+    },
+    "WCPT18::rks": {
+      "count": 18,
+      "mae": 5.931,
+      "md": 2.7364,
+      "rmse": 8.0481
+    }
+  },
+  "n_reactions_evaluated": 944,
+  "n_reactions_total": 944,
+  "scf_convergence": {
+    "rks": {
+      "converged": 870,
+      "rate": 1.0,
+      "total": 870
+    },
+    "uks": {
+      "converged": 403,
+      "rate": 1.0,
+      "total": 403
+    }
+  },
+  "schema": "gqc-rxn.pub-ai-tb-blind.v1",
+  "total_species_wall_seconds": 6.63
+}

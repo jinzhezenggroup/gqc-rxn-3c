@@ -1,0 +1,15 @@
+{
+  "dataset": "CYCLO70_BH",
+  "method": "mace-omol",
+  "n_species_converged": 265,
+  "n_species_total": 265,
+  "overall": {
+    "count": 140,
+    "mae": 2.7489,
+    "max_abs": 15.0989,
+    "md": 1.6689,
+    "rmse": 3.6866
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 21.0
+}

@@ -12,10 +12,12 @@ import math
 from dataclasses import dataclass
 from fractions import Fraction
 
+from typing import Sequence
+
 import numpy as np
 from scipy.special import erf
 
-from gqc_rxn.datasets import COVALENT_RADIUS_ANG
+from gqc_rxn.datasets import COVALENT_RADIUS_ANG, SYMBOL_TO_Z
 
 # Exact physical constants matching Libxc 7.0.0 (util.mpl / lda_c_pw.mpl).
 K_FACTOR_C: float = 0.6 * (6.0 * math.pi * math.pi) ** (2.0 / 3.0)
@@ -41,24 +43,37 @@ WB97MV_REF_CX: tuple[float, ...] = (0.85, 1.007, 0.259)
 WB97MV_REF_CSS: tuple[float, ...] = (0.443, -1.437, -4.535, -3.39, 4.278)
 WB97MV_REF_COS: tuple[float, ...] = (1.0, 1.358, 2.924, -8.812, -1.39, 9.142)
 
-# Covalent radii in Bohr by atomic number for SRB pairwise correction.
-_Z_TO_SYM = {
-    1: "H",
-    5: "B",
-    6: "C",
-    7: "N",
-    8: "O",
-    9: "F",
-    14: "Si",
-    15: "P",
-    16: "S",
-    17: "Cl",
-    35: "Br",
-}
+# Covalent radii in Bohr by atomic number (Z = 1..86, H-Rn) for SRB pairwise correction.
+_Z_TO_SYM = {z: sym for sym, z in SYMBOL_TO_Z.items()}
 _ANG_TO_BOHR = 1.8897261246257702
 COVALENT_RADIUS_BOHR: dict[int, float] = {
     z: COVALENT_RADIUS_ANG[sym] * _ANG_TO_BOHR for z, sym in _Z_TO_SYM.items()
 }
+
+
+def def2_ecp_core_electrons(z: int) -> int:
+    """Return number of core electrons replaced by Karlsruhe ``def2-ECP`` (0 for Z <= 36)."""
+    if z <= 36:
+        return 0
+    if z <= 54:
+        return 28  # Rb-Xe: [Ar] 3d10 core
+    if z <= 56:
+        return 46  # Cs-Ba: [Kr] 4d10 core
+    if z <= 71:
+        return 28  # La-Lu: def2-ECP 28-electron core
+    if z <= 86:
+        return 60  # Hf-Rn: [Kr] 4d10 4f14 core
+    raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
+
+
+def effective_srb_nuclear_charge(z: int) -> float:
+    """Return valence nuclear charge ``Z_eff = Z - n_ecp`` for 1-SRB scaling.
+
+    Identical to ``float(z)`` for all-electron elements ``Z <= 36`` (preserving Phase-1
+    energies and forces bit-for-bit) while preventing unphysical high-Z blowup on
+    ``def2-ECP`` heavy main-group (I, Sn, Pb) and 4d/5d transition-metal elements.
+    """
+    return float(z - def2_ecp_core_electrons(z))
 
 
 def erf_attenuation(a: np.ndarray) -> np.ndarray:
@@ -580,7 +595,7 @@ def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, s
     In PySCF, ``"ma-def2-svp"`` drops hydrogen p-polarization (2 AOs/H instead of 5),
     matching ``ma-def2-SV(P)``.  The ``"ma-def2-svp-pol"`` alias restores ``def2-svp``
     on hydrogen while applying Truhlar's minimal diffuse s/p augmentation
-    (``ma-def2-svp``, +4 AOs/atom) to all non-hydrogen elements.
+    (``ma-def2-svp``, +4 AOs/atom) to all non-hydrogen elements across H-Rn.
     """
     if basis.lower() == "ma-def2-svp-pol":
         return {
@@ -588,6 +603,15 @@ def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, s
             for el in sorted({str(sym) for sym in symbols})
         }
     return basis
+
+
+def resolve_pyscf_ecp(basis: str, symbols: Sequence[str]) -> dict[str, str] | None:
+    """Return Karlsruhe ``def2-ECP`` dict for elements with ``Z >= 37`` (``None`` if all ``Z <= 36``)."""
+    del basis
+    heavy = sorted({str(sym) for sym in symbols if SYMBOL_TO_Z.get(str(sym), 0) >= 37})
+    if not heavy:
+        return None
+    return {el: "def2-svp" for el in heavy}
 
 
 @dataclass(frozen=True, slots=True)
@@ -619,6 +643,7 @@ def srb_energy_and_forces(
         return 0.0, forces
 
     rad = np.array([COVALENT_RADIUS_BOHR[int(zi)] for zi in z], dtype=np.float64)
+    z_eff = np.array([effective_srb_nuclear_charge(int(zi)) for zi in z], dtype=np.float64)
     energy = 0.0
     for i in range(n):
         for j in range(i + 1, n):
@@ -628,7 +653,7 @@ def srb_energy_and_forces(
                 continue
             r0 = rad[i] + rad[j]
             u = r / r0
-            pref = (float(z[i] * z[j])) ** params.z_exp
+            pref = (float(z_eff[i] * z_eff[j])) ** params.z_exp
             exp_val = math.exp(-params.eta * (u**params.gamma))
             e_pair = -params.s_srb * pref * exp_val
             energy += e_pair

@@ -1,0 +1,1694 @@
+{
+  "molssi_bse_schema": {
+    "schema_type": "complete",
+    "schema_version": "0.1"
+  },
+  "name": "ma-def2-svp-pol",
+  "version": "1",
+  "description": "Minimally augmented def2-SVP (heavy atoms) with polarized def2-SVP on H (2s1p) for GQC-Rxn-3c",
+  "function_types": [
+    "gto",
+    "gto_spherical"
+  ],
+  "elements": {
+    "1": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "13.010701",
+            "1.9622572",
+            "0.44453796"
+          ],
+          "coefficients": [
+            [
+              "0.019682158",
+              "0.13796524",
+              "0.47831935"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.12194962"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.8"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "5": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "839.31830086",
+            "126.26464843",
+            "28.620600763",
+            "7.879372271",
+            "2.408885717"
+          ],
+          "coefficients": [
+            [
+              "-0.00559292",
+              "-0.041565521",
+              "-0.18299817",
+              "-0.465403919",
+              "-0.441738848"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.25105109"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.083648866"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.027882955"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "6.033222362",
+            "1.249915787",
+            "0.338716764"
+          ],
+          "coefficients": [
+            [
+              "-0.035603672",
+              "-0.198957758",
+              "-0.508502026"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.096415632"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.032138544"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.5"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "6": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "1238.4016938",
+            "186.29004992",
+            "42.251176346",
+            "11.676557932",
+            "3.593050648"
+          ],
+          "coefficients": [
+            [
+              "0.005456883",
+              "0.040638409",
+              "0.180255939",
+              "0.463151218",
+              "0.440871733"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.402451474"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.130901827"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.043633942"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "9.468097062",
+            "2.010354514",
+            "0.547710047"
+          ],
+          "coefficients": [
+            [
+              "0.038387872",
+              "0.211170251",
+              "0.513281721"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.152686138"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.050895379"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.8"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "7": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "1712.8415853",
+            "257.64812677",
+            "58.458245853",
+            "16.198367905",
+            "5.005260081"
+          ],
+          "coefficients": [
+            [
+              "-0.005393413",
+              "-0.040221581",
+              "-0.17931145",
+              "-0.463763178",
+              "-0.441714227"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.587318566"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.187645923"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.062548641"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "13.571470233",
+            "2.925737287",
+            "0.799277508"
+          ],
+          "coefficients": [
+            [
+              "-0.040072399",
+              "-0.21807045",
+              "-0.51294466"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.21954348"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.07318116"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "1"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "8": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "2266.1767785",
+            "340.87010191",
+            "77.363135167",
+            "21.47964494",
+            "6.658943312"
+          ],
+          "coefficients": [
+            [
+              "-0.005343181",
+              "-0.039890039",
+              "-0.17853912",
+              "-0.46427685",
+              "-0.443097452"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.809759757"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.255307722"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.085102574"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "17.721504317",
+            "3.863550544",
+            "1.048092088"
+          ],
+          "coefficients": [
+            [
+              "0.043394573",
+              "0.230941208",
+              "0.513753111"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.276415444"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.092138481"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "1.2"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "9": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "2894.832599",
+            "435.4193912",
+            "98.843328866",
+            "27.485198001",
+            "8.540549817"
+          ],
+          "coefficients": [
+            [
+              "-0.005340826",
+              "-0.039904259",
+              "-0.17912768",
+              "-0.467580908",
+              "-0.44653131"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "1.065457804"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.332473467"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.110824489"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "22.696633924",
+            "4.987233926",
+            "1.349161395"
+          ],
+          "coefficients": [
+            [
+              "-0.045212874",
+              "-0.237543171",
+              "-0.512873536"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.34829882"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.116099607"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "1.4"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "14": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "6903.7118686",
+            "1038.4346419",
+            "235.8758148",
+            "66.069385169",
+            "20.247945761"
+          ],
+          "coefficients": [
+            [
+              "0.001337396",
+              "0.009996655",
+              "0.044910165",
+              "0.114636385",
+              "0.102800639"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "34.35348173",
+            "3.637078819",
+            "1.40020486"
+          ],
+          "coefficients": [
+            [
+              "0.070837285",
+              "-0.430288363",
+              "-0.41382775"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.204844148"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.077994095"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.025998032"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "179.83907373",
+            "41.907258846",
+            "12.955294367",
+            "4.438326739",
+            "1.54622479"
+          ],
+          "coefficients": [
+            [
+              "0.006191666",
+              "0.043399432",
+              "0.156320194",
+              "0.29419997",
+              "0.235368238"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.356076123"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.100085138"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.033361713"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.35"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "15": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "8002.4795106",
+            "1203.681359",
+            "273.44227031",
+            "76.655541517",
+            "23.516927435"
+          ],
+          "coefficients": [
+            [
+              "0.005750349",
+              "0.043007629",
+              "0.193639863",
+              "0.496516934",
+              "0.449832625"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "39.791683439",
+            "4.277034332",
+            "1.694025689"
+          ],
+          "coefficients": [
+            [
+              "0.09518813",
+              "-0.576498404",
+              "-0.542395839"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.275676746"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.104955901"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.0349853"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "219.50755823",
+            "51.27415503",
+            "15.921595892",
+            "5.506991348",
+            "1.953771943"
+          ],
+          "coefficients": [
+            [
+              "0.009210057",
+              "0.065409766",
+              "0.240337303",
+              "0.463183218",
+              "0.373925634"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.478033979"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.136579526"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.045526509"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.45"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "16": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "9184.930301",
+            "1381.5105503",
+            "313.8714758",
+            "88.053870623",
+            "27.039914905"
+          ],
+          "coefficients": [
+            [
+              "-0.002229439",
+              "-0.01668303",
+              "-0.075262436",
+              "-0.19376827",
+              "-0.177180208"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "45.648731303",
+            "4.966452233",
+            "2.011624205"
+          ],
+          "coefficients": [
+            [
+              "-0.107360626",
+              "0.65066293",
+              "0.597121554"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.35661077"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.135072215"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.045024072"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "261.98233439",
+            "61.306894736",
+            "19.103729887",
+            "6.656772038",
+            "2.395963516"
+          ],
+          "coefficients": [
+            [
+              "-0.009272993",
+              "-0.066547669",
+              "-0.248285959",
+              "-0.487038474",
+              "-0.393378503"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.617761617"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.169933769"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.05664459"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.55"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "17": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "10449.827566",
+            "1571.7365221",
+            "357.12065523",
+            "100.25185935",
+            "30.812727554"
+          ],
+          "coefficients": [
+            [
+              "0.001970836",
+              "0.014754728",
+              "0.066679113",
+              "0.172289241",
+              "0.158837861"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "51.923789434",
+            "5.704576098",
+            "2.350837681"
+          ],
+          "coefficients": [
+            [
+              "-0.100092989",
+              "0.608417528",
+              "0.543521534"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.446051247"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.168488562"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.056162854"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "307.66790569",
+            "72.102015515",
+            "22.532680262",
+            "7.899176544",
+            "2.876726832"
+          ],
+          "coefficients": [
+            [
+              "-0.008780148",
+              "-0.063563355",
+              "-0.240164283",
+              "-0.477988666",
+              "-0.3851585"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.77459364"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.210376997"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.070125666"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.65"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "35": {
+      "electron_shells": [
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "113286.38776",
+            "17009.626303",
+            "3870.1842567",
+            "1093.0357227",
+            "356.39721797",
+            "123.12539643"
+          ],
+          "coefficients": [
+            [
+              "0.001428304",
+              "0.010950417",
+              "0.054421007",
+              "0.190479077",
+              "0.390246427",
+              "0.308144325"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "236.74084007",
+            "28.46866107",
+            "11.883443722"
+          ],
+          "coefficients": [
+            [
+              "-0.112280657",
+              "0.647759623",
+              "0.44235576"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "21.269633312",
+            "3.612922684",
+            "1.662664897"
+          ],
+          "coefficients": [
+            [
+              "-0.226425763",
+              "0.73823712",
+              "0.426838687"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.348237932"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.130190314"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            0
+          ],
+          "exponents": [
+            "0.043396771"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "1560.2801881",
+            "368.47859205",
+            "117.22978849",
+            "42.648909248",
+            "16.087225096"
+          ],
+          "coefficients": [
+            [
+              "0.008716667",
+              "0.066243637",
+              "0.264956104",
+              "0.538391606",
+              "0.365793879"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "8.635281006",
+            "3.56136655",
+            "1.529262661"
+          ],
+          "coefficients": [
+            [
+              "0.342487874",
+              "0.575006782",
+              "0.243303942"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.530642948"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.15702759"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto",
+          "region": "",
+          "angular_momentum": [
+            1
+          ],
+          "exponents": [
+            "0.05234253"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "104.85518642",
+            "30.281143688",
+            "10.651394267",
+            "3.869945623"
+          ],
+          "coefficients": [
+            [
+              "0.022650148",
+              "0.134554832",
+              "0.364744545",
+              "0.490445871"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "1.324087676"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        },
+        {
+          "function_type": "gto_spherical",
+          "region": "",
+          "angular_momentum": [
+            2
+          ],
+          "exponents": [
+            "0.389"
+          ],
+          "coefficients": [
+            [
+              "1"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

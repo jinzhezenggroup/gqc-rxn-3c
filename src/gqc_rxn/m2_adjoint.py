@@ -57,6 +57,7 @@ from gqc_rxn.rxn3c_model import (
     SRBParams,
     evaluate_b97m_rsh_basis_integrals,
     resolve_pyscf_basis,
+    resolve_pyscf_ecp,
     srb_energy_and_forces,
 )
 from gqc_rxn.screening import rationalize_vector
@@ -174,9 +175,11 @@ def _build_mol(sp: dict[str, Any], *, basis: str) -> Any:
         (sym, (float(x), float(y), float(z)))
         for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
     ]
+    ecp = resolve_pyscf_ecp(basis, sp["symbols"])
     return gto.M(
         atom=atoms,
         basis=resolve_pyscf_basis(basis, sp["symbols"]),
+        ecp=ecp or {},
         charge=int(sp["charge"]),
         spin=int(sp["multiplicity"]) - 1,
         unit="Angstrom",
@@ -755,11 +758,17 @@ def run_step_b_finetune(
             and abs(float(pair[1]) - float(init_candidate["d4_a2"])) < 1.0e-9
         )
         z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
+        etas_anchor = tuple(float(eta) for eta, _s in init_candidate["srb_weights"])
+        stored_etas = tuple(
+            float(e) for e in step_a_features_payload.get("srb_etas", DEFAULT_SRB_ETAS)
+        )
         feats_for_anchor = step_a_features_payload["features"]
-        if abs(z_exp_init - float(step_a_features_payload.get("srb_z_exp", 1.5))) > 1.0e-12:
-            # Recompute analytic SRB anchor columns when candidate uses a softened z_exp.
+        if (
+            abs(z_exp_init - float(step_a_features_payload.get("srb_z_exp", 1.5))) > 1.0e-12
+            or etas_anchor != stored_etas
+        ):
+            # Recompute analytic SRB anchor columns when candidate uses a custom z_exp or eta list.
             feats_for_anchor = {}
-            etas_anchor = tuple(float(eta) for eta, _s in init_candidate["srb_weights"])
             for sid, fd in step_a_features_payload["features"].items():
                 fd_c = dict(fd)
                 if sid in bundle["species"] and fd_c.get("converged"):

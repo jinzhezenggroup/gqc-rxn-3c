@@ -1,0 +1,17 @@
+{
+  "BH9::BH9_05_36R1": {
+    "n_atoms": 30,
+    "wall_seconds_ef": 15.7537,
+    "energy_eh": -812.59535944
+  },
+  "BH9::BH9_02_68P": {
+    "n_atoms": 45,
+    "wall_seconds_ef": 46.4957,
+    "energy_eh": -1474.36770408
+  },
+  "BH9::BH9_02_7P": {
+    "n_atoms": 63,
+    "wall_seconds_ef": 68.488,
+    "energy_eh": -1333.49649227
+  }
+}

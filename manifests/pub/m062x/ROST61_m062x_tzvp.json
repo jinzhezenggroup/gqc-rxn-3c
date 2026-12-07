@@ -1,0 +1,395 @@
+{
+  "dataset": "ROST61",
+  "method": "m062x",
+  "n_reactions_evaluated": 61,
+  "n_reactions_total": 61,
+  "overall": {
+    "count": 61,
+    "mae": 7.1008,
+    "max_abs": 38.516,
+    "md": 1.268,
+    "rmse": 10.2341
+  },
+  "reactions": [
+    {
+      "err_kcal_mol": 15.6895,
+      "id": "ROST61_1",
+      "pred_kcal_mol": -24.3605,
+      "ref_kcal_mol": -40.05
+    },
+    {
+      "err_kcal_mol": -15.7455,
+      "id": "ROST61_2",
+      "pred_kcal_mol": -53.4555,
+      "ref_kcal_mol": -37.71
+    },
+    {
+      "err_kcal_mol": -1.9204,
+      "id": "ROST61_3",
+      "pred_kcal_mol": -14.5104,
+      "ref_kcal_mol": -12.59
+    },
+    {
+      "err_kcal_mol": -0.6484,
+      "id": "ROST61_4",
+      "pred_kcal_mol": -17.6884,
+      "ref_kcal_mol": -17.04
+    },
+    {
+      "err_kcal_mol": -2.8469,
+      "id": "ROST61_5",
+      "pred_kcal_mol": -13.5069,
+      "ref_kcal_mol": -10.66
+    },
+    {
+      "err_kcal_mol": 18.198,
+      "id": "ROST61_6",
+      "pred_kcal_mol": 5.538,
+      "ref_kcal_mol": -12.66
+    },
+    {
+      "err_kcal_mol": -0.5257,
+      "id": "ROST61_7",
+      "pred_kcal_mol": -15.2557,
+      "ref_kcal_mol": -14.73
+    },
+    {
+      "err_kcal_mol": -1.0464,
+      "id": "ROST61_8",
+      "pred_kcal_mol": -11.5564,
+      "ref_kcal_mol": -10.51
+    },
+    {
+      "err_kcal_mol": -2.4762,
+      "id": "ROST61_9",
+      "pred_kcal_mol": -15.2362,
+      "ref_kcal_mol": -12.76
+    },
+    {
+      "err_kcal_mol": -16.3495,
+      "id": "ROST61_10",
+      "pred_kcal_mol": -37.5495,
+      "ref_kcal_mol": -21.2
+    },
+    {
+      "err_kcal_mol": -13.8734,
+      "id": "ROST61_11",
+      "pred_kcal_mol": -22.3134,
+      "ref_kcal_mol": -8.44
+    },
+    {
+      "err_kcal_mol": 1.3442,
+      "id": "ROST61_12",
+      "pred_kcal_mol": -1.4458,
+      "ref_kcal_mol": -2.79
+    },
+    {
+      "err_kcal_mol": 38.516,
+      "id": "ROST61_13",
+      "pred_kcal_mol": -140.444,
+      "ref_kcal_mol": -178.96
+    },
+    {
+      "err_kcal_mol": -1.6023,
+      "id": "ROST61_14",
+      "pred_kcal_mol": -43.9323,
+      "ref_kcal_mol": -42.33
+    },
+    {
+      "err_kcal_mol": -1.1553,
+      "id": "ROST61_15",
+      "pred_kcal_mol": -8.3253,
+      "ref_kcal_mol": -7.17
+    },
+    {
+      "err_kcal_mol": 6.2368,
+      "id": "ROST61_16",
+      "pred_kcal_mol": -187.1932,
+      "ref_kcal_mol": -193.43
+    },
+    {
+      "err_kcal_mol": 6.9472,
+      "id": "ROST61_17",
+      "pred_kcal_mol": -193.1528,
+      "ref_kcal_mol": -200.1
+    },
+    {
+      "err_kcal_mol": 6.4768,
+      "id": "ROST61_18",
+      "pred_kcal_mol": -196.6132,
+      "ref_kcal_mol": -203.09
+    },
+    {
+      "err_kcal_mol": 20.9426,
+      "id": "ROST61_19",
+      "pred_kcal_mol": 16.0026,
+      "ref_kcal_mol": -4.94
+    },
+    {
+      "err_kcal_mol": -4.7537,
+      "id": "ROST61_20",
+      "pred_kcal_mol": -31.7737,
+      "ref_kcal_mol": -27.02
+    },
+    {
+      "err_kcal_mol": 4.1322,
+      "id": "ROST61_21",
+      "pred_kcal_mol": -20.9578,
+      "ref_kcal_mol": -25.09
+    },
+    {
+      "err_kcal_mol": 6.9281,
+      "id": "ROST61_22",
+      "pred_kcal_mol": -39.7719,
+      "ref_kcal_mol": -46.7
+    },
+    {
+      "err_kcal_mol": -23.6485,
+      "id": "ROST61_23",
+      "pred_kcal_mol": -138.9985,
+      "ref_kcal_mol": -115.35
+    },
+    {
+      "err_kcal_mol": -1.0008,
+      "id": "ROST61_24",
+      "pred_kcal_mol": -47.3708,
+      "ref_kcal_mol": -46.37
+    },
+    {
+      "err_kcal_mol": 20.1474,
+      "id": "ROST61_25",
+      "pred_kcal_mol": 0.7574,
+      "ref_kcal_mol": -19.39
+    },
+    {
+      "err_kcal_mol": -3.318,
+      "id": "ROST61_26",
+      "pred_kcal_mol": -51.048,
+      "ref_kcal_mol": -47.73
+    },
+    {
+      "err_kcal_mol": 3.1322,
+      "id": "ROST61_27",
+      "pred_kcal_mol": -22.7278,
+      "ref_kcal_mol": -25.86
+    },
+    {
+      "err_kcal_mol": 1.87,
+      "id": "ROST61_28",
+      "pred_kcal_mol": -26.9,
+      "ref_kcal_mol": -28.77
+    },
+    {
+      "err_kcal_mol": -1.2545,
+      "id": "ROST61_29",
+      "pred_kcal_mol": -12.3845,
+      "ref_kcal_mol": -11.13
+    },
+    {
+      "err_kcal_mol": -8.0952,
+      "id": "ROST61_30",
+      "pred_kcal_mol": -149.4152,
+      "ref_kcal_mol": -141.32
+    },
+    {
+      "err_kcal_mol": 1.7843,
+      "id": "ROST61_31",
+      "pred_kcal_mol": -61.9457,
+      "ref_kcal_mol": -63.73
+    },
+    {
+      "err_kcal_mol": -4.0852,
+      "id": "ROST61_32",
+      "pred_kcal_mol": -53.8352,
+      "ref_kcal_mol": -49.75
+    },
+    {
+      "err_kcal_mol": -14.7789,
+      "id": "ROST61_33",
+      "pred_kcal_mol": -25.4189,
+      "ref_kcal_mol": -10.64
+    },
+    {
+      "err_kcal_mol": -0.1816,
+      "id": "ROST61_34",
+      "pred_kcal_mol": -0.8316,
+      "ref_kcal_mol": -0.65
+    },
+    {
+      "err_kcal_mol": -15.8501,
+      "id": "ROST61_35",
+      "pred_kcal_mol": -21.3101,
+      "ref_kcal_mol": -5.46
+    },
+    {
+      "err_kcal_mol": 10.7217,
+      "id": "ROST61_36",
+      "pred_kcal_mol": -38.3183,
+      "ref_kcal_mol": -49.04
+    },
+    {
+      "err_kcal_mol": 6.6868,
+      "id": "ROST61_37",
+      "pred_kcal_mol": -33.9332,
+      "ref_kcal_mol": -40.62
+    },
+    {
+      "err_kcal_mol": -6.7129,
+      "id": "ROST61_38",
+      "pred_kcal_mol": -34.4129,
+      "ref_kcal_mol": -27.7
+    },
+    {
+      "err_kcal_mol": -2.5989,
+      "id": "ROST61_39",
+      "pred_kcal_mol": -47.5889,
+      "ref_kcal_mol": -44.99
+    },
+    {
+      "err_kcal_mol": 2.9094,
+      "id": "ROST61_40",
+      "pred_kcal_mol": -21.6006,
+      "ref_kcal_mol": -24.51
+    },
+    {
+      "err_kcal_mol": -0.607,
+      "id": "ROST61_41",
+      "pred_kcal_mol": -6.567,
+      "ref_kcal_mol": -5.96
+    },
+    {
+      "err_kcal_mol": 10.5636,
+      "id": "ROST61_42",
+      "pred_kcal_mol": -16.3964,
+      "ref_kcal_mol": -26.96
+    },
+    {
+      "err_kcal_mol": -7.6831,
+      "id": "ROST61_43",
+      "pred_kcal_mol": -88.2631,
+      "ref_kcal_mol": -80.58
+    },
+    {
+      "err_kcal_mol": -6.911,
+      "id": "ROST61_44",
+      "pred_kcal_mol": -73.061,
+      "ref_kcal_mol": -66.15
+    },
+    {
+      "err_kcal_mol": -0.3491,
+      "id": "ROST61_45",
+      "pred_kcal_mol": -43.1791,
+      "ref_kcal_mol": -42.83
+    },
+    {
+      "err_kcal_mol": 0.3783,
+      "id": "ROST61_46",
+      "pred_kcal_mol": -32.8917,
+      "ref_kcal_mol": -33.27
+    },
+    {
+      "err_kcal_mol": 19.3018,
+      "id": "ROST61_47",
+      "pred_kcal_mol": -39.1682,
+      "ref_kcal_mol": -58.47
+    },
+    {
+      "err_kcal_mol": -5.5715,
+      "id": "ROST61_48",
+      "pred_kcal_mol": -9.8115,
+      "ref_kcal_mol": -4.24
+    },
+    {
+      "err_kcal_mol": 2.1011,
+      "id": "ROST61_49",
+      "pred_kcal_mol": -33.1589,
+      "ref_kcal_mol": -35.26
+    },
+    {
+      "err_kcal_mol": 4.1053,
+      "id": "ROST61_50",
+      "pred_kcal_mol": 1.3653,
+      "ref_kcal_mol": -2.74
+    },
+    {
+      "err_kcal_mol": -3.9362,
+      "id": "ROST61_51",
+      "pred_kcal_mol": -33.7062,
+      "ref_kcal_mol": -29.77
+    },
+    {
+      "err_kcal_mol": 7.1206,
+      "id": "ROST61_52",
+      "pred_kcal_mol": -35.5994,
+      "ref_kcal_mol": -42.72
+    },
+    {
+      "err_kcal_mol": 0.9482,
+      "id": "ROST61_53",
+      "pred_kcal_mol": -29.8318,
+      "ref_kcal_mol": -30.78
+    },
+    {
+      "err_kcal_mol": 15.6134,
+      "id": "ROST61_54",
+      "pred_kcal_mol": 3.2834,
+      "ref_kcal_mol": -12.33
+    },
+    {
+      "err_kcal_mol": -0.2021,
+      "id": "ROST61_55",
+      "pred_kcal_mol": -4.8121,
+      "ref_kcal_mol": -4.61
+    },
+    {
+      "err_kcal_mol": 0.8534,
+      "id": "ROST61_56",
+      "pred_kcal_mol": -12.7966,
+      "ref_kcal_mol": -13.65
+    },
+    {
+      "err_kcal_mol": 8.4693,
+      "id": "ROST61_57",
+      "pred_kcal_mol": -23.4207,
+      "ref_kcal_mol": -31.89
+    },
+    {
+      "err_kcal_mol": 4.73,
+      "id": "ROST61_58",
+      "pred_kcal_mol": -34.57,
+      "ref_kcal_mol": -39.3
+    },
+    {
+      "err_kcal_mol": 8.3998,
+      "id": "ROST61_59",
+      "pred_kcal_mol": -21.4902,
+      "ref_kcal_mol": -29.89
+    },
+    {
+      "err_kcal_mol": -1.0061,
+      "id": "ROST61_60",
+      "pred_kcal_mol": -67.0061,
+      "ref_kcal_mol": -66.0
+    },
+    {
+      "err_kcal_mol": -7.1646,
+      "id": "ROST61_61",
+      "pred_kcal_mol": -76.6446,
+      "ref_kcal_mol": -69.48
+    }
+  ],
+  "scf_convergence": {
+    "rks": {
+      "converged": 49,
+      "rate": 1.0,
+      "total": 49
+    },
+    "uks": {
+      "converged": 101,
+      "rate": 1.0,
+      "total": 101
+    }
+  },
+  "schema": "gqc-rxn.pub-tm-zeroshot.v1",
+  "total_species_wall_seconds": 12514.21
+}

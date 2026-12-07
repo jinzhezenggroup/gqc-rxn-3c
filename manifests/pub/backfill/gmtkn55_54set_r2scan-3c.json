@@ -1,0 +1,582 @@
+{
+  "by_subset": {
+    "ACONF": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.1279,
+      "md_kcal_mol": -0.1279,
+      "n_eval": 15,
+      "n_total": 15,
+      "rmse_kcal_mol": 0.1523,
+      "wtmad2_contribution": 4.0415
+    },
+    "ADIM6": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.1092,
+      "md_kcal_mol": 0.1068,
+      "n_eval": 6,
+      "n_total": 6,
+      "rmse_kcal_mol": 0.1392,
+      "wtmad2_contribution": 1.8797
+    },
+    "AHB21": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 4.0611,
+      "md_kcal_mol": -4.0611,
+      "n_eval": 21,
+      "n_total": 21,
+      "rmse_kcal_mol": 4.8651,
+      "wtmad2_contribution": 10.4403
+    },
+    "AL2X6": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.3524,
+      "md_kcal_mol": 1.3524,
+      "n_eval": 6,
+      "n_total": 6,
+      "rmse_kcal_mol": 1.5152,
+      "wtmad2_contribution": 2.1793
+    },
+    "ALK8": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 3.0054,
+      "md_kcal_mol": 2.7704,
+      "n_eval": 8,
+      "n_total": 8,
+      "rmse_kcal_mol": 4.115,
+      "wtmad2_contribution": 2.7757
+    },
+    "ALKBDE10": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 7.0073,
+      "md_kcal_mol": -4.3935,
+      "n_eval": 10,
+      "n_total": 10,
+      "rmse_kcal_mol": 8.9178,
+      "wtmad2_contribution": 4.0236
+    },
+    "Amino20x4": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.2365,
+      "md_kcal_mol": 0.092,
+      "n_eval": 80,
+      "n_total": 80,
+      "rmse_kcal_mol": 0.2969,
+      "wtmad2_contribution": 5.6031
+    },
+    "BH76": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 8.0112,
+      "md_kcal_mol": -7.9137,
+      "n_eval": 76,
+      "n_total": 76,
+      "rmse_kcal_mol": 8.7514,
+      "wtmad2_contribution": 24.8889
+    },
+    "BHDIV10": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 5.9879,
+      "md_kcal_mol": -5.039,
+      "n_eval": 10,
+      "n_total": 10,
+      "rmse_kcal_mol": 6.602,
+      "wtmad2_contribution": 7.6373
+    },
+    "BHPERI": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 5.3623,
+      "md_kcal_mol": -5.3623,
+      "n_eval": 26,
+      "n_total": 26,
+      "rmse_kcal_mol": 5.6162,
+      "wtmad2_contribution": 14.8554
+    },
+    "BHROT27": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.6429,
+      "md_kcal_mol": 0.6429,
+      "n_eval": 27,
+      "n_total": 27,
+      "rmse_kcal_mol": 0.8763,
+      "wtmad2_contribution": 5.9286
+    },
+    "BSR36": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.4154,
+      "md_kcal_mol": 0.4097,
+      "n_eval": 36,
+      "n_total": 36,
+      "rmse_kcal_mol": 0.5366,
+      "wtmad2_contribution": 1.4826
+    },
+    "BUT14DIOL": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.5691,
+      "md_kcal_mol": 0.5479,
+      "n_eval": 64,
+      "n_total": 64,
+      "rmse_kcal_mol": 0.6156,
+      "wtmad2_contribution": 11.7503
+    },
+    "C60ISO": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 5.617,
+      "md_kcal_mol": -5.4433,
+      "n_eval": 9,
+      "n_total": 9,
+      "rmse_kcal_mol": 7.6294,
+      "wtmad2_contribution": 3.3054
+    },
+    "CARBHB12": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.7171,
+      "md_kcal_mol": 1.7171,
+      "n_eval": 12,
+      "n_total": 12,
+      "rmse_kcal_mol": 2.3918,
+      "wtmad2_contribution": 16.4367
+    },
+    "CDIE20": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.3916,
+      "md_kcal_mol": 1.3916,
+      "n_eval": 20,
+      "n_total": 20,
+      "rmse_kcal_mol": 1.4629,
+      "wtmad2_contribution": 19.8172
+    },
+    "CHB6": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.234,
+      "md_kcal_mol": 1.0891,
+      "n_eval": 6,
+      "n_total": 6,
+      "rmse_kcal_mol": 1.5738,
+      "wtmad2_contribution": 2.6632
+    },
+    "DARC": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.5918,
+      "md_kcal_mol": 0.074,
+      "n_eval": 14,
+      "n_total": 14,
+      "rmse_kcal_mol": 1.8677,
+      "wtmad2_contribution": 2.8344
+    },
+    "DC13": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 6.923,
+      "md_kcal_mol": 2.5936,
+      "n_eval": 13,
+      "n_total": 13,
+      "rmse_kcal_mol": 10.033,
+      "wtmad2_contribution": 7.2802
+    },
+    "DIPCS10": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 4.7866,
+      "md_kcal_mol": -2.6638,
+      "n_eval": 10,
+      "n_total": 10,
+      "rmse_kcal_mol": 5.9237,
+      "wtmad2_contribution": 0.423
+    },
+    "FH51": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 2.7742,
+      "md_kcal_mol": 0.2482,
+      "n_eval": 51,
+      "n_total": 51,
+      "rmse_kcal_mol": 4.6107,
+      "wtmad2_contribution": 5.1724
+    },
+    "G21EA": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 7.8041,
+      "md_kcal_mol": -6.8065,
+      "n_eval": 25,
+      "n_total": 25,
+      "rmse_kcal_mol": 9.5927,
+      "wtmad2_contribution": 13.4209
+    },
+    "G21IP": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 4.5397,
+      "md_kcal_mol": -0.2959,
+      "n_eval": 36,
+      "n_total": 36,
+      "rmse_kcal_mol": 5.6351,
+      "wtmad2_contribution": 1.0189
+    },
+    "G2RC": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 6.8791,
+      "md_kcal_mol": -1.8872,
+      "n_eval": 25,
+      "n_total": 25,
+      "rmse_kcal_mol": 8.2783,
+      "wtmad2_contribution": 7.7591
+    },
+    "HAL59": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.237,
+      "md_kcal_mol": 1.1641,
+      "n_eval": 59,
+      "n_total": 59,
+      "rmse_kcal_mol": 1.9342,
+      "wtmad2_contribution": 15.5817
+    },
+    "HEAVY28": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.2848,
+      "md_kcal_mol": -0.1478,
+      "n_eval": 28,
+      "n_total": 28,
+      "rmse_kcal_mol": 0.3309,
+      "wtmad2_contribution": 13.2799
+    },
+    "HEAVYSB11": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 3.8072,
+      "md_kcal_mol": -3.8072,
+      "n_eval": 11,
+      "n_total": 11,
+      "rmse_kcal_mol": 4.2181,
+      "wtmad2_contribution": 3.7939
+    },
+    "ICONF": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.2772,
+      "md_kcal_mol": 0.0505,
+      "n_eval": 17,
+      "n_total": 17,
+      "rmse_kcal_mol": 0.3646,
+      "wtmad2_contribution": 4.9009
+    },
+    "IDISP": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.8427,
+      "md_kcal_mol": 1.1916,
+      "n_eval": 6,
+      "n_total": 6,
+      "rmse_kcal_mol": 3.224,
+      "wtmad2_contribution": 7.4921
+    },
+    "IL16": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 3.8182,
+      "md_kcal_mol": -3.8182,
+      "n_eval": 16,
+      "n_total": 16,
+      "rmse_kcal_mol": 4.0257,
+      "wtmad2_contribution": 2.0245
+    },
+    "INV24": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.9685,
+      "md_kcal_mol": 1.11,
+      "n_eval": 24,
+      "n_total": 24,
+      "rmse_kcal_mol": 4.1253,
+      "wtmad2_contribution": 3.5733
+    },
+    "ISO34": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.1851,
+      "md_kcal_mol": -0.036,
+      "n_eval": 34,
+      "n_total": 34,
+      "rmse_kcal_mol": 1.9326,
+      "wtmad2_contribution": 4.7028
+    },
+    "ISOL24": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 3.2092,
+      "md_kcal_mol": -0.6133,
+      "n_eval": 24,
+      "n_total": 24,
+      "rmse_kcal_mol": 4.7769,
+      "wtmad2_contribution": 8.4646
+    },
+    "MB16-43": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 12.6889,
+      "md_kcal_mol": 2.49,
+      "n_eval": 43,
+      "n_total": 43,
+      "rmse_kcal_mol": 16.0168,
+      "wtmad2_contribution": 1.5663
+    },
+    "MCONF": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.6049,
+      "md_kcal_mol": 0.5705,
+      "n_eval": 51,
+      "n_total": 51,
+      "rmse_kcal_mol": 0.7235,
+      "wtmad2_contribution": 7.0367
+    },
+    "NBPRC": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.9203,
+      "md_kcal_mol": -0.4909,
+      "n_eval": 12,
+      "n_total": 12,
+      "rmse_kcal_mol": 2.1954,
+      "wtmad2_contribution": 4.0068
+    },
+    "PA26": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 2.1455,
+      "md_kcal_mol": 1.8526,
+      "n_eval": 26,
+      "n_total": 26,
+      "rmse_kcal_mol": 2.9151,
+      "wtmad2_contribution": 0.6562
+    },
+    "PArel": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.7932,
+      "md_kcal_mol": 0.1821,
+      "n_eval": 20,
+      "n_total": 20,
+      "rmse_kcal_mol": 2.5338,
+      "wtmad2_contribution": 22.3921
+    },
+    "PCONF21": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.7424,
+      "md_kcal_mol": -0.3758,
+      "n_eval": 18,
+      "n_total": 18,
+      "rmse_kcal_mol": 0.9317,
+      "wtmad2_contribution": 26.4966
+    },
+    "PNICO23": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.858,
+      "md_kcal_mol": 0.8477,
+      "n_eval": 23,
+      "n_total": 23,
+      "rmse_kcal_mol": 1.2802,
+      "wtmad2_contribution": 11.617
+    },
+    "PX13": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 10.1855,
+      "md_kcal_mol": -10.1855,
+      "n_eval": 13,
+      "n_total": 13,
+      "rmse_kcal_mol": 10.5403,
+      "wtmad2_contribution": 17.6527
+    },
+    "RC21": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 5.3657,
+      "md_kcal_mol": 4.8784,
+      "n_eval": 21,
+      "n_total": 21,
+      "rmse_kcal_mol": 6.0133,
+      "wtmad2_contribution": 8.6899
+    },
+    "RG18": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.2791,
+      "md_kcal_mol": 0.2427,
+      "n_eval": 18,
+      "n_total": 18,
+      "rmse_kcal_mol": 0.4754,
+      "wtmad2_contribution": 27.8214
+    },
+    "RSE43": {
+      "category": "large_isom",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.2582,
+      "md_kcal_mol": -1.2036,
+      "n_eval": 43,
+      "n_total": 43,
+      "rmse_kcal_mol": 1.6166,
+      "wtmad2_contribution": 9.5719
+    },
+    "S22": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.6545,
+      "md_kcal_mol": 0.6514,
+      "n_eval": 22,
+      "n_total": 22,
+      "rmse_kcal_mol": 0.8953,
+      "wtmad2_contribution": 5.1835
+    },
+    "S66": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.5121,
+      "md_kcal_mol": 0.4957,
+      "n_eval": 66,
+      "n_total": 66,
+      "rmse_kcal_mol": 0.7084,
+      "wtmad2_contribution": 5.4128
+    },
+    "SCONF": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.3187,
+      "md_kcal_mol": 0.648,
+      "n_eval": 17,
+      "n_total": 17,
+      "rmse_kcal_mol": 1.4832,
+      "wtmad2_contribution": 16.574
+    },
+    "SIE4x4": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 18.0672,
+      "md_kcal_mol": 18.0672,
+      "n_eval": 16,
+      "n_total": 16,
+      "rmse_kcal_mol": 20.7947,
+      "wtmad2_contribution": 30.9783
+    },
+    "TAUT15": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 1.5922,
+      "md_kcal_mol": 0.4073,
+      "n_eval": 15,
+      "n_total": 15,
+      "rmse_kcal_mol": 2.0756,
+      "wtmad2_contribution": 30.1822
+    },
+    "UPU23": {
+      "category": "nci_intra",
+      "complete_phase1": true,
+      "mae_kcal_mol": 0.4302,
+      "md_kcal_mol": -0.2447,
+      "n_eval": 23,
+      "n_total": 23,
+      "rmse_kcal_mol": 0.598,
+      "wtmad2_contribution": 4.3488
+    },
+    "W4-11": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 4.4518,
+      "md_kcal_mol": -0.6649,
+      "n_eval": 140,
+      "n_total": 140,
+      "rmse_kcal_mol": 6.6016,
+      "wtmad2_contribution": 0.8386
+    },
+    "WATER27": {
+      "category": "nci_inter",
+      "complete_phase1": true,
+      "mae_kcal_mol": 14.1083,
+      "md_kcal_mol": 13.6557,
+      "n_eval": 27,
+      "n_total": 27,
+      "rmse_kcal_mol": 17.6693,
+      "wtmad2_contribution": 10.0493
+    },
+    "WCPT18": {
+      "category": "barriers",
+      "complete_phase1": true,
+      "mae_kcal_mol": 6.6677,
+      "md_kcal_mol": -6.6677,
+      "n_eval": 18,
+      "n_total": 18,
+      "rmse_kcal_mol": 7.5975,
+      "wtmad2_contribution": 11.0176
+    },
+    "YBDE18": {
+      "category": "basic_small",
+      "complete_phase1": true,
+      "mae_kcal_mol": 6.7196,
+      "md_kcal_mol": -6.1737,
+      "n_eval": 18,
+      "n_total": 18,
+      "rmse_kcal_mol": 7.0291,
+      "wtmad2_contribution": 7.8836
+    }
+  },
+  "full_subsets_only": false,
+  "method": "r2scan-3c",
+  "n_complete_subsets_evaluated": 54,
+  "n_reactions_evaluated": 1475,
+  "n_species_total": 2442,
+  "n_subsets_evaluated": 54,
+  "scf_convergence": {
+    "rks": {
+      "converged": 2128,
+      "rate": 1.0,
+      "total": 2128
+    },
+    "uks": {
+      "converged": 314,
+      "rate": 1.0,
+      "total": 314
+    }
+  },
+  "schema": "gqc-rxn.pub-gmtkn55-eval.v1",
+  "total_species_wall_seconds": 6983.01,
+  "wtmad2_by_category": {
+    "barriers": 15.61,
+    "basic_small": 5.65,
+    "large_isom": 7.44,
+    "nci_all": 9.89,
+    "nci_inter": 10.78,
+    "nci_intra": 8.96
+  },
+  "wtmad2_complete_subsets_by_category": {
+    "barriers": 15.61,
+    "basic_small": 5.65,
+    "large_isom": 7.44,
+    "nci_all": 9.89,
+    "nci_inter": 10.78,
+    "nci_intra": 8.96
+  },
+  "wtmad2_complete_subsets_overall": 8.96,
+  "wtmad2_overall": 8.96
+}

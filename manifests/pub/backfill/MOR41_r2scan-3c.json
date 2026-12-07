@@ -1,0 +1,275 @@
+{
+  "dataset": "MOR41",
+  "method": "r2scan-3c",
+  "n_reactions_evaluated": 41,
+  "n_reactions_total": 41,
+  "overall": {
+    "count": 41,
+    "mae": 3.5616,
+    "max_abs": 14.6361,
+    "md": -1.2792,
+    "rmse": 4.9143
+  },
+  "reactions": [
+    {
+      "err_kcal_mol": -3.3078,
+      "id": "MOR41_01",
+      "pred_kcal_mol": -46.3778,
+      "ref_kcal_mol": -43.07
+    },
+    {
+      "err_kcal_mol": -5.7154,
+      "id": "MOR41_02",
+      "pred_kcal_mol": -52.2854,
+      "ref_kcal_mol": -46.57
+    },
+    {
+      "err_kcal_mol": -6.2927,
+      "id": "MOR41_03",
+      "pred_kcal_mol": -33.8727,
+      "ref_kcal_mol": -27.58
+    },
+    {
+      "err_kcal_mol": -13.0033,
+      "id": "MOR41_04",
+      "pred_kcal_mol": -75.5533,
+      "ref_kcal_mol": -62.55
+    },
+    {
+      "err_kcal_mol": -9.0095,
+      "id": "MOR41_05",
+      "pred_kcal_mol": -5.3095,
+      "ref_kcal_mol": 3.7
+    },
+    {
+      "err_kcal_mol": 2.1544,
+      "id": "MOR41_06",
+      "pred_kcal_mol": -20.9956,
+      "ref_kcal_mol": -23.15
+    },
+    {
+      "err_kcal_mol": -0.5169,
+      "id": "MOR41_07",
+      "pred_kcal_mol": -16.7269,
+      "ref_kcal_mol": -16.21
+    },
+    {
+      "err_kcal_mol": 0.1409,
+      "id": "MOR41_08",
+      "pred_kcal_mol": -17.1091,
+      "ref_kcal_mol": -17.25
+    },
+    {
+      "err_kcal_mol": 0.2282,
+      "id": "MOR41_09",
+      "pred_kcal_mol": -18.5218,
+      "ref_kcal_mol": -18.75
+    },
+    {
+      "err_kcal_mol": -2.111,
+      "id": "MOR41_10",
+      "pred_kcal_mol": -24.751,
+      "ref_kcal_mol": -22.64
+    },
+    {
+      "err_kcal_mol": -4.4338,
+      "id": "MOR41_11",
+      "pred_kcal_mol": 22.5362,
+      "ref_kcal_mol": 26.97
+    },
+    {
+      "err_kcal_mol": -1.4549,
+      "id": "MOR41_12",
+      "pred_kcal_mol": -31.2549,
+      "ref_kcal_mol": -29.8
+    },
+    {
+      "err_kcal_mol": -3.2844,
+      "id": "MOR41_13",
+      "pred_kcal_mol": -46.4544,
+      "ref_kcal_mol": -43.17
+    },
+    {
+      "err_kcal_mol": -9.1109,
+      "id": "MOR41_14",
+      "pred_kcal_mol": -61.0909,
+      "ref_kcal_mol": -51.98
+    },
+    {
+      "err_kcal_mol": 1.9204,
+      "id": "MOR41_15",
+      "pred_kcal_mol": -2.1596,
+      "ref_kcal_mol": -4.08
+    },
+    {
+      "err_kcal_mol": -1.0036,
+      "id": "MOR41_16",
+      "pred_kcal_mol": -40.7836,
+      "ref_kcal_mol": -39.78
+    },
+    {
+      "err_kcal_mol": -1.0266,
+      "id": "MOR41_17",
+      "pred_kcal_mol": -17.1066,
+      "ref_kcal_mol": -16.08
+    },
+    {
+      "err_kcal_mol": -0.6511,
+      "id": "MOR41_18",
+      "pred_kcal_mol": -34.8611,
+      "ref_kcal_mol": -34.21
+    },
+    {
+      "err_kcal_mol": 0.672,
+      "id": "MOR41_19",
+      "pred_kcal_mol": -39.408,
+      "ref_kcal_mol": -40.08
+    },
+    {
+      "err_kcal_mol": -1.4382,
+      "id": "MOR41_20",
+      "pred_kcal_mol": -31.6382,
+      "ref_kcal_mol": -30.2
+    },
+    {
+      "err_kcal_mol": -7.9449,
+      "id": "MOR41_21",
+      "pred_kcal_mol": -23.0449,
+      "ref_kcal_mol": -15.1
+    },
+    {
+      "err_kcal_mol": -2.3073,
+      "id": "MOR41_22",
+      "pred_kcal_mol": -38.1573,
+      "ref_kcal_mol": -35.85
+    },
+    {
+      "err_kcal_mol": 0.5718,
+      "id": "MOR41_23",
+      "pred_kcal_mol": -54.4582,
+      "ref_kcal_mol": -55.03
+    },
+    {
+      "err_kcal_mol": 2.081,
+      "id": "MOR41_24",
+      "pred_kcal_mol": -39.499,
+      "ref_kcal_mol": -41.58
+    },
+    {
+      "err_kcal_mol": 3.0162,
+      "id": "MOR41_25",
+      "pred_kcal_mol": -42.8838,
+      "ref_kcal_mol": -45.9
+    },
+    {
+      "err_kcal_mol": 5.2061,
+      "id": "MOR41_26",
+      "pred_kcal_mol": -31.1839,
+      "ref_kcal_mol": -36.39
+    },
+    {
+      "err_kcal_mol": 5.7574,
+      "id": "MOR41_27",
+      "pred_kcal_mol": -16.0326,
+      "ref_kcal_mol": -21.79
+    },
+    {
+      "err_kcal_mol": 5.2199,
+      "id": "MOR41_28",
+      "pred_kcal_mol": -31.0701,
+      "ref_kcal_mol": -36.29
+    },
+    {
+      "err_kcal_mol": 4.311,
+      "id": "MOR41_29",
+      "pred_kcal_mol": -23.969,
+      "ref_kcal_mol": -28.28
+    },
+    {
+      "err_kcal_mol": 1.1566,
+      "id": "MOR41_30",
+      "pred_kcal_mol": -13.7334,
+      "ref_kcal_mol": -14.89
+    },
+    {
+      "err_kcal_mol": 6.8605,
+      "id": "MOR41_31",
+      "pred_kcal_mol": -23.0295,
+      "ref_kcal_mol": -29.89
+    },
+    {
+      "err_kcal_mol": 1.9417,
+      "id": "MOR41_32",
+      "pred_kcal_mol": 0.0917,
+      "ref_kcal_mol": -1.85
+    },
+    {
+      "err_kcal_mol": -3.0421,
+      "id": "MOR41_33",
+      "pred_kcal_mol": -13.7521,
+      "ref_kcal_mol": -10.71
+    },
+    {
+      "err_kcal_mol": -0.4266,
+      "id": "MOR41_34",
+      "pred_kcal_mol": -26.0766,
+      "ref_kcal_mol": -25.65
+    },
+    {
+      "err_kcal_mol": 0.8029,
+      "id": "MOR41_35",
+      "pred_kcal_mol": -30.0571,
+      "ref_kcal_mol": -30.86
+    },
+    {
+      "err_kcal_mol": 0.5416,
+      "id": "MOR41_36",
+      "pred_kcal_mol": -39.2884,
+      "ref_kcal_mol": -39.83
+    },
+    {
+      "err_kcal_mol": -14.6361,
+      "id": "MOR41_37",
+      "pred_kcal_mol": -28.6661,
+      "ref_kcal_mol": -14.03
+    },
+    {
+      "err_kcal_mol": -2.742,
+      "id": "MOR41_38",
+      "pred_kcal_mol": -67.132,
+      "ref_kcal_mol": -64.39
+    },
+    {
+      "err_kcal_mol": 4.1302,
+      "id": "MOR41_39",
+      "pred_kcal_mol": -59.7898,
+      "ref_kcal_mol": -63.92
+    },
+    {
+      "err_kcal_mol": -5.7774,
+      "id": "MOR41_40",
+      "pred_kcal_mol": -71.6174,
+      "ref_kcal_mol": -65.84
+    },
+    {
+      "err_kcal_mol": 0.0779,
+      "id": "MOR41_41",
+      "pred_kcal_mol": -3.1621,
+      "ref_kcal_mol": -3.24
+    }
+  ],
+  "scf_convergence": {
+    "rks": {
+      "converged": 95,
+      "rate": 1.0,
+      "total": 95
+    },
+    "uks": {
+      "converged": 0,
+      "rate": 0.0,
+      "total": 0
+    }
+  },
+  "schema": "gqc-rxn.pub-tm-zeroshot.v1",
+  "total_species_wall_seconds": 1155.37
+}

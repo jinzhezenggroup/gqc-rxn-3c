@@ -642,16 +642,20 @@ def _build_gqc_cuda_evaluator(
     """Create a native AOT CUDA GenerativeQC ``GQC-Rxn-3c`` E+F evaluator with safe CPU SOSCF fallback."""
     from generativeqc import Calculator
 
-    from gqc_rxn.m4_promotion import _def2_universal_jkfit_basis
+    from gqc_rxn.m4_promotion import _def2_universal_jkfit_basis, _load_basis_arg
 
     pol = str(ts_item["spin_policy"])
     method = "gqc-rxn-3c-rks" if pol == "rks" else "gqc-rxn-3c-uks"
     if method not in calc_cache:
         if "_aux_jkfit" not in calc_cache:
             calc_cache["_aux_jkfit"] = _def2_universal_jkfit_basis()
+        if "_orb_basis" not in calc_cache:
+            bse_env = os.environ.get("GQC_RXN_BASIS_BSE")
+            bse_path = Path(bse_env) if bse_env else None
+            calc_cache["_orb_basis"] = _load_basis_arg(bse_path)
         calc_cache[method] = Calculator(
             method=method,
-            basis="def2-svp",
+            basis=calc_cache["_orb_basis"],
             device="cuda",
             density_fitting="cuda",
             auxiliary_basis=calc_cache["_aux_jkfit"],

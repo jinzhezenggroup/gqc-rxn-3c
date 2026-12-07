@@ -1,0 +1,1255 @@
+<title>A compact force-supervised composite density functional for chemical reactivity across the periodic table</title>
+
+<p align="center"><b>A compact force-supervised composite density functional for chemical reactivity across the periodic table</b></p>
+
+<hr/>
+
+<h2>Abstract</h2>
+
+<p>Quantitative mechanistic chemistry requires electronic-structure methods that combine near-chemical barrier accuracy, smooth nuclear forces, broad periodic-table transferability, and rapid GPU throughput. Semiempirical and pure-functional composites incur large barrier errors, hybrid double-zeta composites retain systematic biases on organic cycloadditions and reaction gradients, foundation machine-learning potentials suffer severe tail failures and selectivity inversions on unfamiliar transition states, and both neural exchange–correlation functionals and triple-zeta hybrids remain roughly an order of magnitude slower. Here we introduce GQC-Rxn-3c, a compact force-supervised range-separated hybrid composite density functional defined by 17 continuously fitted exact rational parameters (paired with five physical hyperparameters fixed at simple fractions). Pairing a minimally diffuse polarized double-zeta basis with a globally smooth low-order bounded meta-GGA, DFT-D4 dispersion, and an effective-valence-charge short-range basis correction, GQC-Rxn-3c is refined jointly against reaction energies and coupled-cluster reaction-path nuclear forces via implicit adjoint differentiation. Across strictly held-out reaction families, GQC-Rxn-3c achieves 1.74 kcal mol⁻¹ mean absolute error on BH9 barriers with complete self-consistent field convergence, surpasses triple-zeta ωB97M-V/def2-TZVPD across external GMTKN55 barriers and reaction-path forces, and eliminates the outlier tails of foundation machine-learning potentials while executing up to an order of magnitude faster on a single GPU. Without refitting to heavy elements or metals, the identical functional transfers smoothly across H–Rn, outperforms the MACE-OMOL-0 foundation potential on organometallic catalytic barriers (MOBH28, 2.05 versus 3.19 kcal mol⁻¹), and captures mechanistic selectivity where fast surrogates fail.</p>
+
+<hr/>
+
+<h2>1. Introduction</h2>
+
+<p>Elucidating reaction mechanisms and predicting chemical selectivity require faithful exploration of high-dimensional Born–Oppenheimer potential energy surfaces (PESs).<latex>^{1,2}</latex> Whether distinguishing competing diastereomeric transition states in asymmetric catalysis, separating polar from radical pathways, or propagating ab initio reaction trajectories across dozens of atoms, a practical electronic-structure method must satisfy four simultaneous criteria: near-chemical accuracy (1–2 kcal mol⁻¹) across closed-shell, anionic, open-shell, and organometallic barriers; smooth, accurate nuclear gradients and second derivatives along the intrinsic reaction coordinate (IRC) to guarantee robust saddle-point optimization and molecular dynamics; rapid single-GPU turnaround for 30–130 atom synthetic substrates; and near-complete self-consistent field (SCF) convergence under default settings for both restricted (RKS) and unrestricted (UKS) wavefunctions.</p>
+
+<p>Despite decades of progress in quantum chemistry, conventional methods leave a persistent gap across these requirements. Semiempirical tight-binding models—including GFN2-xTB<latex>^{3}</latex> and the recent g-xTB<latex>^{4}</latex>—screen hundred-atom conformations in milliseconds, yet incur 4–11 kcal mol⁻¹ barrier errors during covalent bond cleavage and radical reorganization. Pure-functional composite ("-3c") methods such as B97-3c<latex>^{6}</latex> and r²SCAN-3c<latex>^{7}</latex> deliver reliable equilibrium geometries and noncovalent interactions through DFT-D4 dispersion<latex>^{8}</latex> and short-range basis corrections, but lacking nonlocal exact exchange, they suffer from delocalization (self-interaction) error that systematically underestimates reaction barriers by 5–8 kcal mol⁻¹.<latex>^{9,10}</latex> Grimme's range-separated hybrid composite ωB97X-3c<latex>^{11}</latex> substantially mitigates self-interaction error and sets a strong benchmark for general main-group thermochemistry, yet retains pronounced systematic barrier overestimation on synthetically relevant organic cycloadditions<latex>^{12}</latex> and exhibits elevated force discrepancies along stretching bonds. At the triple-zeta level, established organic workhorses such as M06-2X-D3(0)/def2-TZVP<latex>^{13}</latex> and ωB97M-V/def2-TZVPD<latex>^{14}</latex> approach chemical accuracy on main-group barriers, but incur either heavy grid sensitivity and transition-metal degradation (M06-2X) or an order-of-magnitude GPU runtime penalty (ωB97M-V/def2-TZVPD).</p>
+
+<p>Machine-learning interatomic potentials (MLIPs) and neural exchange–correlation (Neural-XC) functionals have recently opened an alternative frontier, yet expose complementary limitations. Reactive and foundation MLIPs—including the reactive AIMNet2-rxn model<latex>^{15,16}</latex> and the 100-million-frame MACE-OMOL-0 potential<latex>^{17}</latex>—achieve millisecond inference on GPUs; however, as our matched blind evaluations and dynamical stress tests demonstrate, even the largest foundation potentials exhibit 15–21 kcal mol⁻¹ tail failures on out-of-distribution transition states and can invert post-transition-state dynamical product selectivity. Conversely, neural functionals evaluated directly on the Kohn–Sham quadrature grid—such as DM21<latex>^{18}</latex> and Skala-1.1<latex>^{19}</latex>—retain an explicit wavefunction backbone, but neural grid inference introduces a 6–8× single-GPU speed penalty at triple-zeta accuracy that restricts routine hundred-atom mechanistic campaigns.</p>
+
+<p>Here we show that a strictly physics-constrained, force-supervised composite density functional—defined by 17 continuously fitted exact rational parameters (paired with five simple-fraction physical hyperparameters) and containing no neural layers inside the SCF cycle—reconciles accuracy, outlier-free reliability, periodic-table transferability, and GPU throughput. Developed within the GPU-accelerated quantum-chemistry framework GenerativeQC, GQC-Rxn-3c combines a minimally diffuse polarized double-zeta basis (ma-def2-svp-pol paired with def2-ECP) with a globally smooth low-order bounded meta-GGA and an effective-valence-charge single-scale short-range basis correction (1-SRB). By jointly supervising these 17 continuous parameters against family-grouped reaction energies and DF-CCSD(T)/CBS reaction-path nuclear forces via implicit adjoint differentiation, GQC-Rxn-3c surpasses triple-zeta ωB97M-V/def2-TZVPD across external GMTKN55 barriers and coupled-cluster reaction-path forces, transfers without refitting to heavy main-group elements and transition-metal catalysis (outperforming MACE-OMOL-0 on MOBH28 catalytic barriers), and resolves realistic mechanistic benchmarks at a fraction of triple-zeta GPU cost.</p>
+
+<hr/>
+
+<h2>2. Results</h2>
+
+<h3>2.1 Physics-constrained architecture and force-supervised parametrization</h3>
+
+<p>Locating transition states and integrating reactive trajectories are fundamentally local topological problems: they demand accurate first derivatives, clean Hessian curvature, and smooth radial slopes along forming and breaking bonds rather than merely reproducing fixed-geometry energy differences. GQC-Rxn-3c is therefore designed from first principles for global derivative smoothness, extreme parsimony, and high GPU throughput (Fig. 1a). Its electronic structure uses ma-def2-svp-pol, a minimally diffuse polarized double-zeta basis that augments heavy atoms with a single diffuse s,p shell (adopting Truhlar ma-def2-SVP exponents) while preserving the compact polarized def2-SVP basis on hydrogen<latex>^{20}</latex> and pairing with def2-universal-jkfit density fitting<latex>^{21}</latex> and standard Karlsruhe def2-ECP effective core potentials for elements <latex>Z \ge 37</latex>. Retaining compact hydrogen orbitals prevents the near-linear-dependence instabilities that degrade diffuse double-zeta bases in large hydrocarbons—limiting basis growth to 16–22% over def2-SVP—while supplying the heavy-atom diffuse tails indispensable for anions, polar transition states, and cooperative hydrogen bonding.</p>
+
+<p>The exchange–correlation core couples density-fitted range-separated exact exchange (<latex>\omega = 3/10\ \mathrm{bohr}^{-1}</latex>, <latex>c_{x,\mathrm{SR}} = 1/10</latex>, and exact asymptotic limit <latex>c_{x,\mathrm{LR}} = 1</latex>) with globally bounded B97M/ωB97M-style semilocal short-range exchange and Stoll spin-resolved Perdew–Wang 1992 correlation<latex>^{22,23}</latex> strictly truncated at total polynomial degree <latex>i+j \le 2</latex>. Enforcing the uniform electron gas limit (<latex>c_{x,00} = 9/10</latex>) analytically leaves 15 semilocal parameters. Residual dispersion and short-range basis incompleteness are represented by two microsecond-cost analytic nuclear potentials: charge-dependent DFT-D4 (including three-body Axilrod–Teller–Muto terms,<latex>^{8}</latex> fitting only <latex>s_8</latex>) and a single-scale pairwise short-range basis correction (1-SRB, <latex>\eta = 9/2</latex>, fitting a single amplitude <latex>s_1</latex>) that scales linearly with effective valence nuclear charge <latex>(Z_{\mathrm{eff},A} Z_{\mathrm{eff},B})^{1.0}</latex>, where <latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex> equals the atomic number for all-electron elements (<latex>Z \le 36</latex>) and the valence core charge for heavy def2-ECP elements (<latex>Z = 37\text{–}86</latex>). Expressing all 17 continuous parameters as exact rational fractions (paired with five discrete grid-selected physical hyperparameters: <latex>\omega</latex>, <latex>c_{x,\mathrm{SR}}</latex>, <latex>a_1</latex>, <latex>a_2</latex>, and <latex>\eta</latex>) guarantees deterministic, bit-reproducible method identities across analytical and compiled GPU implementations.</p>
+
+<img path="@./paper/figures/fig1_overview_pareto.png" width="820" align="center" caption="Fig. 1 | Physical architecture and accuracy–throughput Pareto frontier of GQC-Rxn-3c. a, Composite energy decomposition and two-step force-supervised implicit adjoint parametrization of the 17 continuously fitted exact rational parameters (paired with five fixed simple-fraction physical hyperparameters). b, Strictly matched-molecule accuracy–throughput Pareto frontier on a single NVIDIA GeForce RTX 5090 GPU, comparing FP64 energy-plus-force (E+F) wall time for the same 45-atom organic BH9 product (BH9_02_68P, log scale) against held-out BH9 barrier MAE (n = 518), showing both the global Pareto frontier across all paradigms (solid red) and the first-principles quantum-mechanical frontier (dashed grey)."/>
+
+<p>Controlled validation ablations conducted strictly prior to unsealing held-out tests confirm the role of each physical component (Extended Data Table 2). Relative to a non-diffuse validation control (def2-SVP with four-scale <latex>(Z_A Z_B)^{3/2}</latex> SRB), adopting the leaner ma-def2-svp-pol + 1-SRB architecture (17 continuously fitted parameters) lowers every validation energy error while eliminating three free parameters: BH9-Val barrier MAE decreases from 1.80 to 1.46 kcal mol⁻¹—surpassing triple-zeta ωB97M-V/def2-TZVPD (1.66 kcal mol⁻¹) and bringing closed-shell RKS barriers to chemical accuracy (1.00 versus 4.03 kcal mol⁻¹ for ωB97X-3c)—while S66x8 noncovalent errors fall by 28.5% (0.656 to 0.469 kcal mol⁻¹), W4-17 atomization energies improve to 4.63 kcal mol⁻¹ (nearly twofold better than ωB97X-3c), and all 520 validation species converge cleanly (409/409 RKS, 111/111 UKS). Jointly supervising parameters with DF-CCSD(T)/CBS nuclear forces (GQC-Rxn-CC300) and CCSD(T) equilibrium zero-force anchors via Cholesky Hessian-whitened implicit adjoint differentiation eliminates the unphysical radial slopes characteristic of energy-only fitting (where validation force RMSE exceeded 5.31 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>), reducing CC300-Val force RMSE to 3.179 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>.</p>
+
+<p>Two additional validation controls confirmed the parsimony of this representation. Adding geometrical counterpoise (gCP)<latex>^{24}</latex> yielded a negligible damped weight (<latex>c_{\mathrm{gcp}} = 0.140</latex>, improving S66x8 by just 0.015 kcal mol⁻¹) while full undamped gCP degraded W4-17 atomization energies (+1.68 kcal mol⁻¹), indicating that heavy-atom diffuse functions paired with 1-SRB already absorb basis-set superposition effects. Likewise, substituting a Padé rational exchange form at doubled short-range exact exchange (<latex>c_{x,\mathrm{SR}} = 1/5</latex>) lowered SIE4x4 but sharply degraded BH9 validation barriers (4.22 kcal mol⁻¹), validating the bounded <latex>i+j \le 2</latex> B97M/ωB97M expansion.</p>
+
+<h3>2.2 Outlier-free barrier accuracy across held-out organic reactions and large cycloadditions</h3>
+
+<p>To eliminate data leakage via reverse barriers, shared scaffolds, or iterative test-set tuning, 60% of BH9 reaction families (518 barriers and 259 reaction energies) and 100% of all six GMTKN55 barrier subsets (167 barriers)—944 reactions spanning 1,273 unique species—were sealed behind a cryptographic split lock throughout model development and evaluated only once all 17 continuous parameters and five discrete hyperparameters were frozen. We benchmarked GQC-Rxn-3c on identical geometries, charges, and spin states against eight state-of-the-art representatives spanning every major electronic-structure and machine-learning paradigm: tight-binding (g-xTB), composite DFT (r²SCAN-3c, ωB97X-3c), triple-zeta DFT (M06-2X-D3(0)/def2-TZVP, ωB97M-V/def2-TZVPD), reactive and foundation MLIPs (AIMNet2-rxn, MACE-OMOL-0), and neural XC (Skala-1.1/def2-TZVP) (Table 1, Fig. 2, and Extended Data Table 3; supplementary comparisons with GFN2-xTB, aTB,<latex>^{5}</latex> AIMNet2, and AIMNet2-NSE are provided in the Supplementary Information).</p>
+
+<img path="@./paper/figures/fig2_blind_barriers_cyclo70.png" width="820" align="center" caption="Fig. 2 | Out-of-sample barrier accuracy and outlier robustness across state-of-the-art paradigms. a, Held-out BH9 reaction barrier MAE (n = 518) and external GMTKN55 barrier subsets (*BH76-RKS comprises predominantly gas-phase anionic S_N2 barriers, where GQC-Rxn-3c attains 0.90 kcal mol⁻¹). b, Signed barrier error distributions across 130 large organic cycloadditions in CYCLO70 (up to 57 atoms). c, CYCLO70 barrier parity against DLPNO-CCSD(T)/CBS references, highlighting GQC-Rxn-3c's 2.6× error reduction over ωB97X-3c, 4.3× reduction over r²SCAN-3c, and outlier-free maximum error (5.13 kcal mol⁻¹) across the strictly matched n = 130 subset."/>
+
+<p>Across the 518 held-out BH9 barriers, GQC-Rxn-3c achieves an MAE of 1.74 kcal mol⁻¹ (RMSE 2.29 kcal mol⁻¹) with 100.0% SCF convergence across all 870 RKS and 403 UKS species—reducing errors by 77.2% relative to r²SCAN-3c (7.62), 55.9% relative to g-xTB (3.95), 33.3% relative to ωB97X-3c (2.61 kcal mol⁻¹), and <b>outperforming the gold-standard triple-zeta workhorse M06-2X-D3(0)/def2-TZVP (1.83 kcal mol⁻¹ MAE, 2.49 kcal mol⁻¹ RMSE) at nearly half the GPU cost</b>. On the 278 closed-shell organic barriers (BH9-RKS), GQC-Rxn-3c reaches 1.57 kcal mol⁻¹ MAE (RMSE 2.01, MD −0.10 kcal mol⁻¹), cutting ωB97X-3c's error (3.31 kcal mol⁻¹) by more than half and matching M06-2X-D3(0)/def2-TZVP (1.55 kcal mol⁻¹), while on the 240 open-shell UKS barriers GQC-Rxn-3c improves over M06-2X-D3(0)/def2-TZVP by 10.8% (1.93 versus 2.16 kcal mol⁻¹).</p>
+
+<p>Across the six wholly external GMTKN55 barrier subsets, GQC-Rxn-3c attains an unweighted mean MAE of 1.53 kcal mol⁻¹—37.3% below M06-2X-D3(0)/def2-TZVP (2.44 kcal mol⁻¹), 24.1% below ωB97X-3c (2.01 kcal mol⁻¹), and <b>surpassing triple-zeta ωB97M-V/def2-TZVPD (1.70 kcal mol⁻¹)</b>. Heavy-atom diffuse functions accurately capture anionic <latex>\mathrm{S_N2}</latex> transition states, delivering 0.90 kcal mol⁻¹ on BH76-RKS (beating ωB97X-3c at 2.42, M06-2X-D3(0)/def2-TZVP at 2.30, and MACE-OMOL-0 at 1.36 kcal mol⁻¹), alongside 0.85 kcal mol⁻¹ on PX13 (7.7× below M06-2X-D3(0)/def2-TZVP at 6.54 and 3.8× below ωB97M-V/def2-TZVPD), 1.18 on BHDIV10, 1.51 on WCPT18, and 1.65 on BHPERI.</p>
+
+<p><b>Table 1 | Cross-paradigm benchmark performance of GQC-Rxn-3c and eight representative electronic-structure and machine-learning methods.</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Benchmark Dimension (Count / Scope)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3(0)/TZVP<latex>^{d}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97M-V/TZVPD</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>AIMNet2-rxn<latex>^{b}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Skala-1.1/TZVP<latex>^{d}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><b>BH9 Blind Barriers — All (518, MAE / RMSE)</b></p></td>
+<td vertical-align="middle"><p>3.95 (5.94)</p></td>
+<td vertical-align="middle"><p>7.62 (8.92)</p></td>
+<td vertical-align="middle"><p>2.61 (3.63)</p></td>
+<td vertical-align="middle"><p>1.83 (2.49)</p></td>
+<td vertical-align="middle"><p>1.55 (2.07)</p></td>
+<td vertical-align="middle"><p>4.48* (5.68)</p></td>
+<td vertical-align="middle"><p>2.18 (<b>5.46</b>)</p></td>
+<td vertical-align="middle"><p>2.56 (4.04)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.74 (2.29)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH9 Barriers — RKS (278) / UKS (240)</p></td>
+<td vertical-align="middle"><p>2.74 / 5.34</p></td>
+<td vertical-align="middle"><p>7.98 / 7.20</p></td>
+<td vertical-align="middle"><p>3.31 / 1.80</p></td>
+<td vertical-align="middle"><p>1.55 / 2.16</p></td>
+<td vertical-align="middle"><p>1.45 / 1.66</p></td>
+<td vertical-align="middle"><p>4.48* / N/A</p></td>
+<td vertical-align="middle"><p>2.53 / 1.78</p></td>
+<td vertical-align="middle"><p>2.38 / 2.78</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.57 / 1.93</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>BH9 Reaction Energies (259, MAE / RMSE)</p></td>
+<td vertical-align="middle"><p>3.90</p></td>
+<td vertical-align="middle"><p>2.64</p></td>
+<td vertical-align="middle"><p>2.56</p></td>
+<td vertical-align="middle"><p>1.55 (2.08)</p></td>
+<td vertical-align="middle"><p>1.43</p></td>
+<td vertical-align="middle"><p>1.85* (2.43)</p></td>
+<td vertical-align="middle"><p>2.17 (<b>7.15</b>)</p></td>
+<td vertical-align="middle"><p>1.16 (1.55)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.07 (2.60)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>GMTKN55-6 Barriers Mean MAE (167)</b></p></td>
+<td vertical-align="middle"><p>5.32</p></td>
+<td vertical-align="middle"><p>4.94</p></td>
+<td vertical-align="middle"><p>2.01</p></td>
+<td vertical-align="middle"><p>2.44</p></td>
+<td vertical-align="middle"><p>1.70</p></td>
+<td vertical-align="middle"><p>4.26*</p></td>
+<td vertical-align="middle"><p>1.96</p></td>
+<td vertical-align="middle"><p><b>1.14</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.53</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH76-RKS Anionic <latex>\mathrm{S_N2}</latex> (20)</p></td>
+<td vertical-align="middle"><p>2.53</p></td>
+<td vertical-align="middle"><p>8.22</p></td>
+<td vertical-align="middle"><p>2.42</p></td>
+<td vertical-align="middle"><p>2.30</p></td>
+<td vertical-align="middle"><p>0.64</p></td>
+<td vertical-align="middle"><p>6.12*</p></td>
+<td vertical-align="middle"><p>1.36</p></td>
+<td vertical-align="middle"><p>2.28</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.90</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>CYCLO70_BH Cycloadditions (130, 57a)</b><latex>^{c}</latex></p></td>
+<td vertical-align="middle"><p>3.58 (Max 8.1)</p></td>
+<td vertical-align="middle"><p>8.12 (Max 14.0)</p></td>
+<td vertical-align="middle"><p>4.88 (Max 9.5)</p></td>
+<td vertical-align="middle"><p><b>1.62 (Max 5.3)</b></p></td>
+<td vertical-align="middle"><p>1.22 (Max 3.2)</p></td>
+<td vertical-align="middle"><p>4.20* (Max 15.0)</p></td>
+<td vertical-align="middle"><p>2.39 (Max 8.3)</p></td>
+<td vertical-align="middle"><p>1.60 (Max 4.1)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.87 (Max 5.1)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>L7 Dispersion Complexes (7, 112a)</b><latex>^{c}</latex></p></td>
+<td vertical-align="middle"><p>3.49 (Max 8.8)</p></td>
+<td vertical-align="middle"><p>1.58 (Max 3.8)</p></td>
+<td vertical-align="middle"><p>2.04 (Max 5.2)</p></td>
+<td vertical-align="middle"><p>1.74 (Max 3.9)</p></td>
+<td vertical-align="middle"><p><b>0.83 (Max 2.0)</b></p></td>
+<td vertical-align="middle"><p>10.95 (Max 42.1)</p></td>
+<td vertical-align="middle"><p>1.32 (Max 2.8)</p></td>
+<td vertical-align="middle"><p>1.34 (Max 2.9)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.35 (Max 2.4)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>CC300 Blind Forces (<latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>, RMSE / MAE)</b></p></td>
+<td vertical-align="middle"><p>6.153 / 3.893</p></td>
+<td vertical-align="middle"><p>4.413 / 3.226</p></td>
+<td vertical-align="middle"><p>5.368 / 3.549</p></td>
+<td vertical-align="middle"><p>5.047 / 3.248</p></td>
+<td vertical-align="middle"><p>4.637 / 2.923</p></td>
+<td vertical-align="middle"><p>5.231 / 3.190</p></td>
+<td vertical-align="middle"><p>4.054 / 2.764</p></td>
+<td vertical-align="middle"><p>3.345 / 2.199</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.737 / 2.297</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>W4-17-val Bonds MAD (All / 2nd-row, pm)</p></td>
+<td vertical-align="middle"><p>0.93 / 1.29</p></td>
+<td vertical-align="middle"><p>0.91 / 0.66</p></td>
+<td vertical-align="middle"><p>0.68 / 1.05</p></td>
+<td vertical-align="middle"><p>0.62 / 1.04</p></td>
+<td vertical-align="middle"><p>0.50 / 0.81</p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>0.55 / 0.80</p></td>
+<td vertical-align="middle"><p>0.44 / 0.69</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.83 / 0.74</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 Full H–Rn WTMAD-2 (Overall / Barriers)</p></td>
+<td vertical-align="middle"><p>12.22 / 21.06 (54-set)</p></td>
+<td vertical-align="middle"><p>8.96 / 15.61 (54-set)</p></td>
+<td vertical-align="middle"><p>5.24 / 5.22 (49-set)</p></td>
+<td vertical-align="middle"><p>6.12 / 4.62 (54-set)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p><b>54.34</b> / 4.53 (54-set)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>7.33 / 4.35 (54-set)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>MOBH28 Zero-Refit TM Barriers (56, 3d–5d)</b></p></td>
+<td vertical-align="middle"><p>3.81 (Max 14.5)</p></td>
+<td vertical-align="middle"><p>2.88 (Max 9.9)</p></td>
+<td vertical-align="middle"><p>3.05 (Max 9.1)</p></td>
+<td vertical-align="middle"><p>2.43 (Max 10.8)</p></td>
+<td vertical-align="middle"><p><b>1.65 (Max 6.1)</b></p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>3.19 (Max 14.7)</p></td>
+<td vertical-align="middle"><p>1.94† (Max 9.1)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.05 (Max 7.3)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>MOR41 Zero-Refit TM Reactions (41, 3d–5d)</b></p></td>
+<td vertical-align="middle"><p>6.74 (Max 18.6)</p></td>
+<td vertical-align="middle"><p>3.56 (Max 14.6)</p></td>
+<td vertical-align="middle"><p>3.39 (Max 10.9)</p></td>
+<td vertical-align="middle"><p>6.36 (Max 19.1)</p></td>
+<td vertical-align="middle"><p><b>1.95 (Max 4.8)</b></p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>4.51 (Max 18.3)</p></td>
+<td vertical-align="middle"><p>3.18† (Max 8.3)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.07 (Max 18.0)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>ROST61 Zero-Refit Open-Shell TM (61, UKS)</b></p></td>
+<td vertical-align="middle"><p>7.12 (Max 25.0)</p></td>
+<td vertical-align="middle"><p><b>3.18 (Max 11.0)</b></p></td>
+<td vertical-align="middle"><p>5.64 (Max 27.5)</p></td>
+<td vertical-align="middle"><p>7.08 (Max 38.6)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>4.83 (Max 23.0)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.61 (Max 44.2)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>Single-RTX 5090 E+F Wall Time (45a BH9, s)</b></p></td>
+<td vertical-align="middle"><p>0.30</p></td>
+<td vertical-align="middle"><p>33.89</p></td>
+<td vertical-align="middle"><p>50.49</p></td>
+<td vertical-align="middle"><p>49.36</p></td>
+<td vertical-align="middle"><p>224.06</p></td>
+<td vertical-align="middle"><p>0.013</p></td>
+<td vertical-align="middle"><p>0.072</p></td>
+<td vertical-align="middle"><p>161.22</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>21.22 (26.21)</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> All energy errors are reported as MAE in kcal mol⁻¹ unless otherwise stated (parentheses give RMSE on BH9 and uniform maximum absolute error on CYCLO70, L7, MOBH28, MOR41, and ROST61; median absolute errors across all methods are reported in Extended Data Table 6). GQC-Rxn-3c attains 100.0% SCF convergence across all 1,273 held-out blind, 2,442 GMTKN55, 415 CC300, and 331 transition-metal species. Detailed subset, IRC-stage, geometry, and multi-size scaling breakdowns are given in Extended Data Tables 2–8; additional baselines (GFN2-xTB, aTB, AIMNet2, and AIMNet2-NSE) are archived in the Supplementary Information. <latex>^{b}</latex> Entries marked with * cover only neutral closed-shell C/H/N/O subsets supported by AIMNet2-rxn; N/A marks element/spin domains outside the method's supported scope (AIMNet2-rxn lacks radicals and transition metals). Official H–Rn Grimme vDZP + vDZP-ECP was used for ωB97X-3c on MOBH28, MOR41, and ROST61 (with atomic-guess ground-state verification on open-shell ROST61). <latex>^{c}</latex> External benchmarks without parameter adjustment (CYCLO70 evaluated on the identical n = 130 matched closed-shell subset across all methods—on the full 140-reaction archive including 10 open-shell/charge-inconsistent entries, g-xTB and MACE-OMOL-0 reach 6.00 [Max 72.5] and 2.75 [Max 15.1] kcal mol⁻¹; L7: QCISD(T)/CBS, where ωB97M-V/def2-TZVPD achieves 21/21 convergence; dispersionless M06-2X/def2-TZVP gives BH9 1.70 [RMSE 2.32], GMTKN55-6 2.44, CYCLO70_BH 1.87, and L7 4.38 kcal mol⁻¹; at matched double-zeta cost, M06-2X-D3(0)/def2-SVP degrades to BH9 3.36 [RMSE 4.52] and GMTKN55-6 4.31 kcal mol⁻¹, or 3.04 / 4.30 without D3(0), across all 1,273 blind species). <latex>^{d}</latex> All DFT and neural-XC wall times were measured on a single RTX 5090 (exact matched grid level 2) on 45-atom BH9_02_68P; GQC-Rxn-3c reports native GenerativeQC CUDA (21.22 s auto, 22.39 s pure FP64) alongside identical-backend GPU4PySCF FP64 (26.21 s, in parentheses); MLIP times are exact warm-median RTX 5090 E+F inference times on the same molecule. Skala-1.1/def2-TZVP converged 870/870 RKS and 400/403 UKS blind species (938/944 reactions) and 56/58 W4-17-val molecules; entries marked † denote converged subsets for Skala-1.1/def2-TZVP (MOBH28: 77/86 species, 46/56 barriers; MOR41: 87/95 species, 35/41 reactions). Matched GPU4PySCF 54-set GMTKN55 evaluations of M06-2X-D3(0)/def2-TZVP and r²SCAN-3c (mTZVPP+D4 without gCP) achieved 2,442/2,442 (100.0%) convergence.</p>
+
+<p>Contrasting GQC-Rxn-3c with modern MLIPs and neural XC functionals highlights a decisive distinction between average benchmark statistics and mechanistic trustworthiness. Even the reaction-specialized AIMNet2-rxn incurs 4.48 kcal mol⁻¹ MAE on its supported neutral C/H/N/O BH9 subset and 10.95 kcal mol⁻¹ on hundred-atom L7 dispersion complexes. The 100-million-frame MACE-OMOL-0 foundation potential achieves strong mean errors (BH9 2.18, GMTKN55-6 1.96, L7 1.32 kcal mol⁻¹), yet exhibits pronounced heavy-tailed failures on unfamiliar transition-state bonding motifs: its BH9 barrier RMSE surges to 5.46 kcal mol⁻¹ (7.03 kcal mol⁻¹ on RKS barriers and 7.15 kcal mol⁻¹ on reaction energies), while on strictly matched CYCLO70_BH (n = 130) its MAE and maximum error remain 2.39 and 8.30 kcal mol⁻¹ (rising to 15.10 and 20.86 kcal mol⁻¹ on the full 140/70 archive). Likewise, Microsoft's neural XC functional Skala-1.1/def2-TZVP excels on small closed-shell GMTKN55 barriers (1.14 kcal mol⁻¹), BH9 reaction energies (1.16 kcal mol⁻¹), CYCLO70_BH (1.60 kcal mol⁻¹), and energy-only L7 (1.34 kcal mol⁻¹), yet degrades markedly on larger organic BH9 transition states (2.56 kcal mol⁻¹ MAE, 4.04 kcal mol⁻¹ RMSE, with 3 UKS SCF non-convergences) and anionic BH76-RKS barriers (2.28 kcal mol⁻¹) while requiring 28,802 GPU-seconds on BH9/GMTKN55 (6–8× slower than GQC-Rxn-3c) and exhausting 32 GB GPU memory during 95-atom E+F gradients. First-principles GQC-Rxn-3c delivers simultaneously lower BH9 barrier error (1.74 kcal mol⁻¹ MAE, 32.1% below Skala-1.1/def2-TZVP and 43.3% lower RMSE), strong GMTKN55-6 accuracy (1.53 kcal mol⁻¹), outlier-free CYCLO70_BH performance (1.87 kcal mol⁻¹, maximum error 5.13 kcal mol⁻¹—4.3× below r²SCAN-3c at 8.12, 2.6× below ωB97X-3c at 4.88, and closely tracking M06-2X-D3(0)/def2-TZVP at 1.62 and Skala-1.1/def2-TZVP at 1.60 kcal mol⁻¹ at a fraction of the GPU cost), and hundred-atom L7 accuracy (1.35 kcal mol⁻¹, maximum error 2.43 kcal mol⁻¹—the tightest worst-case error among all double-zeta composites and MLIPs, surpassing r²SCAN-3c at 1.58 and ωB97X-3c at 2.04 kcal mol⁻¹ while trailing only the 10× slower triple-zeta benchmark ωB97M-V/def2-TZVPD at 0.83 [Max 1.95] kcal mol⁻¹).</p>
+
+<h3>2.3 Coupled-cluster reaction-path nuclear forces and transition-state fidelity</h3>
+
+<p>Accurate transition-state search and ab initio dynamics hinge on nuclear gradients along the entire reaction coordinate rather than single-point energies alone. Across all 415 held-out IRC frames (83 unseen organic paths, 166 path barriers) of GQC-Rxn-CC300 relative to DF-CCSD(T)/CBS(D,T) analytic forces (Table 1, Fig. 3, and Extended Data Table 4), GQC-Rxn-3c achieves an overall force MAE of 2.297 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> and RMSE of 3.737 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> with 100% convergence (415/415 frames). It outperforms g-xTB (−41.0% MAE, −39.3% RMSE), ωB97X-3c (−35.3% MAE, −30.4% RMSE), r²SCAN-3c (−28.8% MAE, −15.3% RMSE; 3.226 / 4.413 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>), M06-2X-D3(0)/def2-TZVP (−29.3% MAE, −26.0% RMSE; 3.248 / 5.047 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>), triple-zeta ωB97M-V/def2-TZVPD (−21.4% MAE, −19.4% RMSE), MACE-OMOL-0 (−16.9% MAE, −7.8% RMSE), and all AIMNet2 models overall and across reactants, pre-TS, post-TS, and products alike, while also lowering the 166 path-barrier errors to 2.23 kcal mol⁻¹ (versus 4.77 for r²SCAN-3c, 4.55 for ωB97X-3c, 2.62 for M06-2X-D3(0)/def2-TZVP, and 2.58 for ωB97M-V/def2-TZVPD).</p>
+
+<img path="@./paper/figures/fig3_cc300_forces_ts_audit.png" width="820" align="center" caption="Fig. 3 | Coupled-cluster reaction-path nuclear forces and tail-error robustness. a, Matched Cartesian nuclear-force RMSE (mE_h bohr⁻¹) across all five IRC roles (R, pre-TS, TS, post-TS, P) plus overall RMSE and MAE on 415 held-out frames (83 unseen paths) of GQC-Rxn-CC300 relative to DF-CCSD(T)/CBS(D,T). b, Average MAE versus outlier-sensitive RMSE on held-out BH9 barriers (n = 518), illustrating GQC-Rxn-3c's 2.4× tighter error tail relative to MACE-OMOL-0."/>
+
+<p>At the isolated transition-state (TS) keyframe specifically, MACE-OMOL-0 (4.894 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) and Skala-1.1/def2-TZVP (4.923 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) attain slightly tighter single-point force RMSE than GQC-Rxn-3c (5.869 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>, still beating every classical DFT baseline from r²SCAN-3c at 6.150 to ωB97X-3c at 7.159). However, evaluating just 415 small 4–12 atom frames with Skala-1.1/def2-TZVP required 4,515 GPU-seconds (10.9 s per frame)—reflecting a 6–8× neural grid overhead that escalates steeply on synthetic substrates (Section 2.7)—while MACE-OMOL-0's slight TS distortion on unfamiliar ambimodal valleys induces dynamical branching inversions (Section 2.6). By contrast, GQC-Rxn-3c's analytic low-order XC kernel delivers noise-free first and second derivatives: analytic forces agree with central finite differences to 2.07 × 10⁻⁷ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> (RKS) and 4.05 × 10⁻⁸ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> (UKS), supporting reliable partitioned rational function optimization (P-RFO) of saddle points.</p>
+
+<p>To verify second-derivative fidelity and confirm that truncating the bounded meta-GGA kernel at <latex>i+j \le 2</latex> eliminates the quadrature-grid instabilities notorious in high-order Minnesota functionals, we evaluated exact Eckart-projected Cartesian Hessians across ten compact organic and main-group transition states (BH76 isomerization and anionic <latex>\mathrm{S_N2}</latex>, PX13 concerted proton transfer, INV24 inversion, and BHDIV10 rearrangement) against frozen-core CCSD(T)/def2-TZVP references, plus a 12-transition-state grid-smoothness audit adding pericyclic cycloaddition and electrocyclization saddle points (BHPERI::13ts_1a and TS1; Extended Data Table 8). Relative to CCSD(T)/def2-TZVP, GQC-Rxn-3c reproduces transition-state imaginary frequencies (<latex>\nu^\ddagger</latex>) to 76.4 cm⁻¹ MAE (5.8% MARE)—cutting r²SCAN-3c's curvature error (128.6 cm⁻¹, 11.7%) by 40.6% and matching triple-zeta M06-2X-D3(0)/def2-TZVP in relative error (58.1 cm⁻¹, 5.6%)—while outperforming ωB97X-3c on real bound harmonic modes (38.9 versus 46.0 cm⁻¹ MAE; 60.6 versus 71.3 cm⁻¹ RMSE) and recovering the exact first-order saddle index on 12/12 transition states at both production grid level 2 and fine grid level 4 (versus 11/12 for both r²SCAN-3c and ωB97M-V/def2-TZVPD). Crucially, comparing production grid level 2 against fine grid level 4 reveals that GQC-Rxn-3c incurs only <b>0.94 cm⁻¹ all-mode MAE and 9.01 cm⁻¹ maximum shift</b> (6.54 cm⁻¹ max <latex>\nu^\ddagger</latex> shift)—<b>6.6× lower mean grid noise and 6.4× smaller worst-case grid glitch than M06-2X-D3(0)/def2-TZVP</b> (6.18 cm⁻¹ MAE, 57.87 cm⁻¹ max glitch, 10.94 cm⁻¹ max <latex>\nu^\ddagger</latex> shift) and cleaner than r²SCAN-3c (1.11 / 12.09 cm⁻¹).</p>
+
+<h3>2.4 Equilibrium structures and effective-valence-charge basis scaling</h3>
+
+<p>Full equilibrium geometry optimizations across all 58 closed- and open-shell molecules of W4-17-val (211 bonds and 253 angles relative to CCSD(T)/cc-pV(Q+d)Z<latex>^{25}</latex>) probe structural transferability beyond transition states (Table 1, Fig. 4, and Extended Data Table 5). In conventional B97-3c short-range basis corrections using a <latex>(Z_A Z_B)^{3/2}</latex> prefactor,<latex>^{6}</latex> moving from C–C to Cl–Cl magnifies radial SRB forces 22.7-fold (exceeding 35 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> at equilibrium distances), artificially contracting third-row bonds and causing severe divergence on heavy main-group and transition-metal pairs.</p>
+
+<img path="@./paper/figures/fig4_w417_geom_srb_diagnosis.png" width="820" align="center" caption="Fig. 4 | Equilibrium molecular geometries and smooth effective-valence-charge 1-SRB scaling. a, Covalent bond-length MAD (pm) by bond class across 58 W4-17-val molecules relative to CCSD(T)/cc-pV(Q+d)Z. b, Analytic radial SRB force profiles contrasting conventional (Z_A Z_B)^(3/2) blowup on Cl–Cl against our smooth single-scale 1-SRB potential scaled linearly in effective valence charge Z_eff = Z − n_ecp across C–C, Cl–Cl, and heavy I–I bonds."/>
+
+<p>Formulating a smooth single-scale 1-SRB potential (<latex>\eta = 9/2</latex>) scaled linearly in effective valence charge <latex>(Z_{\mathrm{eff},A} Z_{\mathrm{eff},B})^{1.0}</latex> and supervising equilibrium zero-force anchors from W4-17-train suppresses Cl–Cl radial forces nearly tenfold while keeping heavy iodine and metal pairs strictly bounded (Fig. 4b). Consequently, GQC-Rxn-3c converges 58/58 structures (100% versus 57/58 for ωB97X-3c, r²SCAN-3c, and M06-2X-D3(0)/def2-TZVP and 56/58 for Skala-1.1/def2-TZVP), matches ωB97X-3c on X–H bonds (0.22 pm MAD), achieves sub-picometer precision on second-row organic heavy-atom bonds (0.74 pm—surpassing g-xTB at 1.29 pm, ωB97X-3c at 1.05 pm, M06-2X-D3(0)/def2-TZVP at 1.04 pm, ωB97M-V/def2-TZVPD at 0.81 pm, and MACE-OMOL-0 at 0.80 pm), holds third-row systematic contraction to MD −0.45 pm (outperforming r²SCAN-3c at 2.48 pm MAD, with residual MAD concentrated in hypervalent SF₆/SO₃ lacking tight polarization functions), and reaches a median all-atom RMSD of <b>0.00597 Å</b>—surpassing g-xTB (0.01164 Å), M06-2X-D3(0)/def2-TZVP (0.00667 Å), and ωB97X-3c (0.00663 Å) and approaching triple-zeta ωB97M-V/def2-TZVPD (0.00562 Å; Extended Data Table 5).</p>
+
+<h3>2.5 Zero-refit generalization across the periodic table and transition-metal catalysis</h3>
+
+<p>A decisive test of physical inductive bias—as opposed to narrow organic memorization—is zero-refit transfer across elements entirely absent from parametrization. Because GQC-Rxn-3c uses universal Karlsruhe basis/ECP definitions (ma-def2-svp-pol + def2-ECP for <latex>Z \ge 37</latex>), universal DFT-D4 polarizabilities, and effective-valence-charge 1-SRB (<latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex>), the frozen composite functional extends directly across H–Rn (<latex>Z = 1\text{–}86</latex>) without introducing a single element-specific parameter.</p>
+
+<p>Evaluating the complete periodic-table GMTKN55 database (54/55 subsets available in the reference archive, 1,475 reactions, 2,442 unique species; Fig. 5, Table 1, and Extended Data Table 6) demonstrates remarkable stability: GQC-Rxn-3c achieves <b>100.0% SCF convergence across all 2,128 RKS and 314 UKS species</b> and improves its overall WTMAD-2 from 7.42 kcal mol⁻¹ (49 light main-group subsets) to <b>7.33 kcal mol⁻¹ across all 54 subsets</b>—far below matched GPU4PySCF r²SCAN-3c (8.96 kcal mol⁻¹; barriers 15.61), periodic-table tight-binding g-xTB (12.22 kcal mol⁻¹; barriers 21.06), and the 100-million-frame MACE-OMOL-0 foundation potential, which collapses to <b>WTMAD-2 = 54.34 kcal mol⁻¹</b> due to severe out-of-distribution failures on rare-gas dimers (RG18 31.13 kcal mol⁻¹), difficult main-group cases (DC13 320.34 kcal mol⁻¹), self-interaction radical cations (SIE4x4 166.34 kcal mol⁻¹), and double ionization potentials (DIPCS10 544.95 kcal mol⁻¹), while trailing triple-zeta M06-2X-D3(0)/def2-TZVP (6.12 kcal mol⁻¹ overall, 2,442/2,442 converged) by only 1.21 WTMAD-2 units. GQC-Rxn-3c also outperforms M06-2X-D3(0)/def2-TZVP, ωB97X-3c, r²SCAN-3c, and MACE-OMOL-0 on the GMTKN55 barrier-height category (<b>4.35</b> versus 4.62, 5.22, 15.61, and 4.53 kcal mol⁻¹) and wins on 21 of 49 matched main-group subsets relative to ωB97X-3c (including AHB21 0.62, WATER27 1.82, MB16-43 1.92, DARC 1.74, W4-11 3.21, and ALKBDE10 1.37 kcal mol⁻¹). Crucially, on heavy-element subsets completely excluded from training, GQC-Rxn-3c achieves <b>0.19 kcal mol⁻¹ on HEAVY28</b> (Sb/Te/I/Sn/Pb/Bi noncovalent complexes—surpassing r²SCAN-3c at 0.28, ωB97X-3c at 0.34, M06-2X-D3(0)/def2-TZVP at 0.38, and MACE-OMOL-0 at 0.90 kcal mol⁻¹), <b>0.55 kcal mol⁻¹ on all 59 halogen-bonding complexes of HAL59</b> (including iodine, beating ωB97X-3c at 0.62 and r²SCAN-3c at 1.24 kcal mol⁻¹), and 0.13 kcal mol⁻¹ on RG18 rare-gas dimers. Almost the entire residual WTMAD-2 gap relative to ωB97X-3c originates transparently from three ionization/atomic electron-affinity sets (DIPCS10, G21IP, G21EA) driven by the deliberate omission of diffuse functions on hydrogen.</p>
+
+<img path="@./paper/figures/fig5_gmtkn55_applicability.png" width="820" align="center" caption="Fig. 5 | Periodic-table transferability across GMTKN55. a, Category-resolved WTMAD-2 across GMTKN55 showing GQC-Rxn-3c surpassing ωB97X-3c on reaction barrier heights (4.35 vs. 5.22 kcal mol⁻¹) with 100.0% SCF convergence across all 2,442 H–Rn species (overall 54-subset WTMAD-2 = 7.33 kcal mol⁻¹). b, Subset-level log2(MAE_GQC-Rxn-3c / MAE_ωB97X-3c) profile highlighting broad wins across hydrogen-bonded, pericyclic, radical, and heavy-element sets (HEAVY28 0.19, HAL59 0.55 kcal mol⁻¹) versus the three ionization/electron-affinity outliers linked to compact hydrogen orbitals."/>
+
+<p>Even more strikingly, we challenged the frozen, main-group-trained GQC-Rxn-3c functional on zero-shot transition-metal organometallic benchmarks spanning 3d, 4d, and 5d catalytic complexes (Table 1, Fig. 7a, and Extended Data Table 6): MOR41 (41 closed-shell organometallic reactions),<latex>^{26}</latex> MOBH28 (56 catalytic organometallic reaction barriers),<latex>^{27}</latex> and ROST61 (61 open-shell transition-metal reactions).<latex>^{28}</latex> With <b>zero transition-metal training data</b>, GQC-Rxn-3c achieves <b>100.0% SCF convergence</b> across all three suites (MOR41 95/95, MOBH28 86/86, ROST61 150/150). On <b>MOBH28 catalytic barriers</b>, triple-zeta ωB97M-V/def2-TZVPD sets the top reference at <b>1.65 kcal mol⁻¹ MAE</b> (RMSE 2.15, median 1.23, Max 6.10 kcal mol⁻¹, 86/86 converged in 7,756 GPU-seconds), while zero-refit double-zeta GQC-Rxn-3c ranks first among all double-zeta composites, MLIPs, tight-binding models, and M06-2X-D3(0)/def2-TZVP with <b>2.05 kcal mol⁻¹ MAE</b> (RMSE 2.67, median 1.67, maximum error 7.27 kcal mol⁻¹) at roughly one-tenth the triple-zeta GPU cost—<b>outperforming M06-2X-D3(0)/def2-TZVP (2.43, Max 10.79) by 15.6%, r²SCAN-3c (2.88, Max 9.86) by 28.8%, official H–Rn ωB97X-3c (3.05, Max 9.07) by 32.8%, MACE-OMOL-0 (3.19, Max 14.74) by 35.7%, and g-xTB (3.81, Max 14.49 kcal mol⁻¹) by 46.2%</b>, while neural XC Skala-1.1/def2-TZVP converges only 77/86 species (89.5%, 46/56 barriers in 11,198 GPU-seconds; 1.94 MAE but worse RMSE 2.92 and Max 9.07 kcal mol⁻¹). On metal–ligand reaction energies (MOR41) and open-shell spin-coupled reactions (ROST61), triple-zeta ωB97M-V/def2-TZVPD again leads MOR41 at <b>1.95 kcal mol⁻¹ MAE</b> (RMSE 2.40, median 1.72, Max 4.82 kcal mol⁻¹, 95/95 converged in 9,267 GPU-seconds), whereas Skala-1.1/def2-TZVP attains 3.18 kcal mol⁻¹ MAE (RMSE 3.77, Max 8.25) across only 35/41 reactions because 8/95 species fail SCF convergence (91.6% in 8,045 GPU-seconds); Grimme's transition-metal-tested composites ωB97X-3c (3.39 on MOR41; 5.64, median 3.92 on ROST61 after atomic-guess ground-state verification) and r²SCAN-3c (3.56 on MOR41; 3.18, median 1.76 on ROST61) as well as metal-trained MACE-OMOL-0 (4.51 / 4.83) remain tighter on average thermochemistry, yet zero-refit GQC-Rxn-3c (MOR41 6.07, Max 18.00; ROST61 6.61, median 4.50, Max 44.17 kcal mol⁻¹) still outperforms both M06-2X-D3(0)/def2-TZVP (6.36 / 7.08) and g-xTB (6.74 / 7.12 kcal mol⁻¹) across all three transition-metal suites without a single metal training point (Table 1 and Extended Data Table 6). Detailed energy decomposition of GQC-Rxn-3c's single largest ROST61 outlier (<b>ROST61_16</b>, <latex>[\mathrm{CpVBr}_2]^+ + \mathrm{Cp}^- \to \mathrm{Cp}_2\mathrm{VBr}_2</latex>, ref −193.43, error +44.17 kcal mol⁻¹) exposes a clean, non-multireference physical origin: both reactant (<latex>\langle S^2 \rangle = 0.801</latex>) and product (<latex>\langle S^2 \rangle = 0.791</latex>) are nearly spin-pure <latex>d^1</latex> doublets (exact 0.750), whereas <latex>\mathrm{Cp}^-</latex> coordination elongates both V–Br bonds by +0.30 Å (2.26 to 2.56 Å). Because all-electron 3d V (<latex>Z_{\mathrm{eff}} = 23</latex>) and Br (<latex>Z_{\mathrm{eff}} = 35</latex>) carry an unscreened product <latex>Z_{\mathrm{eff}}(\mathrm{V})Z_{\mathrm{eff}}(\mathrm{Br}) = 805</latex> in the main-group-fitted attractive 1-SRB term, V–Br elongation reduces 1-SRB stabilization by <b>+36.51 kcal mol⁻¹ (82.7% of the error)</b>, leaving an electronic+D4 core residual of only +7.66 kcal mol⁻¹—an assignment quantitatively confirmed by the isoelectronic 5d def2-ECP Ta congener ROST61_17 (<latex>Z_{\mathrm{eff}}(\mathrm{Ta}) = 13</latex>, <latex>\Delta E_{\mathrm{1\text{-}SRB}} = +12.35</latex>, residual +8.59 kcal mol⁻¹) and 3d Ti/Cl analog ROST61_31 (<latex>\Delta E_{\mathrm{1\text{-}SRB}} = +10.55</latex>, residual +4.59 kcal mol⁻¹), as well as the largest MOR41 metal–ligand association deviations (<latex>\Delta E_{\mathrm{1\text{-}SRB}} = -14.1\text{ to }-15.9\ \mathrm{kcal\ mol}^{-1}</latex> on MOR41_26–31), whereas on MOBH28 catalytic barriers metal coordination changes minimally and 1-SRB cancels cleanly. Conversely, genuine electronic single-reference boundaries shared across high-HF-exchange hybrids appear on open-shell spin-state and redox transitions such as Cr(III) quartet→sextet spin-flip ROST61_10 (GQC-Rxn-3c −16.05, ωB97X-3c −12.52, M06-2X-D3 −15.97, g-xTB −25.04 versus pure mGGA r²SCAN-3c +1.11 kcal mol⁻¹), Rh(III/II) reductive elimination ROST61_52 (−33.75, <latex>\Delta E_{\mathrm{1\text{-}SRB}} = -0.09</latex>), Co(II) exchange ROST61_13 (M06-2X-D3 +38.57, ωB97X-3c −15.30), and Cr(III) cleavage ROST61_26 (ωB97X-3c −27.53 kcal mol⁻¹).</p>
+
+<h3>2.6 Real-world mechanistic applications: asymmetric Ni(III) catalysis and ambimodal post-transition-state dynamics</h3>
+
+<p>To test whether benchmark gains translate into decisive predictive power on modern synthetic and biosynthetic chemistry, we executed two demanding real-world mechanistic stress tests where low-cost semiempirical and foundation machine-learning potentials fail qualitatively (Table 2 and Fig. 7b,c).</p>
+
+<p><b>Case A: Enantioselectivity across 78–132 atom open-shell Ni(III) asymmetric cross-coupling catalysis.</b> Stereodetermining reductive-elimination transition states in asymmetric nickel catalysis combine crowded chiral bis(oxazoline)/PyBox ligands, open-shell Ni(III) doublet electronic structures (UKS), and delicate 1–3 kcal mol⁻¹ diastereomeric energy differences (<latex>\Delta\Delta E^{\ddagger}_{R-S} = E^{\ddagger}_R - E^{\ddagger}_S</latex>). Across all nine literature catalytic systems (18 UKS transition states, 78–132 atoms) from Gallarati, Doyle, and Sigman's benchmark,<latex>^{29}</latex> GQC-Rxn-3c achieves <b>18/18 (100.0%) UKS SCF convergence</b>, whereas r²SCAN-3c fails on one 96-atom transition state (Lu_NatCommun_2019::TSRE_S, 17/18), official H–Rn ωB97X-3c converges 15/18 (failing SCF on Nevado_JACS_2023::TSRE_S, hitting GPU VRAM OOM on 118-atom Reisman_JACS_2017, and exhibiting two large-core vDZP-ECP UKS local-minimum spikes on Lu_2021 and Liu_2024 while matching GQC-Rxn-3c to 0.90 kcal mol⁻¹ MAE and 5/5 sign on the remaining five clean pairs), g-xTB fails on Nevado_JACS_2023 (17/18), and M06-2X-D3(0)/def2-TZVP converges only 6/18 structures within 2 h across 4 GPUs (exhibiting a +18.49 kcal mol⁻¹ error explosion on Doyle_JACS_2021). Against the 8 r²SCAN-3c-converged catalytic pairs, GQC-Rxn-3c achieves <b>8/8 (100.0%) enantiomeric sign agreement</b> and <b>MAE = 1.14 kcal mol⁻¹</b>—more than twofold tighter than MACE-OMOL-0 (MAE 2.39 kcal mol⁻¹) and g-xTB (MAE 2.65 kcal mol⁻¹). Moreover, on the ninth system (Lu_NatCommun_2019, where r²SCAN-3c failed), official H–Rn ωB97X-3c confirms (R)-preference (<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>), matching GQC-Rxn-3c (<latex>-0.80\ \mathrm{kcal\ mol}^{-1}</latex>, <b>9/9 = 100.0% overall sign fidelity</b>), whereas both MACE-OMOL-0 (<latex>+1.44</latex>) and g-xTB (<latex>+1.51</latex>) invert the enantiomeric sense. Critically, on the largest 132-atom catalyst (Liu_JACS_2024; r²SCAN-3c <latex>-2.97</latex>, GQC-Rxn-3c <latex>-0.94\ \mathrm{kcal\ mol}^{-1}</latex>, both favoring R), both MACE-OMOL-0 (<latex>+0.13</latex>, S) and g-xTB (<latex>+1.36</latex>, S) again invert enantiomeric selectivity (Table 2 and Fig. 7b).</p>
+
+<p><b>Case B: Ambimodal [6+4]/[4+2] post-transition-state dynamical bifurcation in Spinosyn A (SpnF) biosynthesis.</b> In the enzymatic cyclization catalyzed by SpnF, Patel, Singleton, Houk and co-workers demonstrated that a single ambimodal transition state bifurcates dynamically on a valley-ridge inflection into competing [4+2] (major) and [6+4] (minor) cycloadducts in a <b>59.1% : 40.9%</b> ratio (1.45 : 1 across 199 reference Progdyn trajectories) with dynamically concerted bond-formation time gaps (<latex>\Delta t_{\mathrm{gap}} &lt; 60\ \mathrm{fs}</latex>).<latex>^{30}</latex> Because the product ratio is governed by post-TS valley slopes and femtosecond momentum coupling rather than static barrier heights alone, this system constitutes an unforgiving test of force-field fidelity. Starting from an independently P-RFO-optimized transition state verified by its exact Cartesian Hessian (unique imaginary mode <latex>\nu^{\ddagger} = -611.0\ \mathrm{cm}^{-1}</latex>), the 100-million-frame foundation potential MACE-OMOL-0 (100 trajectories, 86 productive) distorts the ambimodal forming-bond asymmetry (<latex>d_{4+2} = 2.810</latex> versus <latex>d_{6+4} = 2.725\ \text{\AA}</latex>), stretches [4+2] bond-formation gaps to 51.5 fs, and suffers a <b>fivefold selectivity inversion to 22.1% [4+2] : 77.9% [6+4]</b> (ratio 0.28 : 1; tight-binding aTB likewise inverts to 47.4% : 52.6%). By contrast, GQC-Rxn-3c locates a clean, nearly symmetric first-order ambimodal saddle point (<latex>\nu^{\ddagger} = -506.9\ \mathrm{cm}^{-1}</latex>, unique imaginary mode; <latex>d_{4-5} = 2.001\ \text{\AA}</latex>, <latex>d_{4+2} = 2.768\ \text{\AA}</latex>, <latex>d_{6+4} = 2.744\ \text{\AA}</latex>; residual <latex>\max|F| = 2.97\ \mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) and completes <b>50/50 direct ab initio 298 K quasi-classical trajectories</b> (6,094 consecutive GPU MD E+F steps with <b>100.0% SCF convergence</b> at 10.12 s step⁻¹ warm-started on one RTX 5090), yielding <b>24 [4+2] versus 21 [6+4] productive trajectories</b> (5 recrossings, 0 other)—a <b>53.3% : 46.7% ([4+2]-favored, 1.14 : 1)</b> branching ratio with dynamically concerted mean time gaps of <b>30.1 fs ([4+2]) and 27.9 fs ([6+4])</b> in direct agreement with the Singleton–Houk mechanism (Table 2 and Fig. 7c).</p>
+
+<p><b>Table 2 | Real-world mechanistic stress tests: Case A asymmetric Ni(III) catalysis (78–132 atoms, UKS) and Case B SpnF ambimodal [6+4]/[4+2] post-TS bifurcation dynamics (298 K QCT).</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Mechanistic Case / Metric</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Reference</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0 (XL)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c (Ours)</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><b>Case A: Ni(III) UKS SCF Convergence (18 TSs, 78–132a)</b></p></td>
+<td vertical-align="middle"><p>17/18 (r²SCAN-3c)<latex>^{a}</latex></p></td>
+<td vertical-align="middle"><p>17/18 (fails Nevado)</p></td>
+<td vertical-align="middle"><p>18/18</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>18/18 (100.0%)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>Case A: Enantiomeric Sign Fidelity / <latex>\Delta\Delta E^{\ddagger}_{R-S}</latex> MAE</b></p></td>
+<td vertical-align="middle"><p>r²SCAN-3c / ωB97X-3c</p></td>
+<td vertical-align="middle"><p>5/8 sign (2.65 kcal mol⁻¹)</p></td>
+<td vertical-align="middle"><p>7/9 sign (2.39 kcal mol⁻¹; inverts 132a Liu &amp; Lu '19)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9/9 (100.0%) sign (1.14 kcal mol⁻¹)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>Case B: SpnF Ambimodal TS (<latex>d_{45} / d_{42} / d_{64}</latex>, Å; <latex>\nu^{\ddagger}</latex>)</b></p></td>
+<td vertical-align="middle"><p>Patel–Houk–Singleton (2016)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>2.017 / 2.810 / 2.725 (<latex>-611.0\ \mathrm{cm}^{-1}</latex>, skewed)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.001 / 2.768 / 2.744 (<latex>-506.9\ \mathrm{cm}^{-1}</latex>)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>Case B: SpnF Dynamical [4+2] : [6+4] Branching &amp; <latex>\Delta t_{\mathrm{gap}}</latex></b></p></td>
+<td vertical-align="middle"><p><b>59.1% : 40.9% (1.45 : 1, n = 199)</b></p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>22.1% : 77.9% (<b>0.28 : 1, 5× inverted</b>; 51.5 / 35.1 fs)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>53.3% : 46.7% (1.14 : 1, n = 50; 30.1 / 27.9 fs, 6,094 steps 100% conv.)</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> r²SCAN-3c converged 17/18 TSs (8/9 catalyst pairs; Lu_NatCommun_2019::TSRE_S failed), with the ninth pair's (R)-selectivity (<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>) confirmed by official H–Rn ωB97X-3c (15/18 converged overall: fails Nevado_JACS_2023::TSRE_S and OOMs on 118-atom Reisman_JACS_2017; GQC-Rxn-3c matches ωB97X-3c to 0.90 kcal mol⁻¹ MAE and 5/5 sign across all five clean pairs without vDZP-ECP local-minimum spikes); M06-2X-D3(0)/def2-TZVP converged only 6/18 TSs in 2 h across 4 GPUs (Doyle_JACS_2021 exploding to +18.49 kcal mol⁻¹).</p>
+
+<img path="@./paper/figures/fig7_tm_and_mechanistic_cases.png" width="820" align="center" caption="Fig. 7 | Zero-refit transition-metal catalysis and real-world mechanistic stress tests. a, Zero-refit 3d–5d organometallic benchmark MAE (kcal mol⁻¹) across MOBH28 barriers (56 reactions), MOR41 closed-shell reactions (41), and ROST61 open-shell UKS reactions (61), showing GQC-Rxn-3c ranking first among all double-zeta composites, MLIPs, tight-binding models, and M06-2X-D3(0)/def2-TZVP on MOBH28 catalytic barriers (2.05 kcal mol⁻¹, 100% SCF convergence) with zero transition-metal training data, trailing only the 10× slower triple-zeta ωB97M-V/def2-TZVPD benchmark (1.65 kcal mol⁻¹; Skala-1.1/def2-TZVP shown on its converged subsets, 89.5% on MOBH28 and 91.6% on MOR41). b, Case A diastereomeric transition-state energy differences (ΔΔE‡_{R-S}) across all nine 78–132 atom open-shell Ni(III) catalysts, highlighting GQC-Rxn-3c's 9/9 (100.0%) enantiomeric sign agreement and 1.14 kcal mol⁻¹ MAE versus sign inversions by MACE-OMOL-0 and g-xTB on 132-atom Liu '24 and 96-atom Lu '19. c, Case B SpnF ambimodal 298 K quasi-classical trajectory branching ratios ([4+2] vs [6+4]) and bond-formation time gaps, demonstrating GQC-Rxn-3c's quantitative reproduction of [4+2]-favored dynamically concerted selectivity (53.3% : 46.7%, 30.1 / 27.9 fs across 6,094 MD steps) in contrast to MACE-OMOL-0's fivefold selectivity inversion (22.1% : 77.9%)."/>
+
+<h3>2.7 Single-GPU throughput, scaling, and compiled backend performance</h3>
+
+<p>Despite augmenting heavy atoms with diffuse s,p functions, GQC-Rxn-3c maintains a decisive speed and memory advantage over composite DFT, organic triple-zeta workhorses, and modern neural XC functionals on a single NVIDIA GeForce RTX 5090 GPU (Table 1, Fig. 6, and Extended Data Table 7). Across four strictly matched 30–95 atom organic molecules at exact point-for-point matched grid level 2 (254,104–691,256 grid points), GQC-Rxn-3c on the identical GPU4PySCF FP64 backend completes E+F calculations in 7.25 s (30a), 26.21 s (45a), 31.97 s (63a), and 38.73 s (95a C₃₁H₆₄). Executing GQC-Rxn-3c natively on GenerativeQC's compiled C++/CUDA DF-RSH backend strictly surpasses GPU4PySCF on every benchmark molecule—reaching <b>6.92 s (30a), 21.22 s (45a), 29.52 s (63a), and 36.51 s (95a)</b> in default auto precision (and <b>7.18 / 22.39 / 30.89 / 37.89 s</b> in strict pure FP64, with <latex>|\Delta E| \le 2\times 10^{-10}\ E_\mathrm{h}</latex> and analytic-vs-FD force precision <latex>1.55\times 10^{-7}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>). Compared on the identical 30–95 atom panel, native GQC-Rxn-3c executes <b>1.60–1.75× faster than semi-local r²SCAN-3c</b> on compact 30–63 atom organics (11.12, 33.89, and 51.57 s), <b>1.72–2.38× faster than ωB97X-3c</b>, <b>1.61–2.33× faster than M06-2X-D3(0)/def2-TZVP</b> (12.53, 49.36, 64.30, and 58.93 s), <b>7.60–8.30× faster than Microsoft's neural XC functional Skala-1.1/def2-TZVP</b> (57.39, 161.22, and 238.74 s—still 1.9–2.9× faster even when Skala-1.1 is downgraded to def2-SVP, while Skala-1.1 exhausts 32 GB GPU memory at 95a C₃₁H₆₄ under both def2-SVP and def2-TZVP at &gt;31.1 GB peak VRAM), and <b>10.6–12.5× faster than ωB97M-V/def2-TZVPD</b> (82.69 to 457.15 s).</p>
+
+<img path="@./paper/figures/fig6_gpu_scaling_throughput.png" width="820" align="center" caption="Fig. 6 | Single-GPU computational scaling and matched-molecule speedup. a, NVIDIA GeForce RTX 5090 E+F wall-clock times at exact point-for-point matched grid level 2 across four strictly matched molecules (30a, 45a, and 63a compact BH9 organics plus 95a linear C₃₁H₆₄, annotated with def2-SVP AO counts), comparing native GQC-Rxn-3c (GenerativeQC CUDA, solid crimson) and GQC-Rxn-3c (GPU4PySCF, dashed crimson) against g-xTB (CPU), r²SCAN-3c, ωB97X-3c, M06-2X-D3(0)/def2-TZVP, Skala-1.1 (def2-SVP and def2-TZVP, hitting >31.1 GB VRAM OOM at 95a), and ωB97M-V/def2-TZVPD. b, Exact matched-molecule speedup ratios of native GQC-Rxn-3c (GenerativeQC CUDA) over rival methods alongside compiled CUDA grid-2/grid-3 parity and ECP analytic-gradient verification highlights."/>
+
+<p>GenerativeQC's compiled C++/CUDA backend achieves these gains through zero-approximation algorithmic acceleration across the full H–Rn periodic table (including heavy-atom def2-ECP and 3d–5d transition-metal analytic gradients): exact FP64 Gaussian bra-overlap screening (<latex>\mu R^2 &gt; 58</latex>) and zero-column metric compaction cut three-center DF materialization by 2.2× on 95-atom C₃₁H₆₄; exact effective-rank compression of the long-range erf(<latex>\omega r</latex>)/<latex>r</latex> DF metric reduces resident three-center memory by 45–59% (e.g., from 11.88 to 6.39 GB on 101-atom C₃₃H₆₈ and from 3,650 to 1,485 auxiliary modes on 78-atom Ni(III) catalysts) while keeping occupied LR-K projections resident; and 2×2 register-blocked compact XC kernels with single-pass exact <latex>O(N_{\mathrm{occ}})</latex> FP64 density evaluation cut SCF quadrature wall time by 3.1×. At strict grid level 3, native GenerativeQC CUDA strictly beats GPU4PySCF across all five organic benchmarks—achieving <b>8.07 s (30a, 2.19×), 24.24 s (45a, 1.51×), 34.24 s (63a, 7.45× versus 254.91 s), 40.58 s (95a, 1.28×), and 61.10 s (101a C₃₃H₆₈, 1.16× versus 70.97 s, &lt;6.4 GB VRAM)</b>—and delivers 5.96× faster E+F execution than GPU4PySCF on 5d platinum organometallic MOR41::ED29 (21.00 versus 125.18 s), while preserving analytic-vs-finite-difference precision of 1.23 × 10⁻⁷–3.15 × 10⁻⁷ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> across I, Pd, Pt, and Au ECP species (Extended Data Table 7).</p>
+
+<hr/>
+
+<h2>3. Discussion</h2>
+
+<p>The performance of GQC-Rxn-3c demonstrates a general principle for quantum-chemical method design in the era of scientific machine learning: when a physically faithful wavefunction backbone is combined with smooth, strictly bounded low-order functional degrees of freedom and supervised directly on coupled-cluster nuclear forces, remarkably few continuous degrees of freedom—17 continuously fitted exact rational parameters paired with five simple-fraction physical hyperparameters—suffice to outperform both heavier empirical composites and 100-million-frame neural surrogates where mechanistic reliability matters most. Whereas foundation MLIPs achieve impressive average errors yet exhibit heavy-tailed barrier blowups (up to 15–51 kcal mol⁻¹) and dynamical selectivity inversions when stepping off their training manifold, and neural XC grids pay an order-of-magnitude GPU evaluation penalty, enforcing exact long-range Hartree–Fock exchange, bounded <latex>i+j \le 2</latex> meta-GGA smoothness, and effective-valence-charge basis scaling yields tight error tails and unexpected zero-refit transferability from main-group pericyclic chemistry to heavy halogen bonding and 3d–5d organometallic catalytic barriers.</p>
+
+<p>Equally important for practical adoption is a transparent delineation of the functional's domain of applicability. Three physical trade-offs remain by design: omitting diffuse functions on hydrogen ensures linear-independence stability and fast GPU execution on hundred-atom organic and catalytic substrates, but degrades gas-phase bare hydride and atomic electron-affinity benchmarks (G21EA, DIPCS10); using a double-zeta valence shell without extra tight d functions leaves small residual bond-length errors on hypervalent third-row oxides and fluorides (such as SF₆); and as a single-reference Kohn–Sham hybrid, strongly multireference biradicals or open-shell transition-metal spin-crossover states still merit multireference or broken-symmetry diagnostics. Within its intended operating regime—organic, anionic, radical, noncovalent, and closed- or moderately open-shell organometallic reactivity—GQC-Rxn-3c provides an outlier-free, first-principles engine that brings coupled-cluster-quality reaction barriers, smooth transition-state forces, and direct ab initio reaction dynamics within routine single-GPU reach.</p>
+
+<hr/>
+
+<h2>4. Methods</h2>
+
+<h3>4.1 Mathematical formulation and exact rational parameters</h3>
+
+<p>GQC-Rxn-3c employs the ma-def2-svp-pol orbital basis (standard def2-SVP<latex>^{20}</latex> on hydrogen and Truhlar ma-def2-SVP diffuse s,p augmentation on heavy atoms; Karlsruhe def2-ECP for <latex>Z \ge 37</latex>) with the def2-universal-jkfit auxiliary basis.<latex>^{21}</latex> The total energy functional is:</p>
+
+<p align="center"><latex>E_{\mathrm{Rxn\text{-}3c}}[D_\alpha, D_\beta] = E_{\mathrm{nuc}} + \mathrm{Tr}(D h) + \frac{1}{2}\mathrm{Tr}(D J[D]) + E_x^{\mathrm{HF,RSH}}(\omega, c_{x,\mathrm{SR}}, c_{x,\mathrm{LR}}) + E_{x,\mathrm{SR}}^{\mathrm{mGGA}}(\omega; \{c_{x,ij}\}) + E_c^{\mathrm{mGGA}}(\{c_{\mathrm{ss},ij}\}, \{c_{\mathrm{os},ij}\}) + E_{\mathrm{disp}}^{\mathrm{D4}} + E_{\mathrm{1\text{-}SRB}}</latex></p>
+
+<p>Range-separated exact exchange partitions the Coulomb operator as <latex>r_{12}^{-1} = \mathrm{erfc}(\omega r_{12})/r_{12} + \mathrm{erf}(\omega r_{12})/r_{12}</latex> with <latex>\omega = 3/10\ \mathrm{bohr}^{-1}</latex>, <latex>c_{x,\mathrm{SR}} = 1/10</latex>, and <latex>c_{x,\mathrm{LR}} = 1</latex>. For spin channel <latex>\sigma \in \{\alpha, \beta\}</latex>, reduced variables <latex>x_\sigma = |\nabla \rho_\sigma| / \rho_\sigma^{4/3}</latex> and <latex>t_\sigma = \tau_\sigma / \rho_\sigma^{5/3}</latex> (with <latex>\tau_\sigma = \frac{1}{2}\sum_k |\nabla \psi_{k\sigma}|^2</latex> and <latex>K_C = \frac{3}{10}(6\pi^2)^{2/3}</latex>) are transformed into bounded B97M/ωB97M coordinates (<latex>u \in [0, 1)</latex>, <latex>w \in [-1, 1]</latex>):<latex>^{14,31}</latex></p>
+
+<p align="center"><latex>u_{x,\sigma} = \frac{\gamma_x x_\sigma^2}{1 + \gamma_x x_\sigma^2}\;(\gamma_x = 0.004), \quad u_{\mathrm{ss},\sigma} = \frac{\gamma_{\mathrm{ss}} x_\sigma^2}{1 + \gamma_{\mathrm{ss}} x_\sigma^2}\;(\gamma_{\mathrm{ss}} = 0.2), \quad u_{\mathrm{os}} = \frac{\gamma_{\mathrm{os}} \bar{x}^2}{1 + \gamma_{\mathrm{os}} \bar{x}^2}\;(\gamma_{\mathrm{os}} = 0.006,\; \bar{x}^2 = \tfrac{1}{2}(x_\alpha^2+x_\beta^2))</latex></p>
+
+<p align="center"><latex>w_\sigma = \frac{K_C - t_\sigma}{K_C + t_\sigma}, \qquad w_{\mathrm{os}} = \frac{K_C(t_\alpha + t_\beta) - 2 t_\alpha t_\beta}{K_C(t_\alpha + t_\beta) + 2 t_\alpha t_\beta}</latex></p>
+
+<p>Short-range semilocal exchange incorporates the Gill–Toulouse error-function attenuation <latex>F_{\mathrm{erf}}(a_\sigma)</latex>,<latex>^{32,33}</latex> where <latex>e_{x,\sigma}^{\mathrm{LDA}} = -\frac{3}{4}(6/\pi)^{1/3}\rho_\sigma^{4/3}</latex> and <latex>a_\sigma = \omega / [2 (6\pi^2 \rho_\sigma)^{1/3}]</latex>, while semilocal correlation uses the Stoll spin decomposition<latex>^{22}</latex> of modified PW92 local densities:<latex>^{23}</latex></p>
+
+<p align="center"><latex>E_{x,\mathrm{SR}}^{\mathrm{mGGA}} = \sum_{\sigma \in \{\alpha,\beta\}} \int \mathrm{d}\mathbf{r}\; e_{x,\sigma}^{\mathrm{LDA}}(\rho_\sigma)\, F_{\mathrm{erf}}(a_\sigma) \sum_{(i,j) \in \mathcal{P}_x} c_{x,ij}\, w_\sigma^i\, u_{x,\sigma}^j</latex></p>
+
+<p align="center"><latex>F_{\mathrm{erf}}(a) = 1 - \frac{8}{3}a \left[\sqrt{\pi}\,\mathrm{erf}\!\left(\frac{1}{2a}\right) + (2a - 4a^3)e^{-1/(4a^2)} - 3a + 4a^3\right]</latex></p>
+
+<p align="center"><latex>E_c^{\mathrm{mGGA}} = \sum_{\sigma \in \{\alpha,\beta\}} \int \mathrm{d}\mathbf{r}\; e_{c,\sigma}^{\mathrm{PW92,ss}}(\rho_\sigma) \sum_{(i,j) \in \mathcal{P}_{\mathrm{ss}}} c_{\mathrm{ss},ij}\, w_\sigma^i\, u_{\mathrm{ss},\sigma}^j \;+\; \int \mathrm{d}\mathbf{r}\; e_c^{\mathrm{PW92,os}}(\rho_\alpha,\rho_\beta) \sum_{(i,j) \in \mathcal{P}_{\mathrm{os}}} c_{\mathrm{os},ij}\, w_{\mathrm{os}}^i\, u_{\mathrm{os}}^j</latex></p>
+
+<p>All expansions terminate strictly at <latex>i+j \le 2</latex> with <latex>c_{x,00} = 9/10</latex> (15 semilocal free parameters). Charge-dependent DFT-D4 dispersion<latex>^{8}</latex> fixes <latex>s_6 = s_9 = 1</latex>, <latex>a_1 = 9/20</latex>, and <latex>a_2 = 9/2</latex> (fitting only <latex>s_8</latex>), and the single-scale 1-SRB potential employs Pyykkö covalent radii <latex>R_{0,A}</latex> (bohr, <latex>Z = 1\text{–}86</latex>):<latex>^{34}</latex></p>
+
+<p align="center"><latex>E_{\mathrm{disp}}^{\mathrm{D4}} = -\sum_{A&lt;B}\left[ s_6 \frac{C_6^{AB}(q_A, q_B)}{R_{AB}^6 + f_{\mathrm{BJ}}(R_{AB}; a_1, a_2)^6} + s_8 \frac{C_8^{AB}(q_A, q_B)}{R_{AB}^8 + f_{\mathrm{BJ}}(R_{AB}; a_1, a_2)^8} \right] + s_9 E_{\mathrm{ATM}}^{(3)}</latex></p>
+
+<p align="center"><latex>E_{\mathrm{1\text{-}SRB}} = -s_1 \sum_{A &lt; B} (Z_{\mathrm{eff},A} Z_{\mathrm{eff},B})^{1.0} \exp\!\left[-\eta \left(\frac{R_{AB}}{R_{0,A} + R_{0,B}}\right)^{3/2}\right], \qquad Z_{\mathrm{eff},A} = Z_A - n_{\mathrm{ecp}}(Z_A)</latex></p>
+
+<p>All five discrete grid-selected physical hyperparameters (<latex>\omega</latex>, <latex>c_{x,\mathrm{SR}}</latex>, <latex>a_1</latex>, <latex>a_2</latex>, and <latex>\eta</latex>) and all 17 continuous exact rational parameters defining GQC-Rxn-3c are listed in Extended Data Table 1.</p>
+
+<h3>4.2 Zero-leakage dataset partitioning and GQC-Rxn-CC300 generation</h3>
+
+<p>The primary main-group corpus comprises 2,997 unique species and 2,291 reactions drawn from BH9,<latex>^{9}</latex> six GMTKN55 barrier subsets,<latex>^{10}</latex> and four thermochemical/noncovalent anchor sets (W4-17,<latex>^{25}</latex> S66x8,<latex>^{35}</latex> RSE43, and SIE4x4). Reactions were grouped strictly by atom-mapped reaction-center bond-change topology and substrate scaffold so that forward/reverse reactions, IRC frames, and spin variants never straddle training, validation, and held-out test splits. Exactly 60% of BH9 reaction families (518 barriers, 259 reaction energies) and 100% of the six GMTKN55 barrier subsets (167 barriers) were locked as a single-shot blind test set. Closed-shell reactions used RKS and radical/homolytic paths used UKS, with accuracy and convergence reported separately.</p>
+
+<p>GQC-Rxn-CC300 samples 300 C₁–C₇ organic reaction paths at five IRC keyframes per path (R, pre-TS, TS, post-TS, P; 1,500/1,500 converged). Energies and full analytic Cartesian forces were computed at DF-CCSD(T)/CBS(D,T) via two-point cc-pVDZ/cc-pVTZ Helgaker extrapolation<latex>^{36}</latex> and partitioned by reaction identity into disjoint training (690 frames), validation (395 frames), and held-out test (415 frames across 83 unseen paths) splits.</p>
+
+<h3>4.3 Two-step parametrization and Hessian-whitened adjoint refinement</h3>
+
+<p>In Step 1, fixed-density feature matrices spanning all 947 training reactions were evaluated on converged reference densities, enabling bounded ridge regression across the discrete hyperparameter grid followed by full self-consistent validation across 520 validation species. In Step 2, all 17 continuous parameters were jointly refined via L-BFGS-B minimizing the combined reaction-energy, CC300 reaction-path force, and W4-17-train CCSD(T) equilibrium zero-force objective:</p>
+
+<p align="center"><latex>\mathcal{L}(\boldsymbol{\theta}) = \mathcal{L}_E^{\mathrm{rxn}}(\boldsymbol{\theta}) + \lambda_F \mathcal{L}_F^{\mathrm{CC300}}(\boldsymbol{\theta}) + \lambda_{\mathrm{eq}} \mathcal{L}_F^{\mathrm{W4\text{-}17\text{-}eq}}(\boldsymbol{\theta}) + \mathcal{R}_{\mathrm{box}}(\boldsymbol{\theta})</latex></p>
+
+<p>Parameter sensitivities of self-consistent nuclear forces were computed via directional envelope implicit adjoint differentiation,<latex>^{37}</latex> and optimization proceeded in Cholesky Hessian-whitened coordinates <latex>\mathbf{z} = L^\top (\boldsymbol{\theta} - \boldsymbol{\theta}_0)</latex> to reduce curvature conditioning from <latex>\sim 10^6</latex> to <latex>\sim 1</latex>.</p>
+
+<h3>4.4 Reference calculations, external benchmarks, and mechanistic protocols</h3>
+
+<p>All DFT, tight-binding, and AI/ML baselines (GFN2-xTB, g-xTB v2.0.1, aTB in Amesp 2.1, r²SCAN-3c, ωB97X-3c, M06-2X[-D3(0)]/def2-TZVP with zero-damping D3(0), ωB97M-V/def2-TZVPD, AIMNet2, AIMNet2-NSE, AIMNet2-rxn, MACE-OMOL-0 extra-large, and Microsoft Skala-1.1/def2-TZVP via GPU4PySCF after verifying CPU/GPU agreement to <latex>3.6 \times 10^{-8}\ E_\mathrm{h}</latex>) were evaluated on identical geometries, charges, and spin multiplicities. External benchmarks—W4-17-val (58 molecules), full H–Rn GMTKN55 (54 subsets, 1,475 reactions, 2,442 species), CYCLO70 (250 valid closed-shell species), L7 (7 complexes up to 112 atoms),<latex>^{38}</latex> MOR41 (41 reactions),<latex>^{26}</latex> MOBH28 (56 barriers),<latex>^{27}</latex> and ROST61 (61 open-shell reactions)<latex>^{28}</latex>—were evaluated strictly without modifying any parameter.</p>
+
+<p>For Case A, all nine stereodetermining diastereomeric Ni(III) reductive-elimination transition-state pairs (TSRE_R and TSRE_S, 78–132 atoms, neutral doublets) from Sigman's asymmetric nickel catalysis dataset<latex>^{29}</latex> were evaluated under explicit UKS with level-shifted DIIS stabilization. For Case B, the SpnF ambimodal cyclization transition state (C₁₄H₂₀, 34 atoms)<latex>^{30}</latex> was independently optimized via Bofill-updated P-RFO and verified by exact central-difference Cartesian Hessians for every method (aTB, MACE-OMOL-0, and GQC-Rxn-3c), followed by 298.15 K quasiclassical normal-mode sampling (harmonic ZPE plus Boltzmann thermal excitation and reaction-coordinate momentum) and bidirectional Velocity-Verlet integration (<latex>\Delta t = 1.0\ \mathrm{fs}</latex>) classifying productive [4+2], [6+4], and recrossing trajectories via forming-bond thresholds (<latex>d_{4-5}, d_{4+2}, d_{6+4} &lt; 1.65\ \text{\AA}</latex>). All GPU timings were recorded in FP64 on a single NVIDIA GeForce RTX 5090 GPU.</p>
+
+<hr/>
+
+<h2>Data and Code Availability</h2>
+
+<p>All dataset-partitioning pipelines, two-step implicit adjoint parametrization scripts, benchmark verification manifests, AI/ML baseline wrappers, mechanistic case-study workflows, and figure-generation code are openly available in the <a href="https://github.com/jinzhezenggroup/gqc-rxn">gqc-rxn repository</a>. Compiled RKS and UKS implementations of GQC-Rxn-3c are integrated into <a href="https://github.com/jinzhezenggroup/generativeqc">GenerativeQC</a>.</p>
+
+<hr/>
+
+<h2>References</h2>
+
+<p>1. Schlegel, H. B. Geometry optimization. <em>WIREs Comput. Mol. Sci.</em> <b>1</b>, 790–809 (2011).<br/>
+2. Unsleber, J. P. &amp; Reiher, M. The exploration of chemical reaction networks. <em>Annu. Rev. Phys. Chem.</em> <b>71</b>, 121–142 (2020).<br/>
+3. Bannwarth, C., Ehlert, S. &amp; Grimme, S. GFN2-xTB—an accurate and broadly parametrized self-consistent tight-binding quantum chemical method. <em>J. Chem. Theory Comput.</em> <b>15</b>, 1652–1671 (2019).<br/>
+4. Froitzheim, T., Müller, M., Hansen, A. &amp; Grimme, S. g-xTB: a general-purpose extended tight-binding electronic structure method. <em>ChemRxiv</em> https://doi.org/10.26434/chemrxiv-2025-bjxvt (2025).<br/>
+5. You, Z.-Q. et al. aTB: Adaptive tight-binding method in Amesp 2.1 (2024–2025).<br/>
+6. Brandenburg, J. G., Bannwarth, C., Hansen, A. &amp; Grimme, S. B97-3c: a revised low-cost variant of the B97-D density functional method. <em>J. Chem. Phys.</em> <b>148</b>, 064104 (2018).<br/>
+7. Grimme, S., Hansen, A., Ehlert, S. &amp; Mewes, J.-M. r²SCAN-3c: a "Swiss army knife" composite electronic-structure method. <em>J. Chem. Phys.</em> <b>154</b>, 064103 (2021).<br/>
+8. Caldeweyher, E. et al. A generally applicable atomic-charge dependent London dispersion correction. <em>J. Chem. Phys.</em> <b>150</b>, 154122 (2019).<br/>
+9. Prasad, V. K., Pei, Z., Edelmann, S., Otero-de-la-Roza, A. &amp; DiLabio, G. A. BH9, a new comprehensive benchmark data set for barrier heights and reaction energies. <em>J. Chem. Theory Comput.</em> <b>18</b>, 151–166 (2022).<br/>
+10. Goerigk, L. et al. A look at the density functional theory zoo with the advanced GMTKN55 database for general main group thermochemistry, kinetics and noncovalent interactions. <em>Phys. Chem. Chem. Phys.</em> <b>19</b>, 32184–32215 (2017).<br/>
+11. Müller, M., Hansen, A. &amp; Grimme, S. ωB97X-3c: a composite range-separated hybrid DFT method with a molecule-optimized polarized valence double-ζ basis set. <em>J. Chem. Phys.</em> <b>158</b>, 014103 (2023).<br/>
+12. Alfonso-Ramos, J. E., Brémond, E., Adamo, C. &amp; Ciofini, I. CYCLO70: a benchmark for organic cycloaddition reactions. <em>J. Chem. Theory Comput.</em> <b>21</b>, 8907–8917 (2025).<br/>
+13. Zhao, Y. &amp; Truhlar, D. G. The M06 suite of density functionals for main group thermochemistry, thermochemical kinetics, noncovalent interactions, excited states, and transition elements. <em>Theor. Chem. Acc.</em> <b>120</b>, 215–241 (2008).<br/>
+14. Mardirossian, N. &amp; Head-Gordon, M. ωB97M-V: a combinatorially optimized, range-separated hybrid, meta-GGA density functional with VV10 nonlocal correlation. <em>J. Chem. Phys.</em> <b>144</b>, 214110 (2016).<br/>
+15. Anstine, D. M., Zubatyuk, R. &amp; Isayev, O. AIMNet2: a neural network potential to meet your neutral, charged, organic, and elemental-organic needs. <em>Chem. Sci.</em> <b>16</b>, 10228–10244 (2025).<br/>
+16. Zubatyuk, R., Isayev, O. et al. AIMNet2-rxn: reactive neural network potential for organic chemistry (2025).<br/>
+17. Levine, D. S. et al. The Open Molecules 2025 (OMol25) dataset, evaluations, and models. Preprint at https://arxiv.org/abs/2505.08762 (2025).<br/>
+18. Kirkpatrick, J. et al. Pushing the frontiers of density functionals by solving the fractional electron problem. <em>Science</em> <b>374</b>, 1385–1389 (2021).<br/>
+19. Luise, G. et al. Accurate and scalable exchange–correlation with deep learning. Preprint at https://arxiv.org/abs/2506.14665 (2025).<br/>
+20. Weigend, F. &amp; Ahlrichs, R. Balanced basis sets of split valence, triple zeta valence and quadruple zeta valence quality for H to Rn. <em>Phys. Chem. Chem. Phys.</em> <b>7</b>, 3297–3305 (2005).<br/>
+21. Weigend, F. Hartree–Fock exchange fitting basis sets for H to Rn. <em>J. Comput. Chem.</em> <b>29</b>, 167–175 (2008).<br/>
+22. Stoll, H., Pavlidou, C. M. E. &amp; Preuß, H. On the calculation of correlation energies in the spin-density functional formalism. <em>Theor. Chim. Acta</em> <b>49</b>, 143–149 (1978).<br/>
+23. Perdew, J. P. &amp; Wang, Y. Accurate and simple analytic representation of the electron-gas correlation energy. <em>Phys. Rev. B</em> <b>45</b>, 13244–13249 (1992).<br/>
+24. Kruse, H. &amp; Grimme, S. A geometrical correction for the inter- and intra-molecular basis set superposition error in Hartree–Fock and density functional theory calculations for large systems. <em>J. Chem. Phys.</em> <b>136</b>, 154101 (2012).<br/>
+25. Karton, A., Sylvetsky, N. &amp; Martin, J. M. L. W4-17: a diverse and high-confidence dataset of atomization energies for benchmarking high-level electronic structure methods. <em>J. Comput. Chem.</em> <b>38</b>, 2063–2075 (2017).<br/>
+26. Dohm, S., Hansen, A., Steinmetz, M., Grimme, S. &amp; Checinski, M. P. Comprehensive thermochemical benchmark set of realistic closed-shell metal organic reactions (MOR41). <em>J. Chem. Theory Comput.</em> <b>14</b>, 2596–2608 (2018).<br/>
+27. Iron, M. A. &amp; Janes, T. Evaluating transition metal barrier heights with the latest density functional theory exchange–correlation functionals: the MOBH35 benchmark database. <em>J. Phys. Chem. A</em> <b>123</b>, 3761–3781 (2019).<br/>
+28. Maurer, L. R., Bursch, M., Grimme, S. &amp; Hansen, A. Assessing density functional theory for chemically relevant open-shell transition metal reactions (ROST61). <em>J. Chem. Theory Comput.</em> <b>17</b>, 6134–6151 (2021).<br/>
+29. Gallarati, S., Bucci, E. M., Doyle, A. G. &amp; Sigman, M. S. Transferable enantioselectivity models from sparse data. <em>Nature</em> <b>651</b>, 637–646 (2026). https://doi.org/10.1038/s41586-026-10239-7<br/>
+30. Patel, A. et al. Dynamically complex [6+4] and [4+2] cycloadditions in the biosynthesis of spinosyn A. <em>J. Am. Chem. Soc.</em> <b>138</b>, 3631–3634 (2016).<br/>
+31. Mardirossian, N. &amp; Head-Gordon, M. Mapping the genome of meta-generalized gradient approximation density functionals: the search for B97M-V. <em>J. Chem. Phys.</em> <b>142</b>, 074111 (2015).<br/>
+32. Gill, P. M. W., Adamson, R. D. &amp; Pople, J. A. Coulomb-attenuated exchange energy density functionals. <em>Mol. Phys.</em> <b>88</b>, 1005–1009 (1996).<br/>
+33. Toulouse, J., Colonna, F. &amp; Savin, A. Long-range–short-range separation of the electron–electron interaction in density-functional theory. <em>Phys. Rev. A</em> <b>70</b>, 062505 (2004).<br/>
+34. Pyykkö, P. &amp; Atsumi, M. Molecular single-bond covalent radii for elements 1–118. <em>Chem. Eur. J.</em> <b>15</b>, 186–197 (2009).<br/>
+35. Řezáč, J., Riley, K. E. &amp; Hobza, P. S66: a well-balanced database of benchmark interaction energies relevant to biomolecular structures. <em>J. Chem. Theory Comput.</em> <b>7</b>, 2427–2438 (2011).<br/>
+36. Helgaker, T., Klopper, W., Koch, H. &amp; Noga, J. Basis-set convergence of correlated calculations on water. <em>J. Chem. Phys.</em> <b>106</b>, 9639–9646 (1997).<br/>
+37. Kasim, M. F. &amp; Vinko, S. M. Learning the exchange-correlation functional from nature with fully differentiable density functional theory. <em>Phys. Rev. Lett.</em> <b>127</b>, 126403 (2021).<br/>
+38. Sedlak, R. et al. Accuracy of quantum chemical methods for large noncovalent complexes. <em>J. Chem. Theory Comput.</em> <b>9</b>, 3364–3374 (2013).</p>
+
+<hr/>
+
+<h2>Extended Data Tables</h2>
+
+<p><b>Extended Data Table 1 | Fixed physical hyperparameters and all 17 exact rational parameters defining GQC-Rxn-3c.</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Parameter Group</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Index / Terms</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Exact Rational Values</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Physical Constraint / Role</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>Basis &amp; ECP</p></td>
+<td vertical-align="middle"><p>ma-def2-svp-pol + def2-ECP</p></td>
+<td vertical-align="middle"><p>Heavy-atom diffuse s,p; polarized H</p></td>
+<td vertical-align="middle"><p>def2-ECP for <latex>Z \ge 37</latex> (H–Rn)</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Range-separated HF</p></td>
+<td vertical-align="middle"><p><latex>\omega,\; c_{x,\mathrm{SR}},\; c_{x,\mathrm{LR}}</latex></p></td>
+<td vertical-align="middle"><p>3/10, 1/10, 1</p></td>
+<td vertical-align="middle"><p>Exact long-range <latex>-1/r</latex> limit</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>SR exchange <latex>c_{x,ij}</latex></p></td>
+<td vertical-align="middle"><p>(0,0), (0,1), (1,0), (1,1), (2,0), (0,2)</p></td>
+<td vertical-align="middle"><p>9/10, 237/383, −91/732, −5/219, 15/47, 179/61</p></td>
+<td vertical-align="middle"><p>UEG limit <latex>c_{x,00} = 9/10</latex>; 5 free params</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Same-spin corr. <latex>c_{\mathrm{ss},ij}</latex></p></td>
+<td vertical-align="middle"><p>(0,0), (0,1), (1,0), (2,0), (0,2)</p></td>
+<td vertical-align="middle"><p>1913/902, 1583/810, −5593/946, −107/34, −1133/558</p></td>
+<td vertical-align="middle"><p>Stoll PW92 same-spin; 5 free params</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Opp.-spin corr. <latex>c_{\mathrm{os},ij}</latex></p></td>
+<td vertical-align="middle"><p>(0,0), (0,1), (1,0), (2,0), (0,2)</p></td>
+<td vertical-align="middle"><p>536/445, −1506/853, 1382/413, 860/677, 137/115</p></td>
+<td vertical-align="middle"><p>Stoll PW92 opp.-spin; 5 free params</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>DFT-D4 dispersion</p></td>
+<td vertical-align="middle"><p><latex>s_6,\; s_9,\; a_1,\; a_2,\; s_8</latex></p></td>
+<td vertical-align="middle"><p>1, 1, 9/20, 9/2, 837/902</p></td>
+<td vertical-align="middle"><p>Includes 3-body ATM; 1 free param</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Single-scale 1-SRB</p></td>
+<td vertical-align="middle"><p><latex>\eta = 9/2,\; p_Z = 1,\; s_1</latex></p></td>
+<td vertical-align="middle"><p>306/75727</p></td>
+<td vertical-align="middle"><p>Linear <latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex>; 1 free param</p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>Extended Data Table 2 | Validation-set ablation across reaction barriers, thermochemistry, noncovalent interactions, and coupled-cluster reaction-path forces.</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Method</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>SCF Conv. (RKS / UKS)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>BH9-Val All</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>BH9-Val RKS</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>BH9-Val UKS</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>S66x8-Val</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>W4-17-Val</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>RSE43-Val</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>SIE4x4-Val</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>CC300-Val Force RMSE</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>GFN2-xTB</p></td>
+<td vertical-align="middle"><p>100% / 100%</p></td>
+<td vertical-align="middle"><p>12.16</p></td>
+<td vertical-align="middle"><p>12.93</p></td>
+<td vertical-align="middle"><p>11.10</p></td>
+<td vertical-align="middle"><p>0.662</p></td>
+<td vertical-align="middle"><p>51.24</p></td>
+<td vertical-align="middle"><p>3.73</p></td>
+<td vertical-align="middle"><p>30.55</p></td>
+<td vertical-align="middle"><p>—</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>g-xTB v2.0.1</p></td>
+<td vertical-align="middle"><p>100% / 100%</p></td>
+<td vertical-align="middle"><p>4.16</p></td>
+<td vertical-align="middle"><p>3.38</p></td>
+<td vertical-align="middle"><p>5.24</p></td>
+<td vertical-align="middle"><p>0.337</p></td>
+<td vertical-align="middle"><p>110.62</p></td>
+<td vertical-align="middle"><p>1.43</p></td>
+<td vertical-align="middle"><p>15.08</p></td>
+<td vertical-align="middle"><p>—</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c</p></td>
+<td vertical-align="middle"><p>99.96% / 99.60%</p></td>
+<td vertical-align="middle"><p>9.03</p></td>
+<td vertical-align="middle"><p>9.59</p></td>
+<td vertical-align="middle"><p>8.20</p></td>
+<td vertical-align="middle"><p>0.226</p></td>
+<td vertical-align="middle"><p>5.39</p></td>
+<td vertical-align="middle"><p>0.75</p></td>
+<td vertical-align="middle"><p>22.29</p></td>
+<td vertical-align="middle"><p>—</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c</p></td>
+<td vertical-align="middle"><p>100% / 100%</p></td>
+<td vertical-align="middle"><p>3.74</p></td>
+<td vertical-align="middle"><p>4.03</p></td>
+<td vertical-align="middle"><p>3.32</p></td>
+<td vertical-align="middle"><p>0.252</p></td>
+<td vertical-align="middle"><p>8.63</p></td>
+<td vertical-align="middle"><p>0.63</p></td>
+<td vertical-align="middle"><p>8.59</p></td>
+<td vertical-align="middle"><p>—</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/def2-TZVPD</p></td>
+<td vertical-align="middle"><p>100% / 100%</p></td>
+<td vertical-align="middle"><p>1.66</p></td>
+<td vertical-align="middle"><p>1.71</p></td>
+<td vertical-align="middle"><p>1.60</p></td>
+<td vertical-align="middle"><p>0.133</p></td>
+<td vertical-align="middle"><p>2.46</p></td>
+<td vertical-align="middle"><p>0.60</p></td>
+<td vertical-align="middle"><p>9.23</p></td>
+<td vertical-align="middle"><p>—</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Non-diffuse def2-SVP / 4-SRB (val. control)</p></td>
+<td vertical-align="middle"><p>100% / 100%</p></td>
+<td vertical-align="middle"><p>1.80</p></td>
+<td vertical-align="middle"><p>1.48</p></td>
+<td vertical-align="middle"><p>2.26</p></td>
+<td vertical-align="middle"><p>0.656</p></td>
+<td vertical-align="middle"><p>4.87</p></td>
+<td vertical-align="middle"><p>0.75</p></td>
+<td vertical-align="middle"><p>18.04</p></td>
+<td vertical-align="middle"><p>2.580</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c (17 parameters)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>100% / 100%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.46</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.00</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.11</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.469</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>4.63</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.67</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>15.51</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.179</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> Energy MAEs in kcal mol⁻¹; CC300-Val nuclear-force RMSE in <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex> across 395 validation IRC frames. BH9-Val reaction-energy MAE for GQC-Rxn-3c is 1.74 kcal mol⁻¹ (RKS 1.37, UKS 2.26).</p>
+
+<p><b>Extended Data Table 3 | Out-of-sample barrier and thermochemical accuracy across eight state-of-the-art representatives spanning tight-binding, DFT, MLIPs, and neural XC.</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Benchmark (Count / Max Atoms)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3(0)/TZVP<latex>^{d}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97M-V/TZVPD</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>AIMNet2-rxn<latex>^{b}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Skala-1.1/TZVP<latex>^{d}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><b>BH9 Held-Out Barriers — All (518)</b></p></td>
+<td vertical-align="middle"><p>3.95 (5.94)</p></td>
+<td vertical-align="middle"><p>7.62 (8.92)</p></td>
+<td vertical-align="middle"><p>2.61 (3.63)</p></td>
+<td vertical-align="middle"><p>1.83 (2.49)</p></td>
+<td vertical-align="middle"><p>1.55 (2.07)</p></td>
+<td vertical-align="middle"><p>4.48* (5.68)</p></td>
+<td vertical-align="middle"><p>2.18 (<b>5.46</b>)</p></td>
+<td vertical-align="middle"><p>2.56 (4.04)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.74 (2.29)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH9 Barriers — RKS (278)</p></td>
+<td vertical-align="middle"><p>2.74</p></td>
+<td vertical-align="middle"><p>7.98</p></td>
+<td vertical-align="middle"><p>3.31</p></td>
+<td vertical-align="middle"><p>1.55 (1.93)</p></td>
+<td vertical-align="middle"><p>1.45</p></td>
+<td vertical-align="middle"><p>4.48* (5.68)</p></td>
+<td vertical-align="middle"><p>2.53 (<b>7.03</b>)</p></td>
+<td vertical-align="middle"><p>2.38 (3.67)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.57 (2.01)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH9 Barriers — UKS (240)</p></td>
+<td vertical-align="middle"><p>5.34</p></td>
+<td vertical-align="middle"><p>7.20</p></td>
+<td vertical-align="middle"><p>1.80</p></td>
+<td vertical-align="middle"><p>2.16 (3.01)</p></td>
+<td vertical-align="middle"><p>1.66</p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>1.78 (2.67)</p></td>
+<td vertical-align="middle"><p>2.78 (4.44)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.93 (2.57)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>BH9 Reaction Energies (259)</p></td>
+<td vertical-align="middle"><p>3.90</p></td>
+<td vertical-align="middle"><p>2.64</p></td>
+<td vertical-align="middle"><p>2.56</p></td>
+<td vertical-align="middle"><p>1.55 (2.08)</p></td>
+<td vertical-align="middle"><p>1.43</p></td>
+<td vertical-align="middle"><p>1.85* (2.43)</p></td>
+<td vertical-align="middle"><p>2.17 (<b>7.15</b>)</p></td>
+<td vertical-align="middle"><p>1.16 (1.55)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.07 (2.60)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 BH76 — All (76)</p></td>
+<td vertical-align="middle"><p>13.19</p></td>
+<td vertical-align="middle"><p>7.00</p></td>
+<td vertical-align="middle"><p>2.03</p></td>
+<td vertical-align="middle"><p>1.59</p></td>
+<td vertical-align="middle"><p>1.46</p></td>
+<td vertical-align="middle"><p>6.12*</p></td>
+<td vertical-align="middle"><p>2.16</p></td>
+<td vertical-align="middle"><p>1.85</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.81</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH76-RKS (20, anionic <latex>\mathrm{S_N2}</latex>)</p></td>
+<td vertical-align="middle"><p>2.53</p></td>
+<td vertical-align="middle"><p>8.22</p></td>
+<td vertical-align="middle"><p>2.42</p></td>
+<td vertical-align="middle"><p>2.30</p></td>
+<td vertical-align="middle"><p>0.64</p></td>
+<td vertical-align="middle"><p>6.12*</p></td>
+<td vertical-align="middle"><p>1.36</p></td>
+<td vertical-align="middle"><p>2.28</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.90</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  BH76-UKS (56, H-transfer)</p></td>
+<td vertical-align="middle"><p>16.99</p></td>
+<td vertical-align="middle"><p>6.57</p></td>
+<td vertical-align="middle"><p>1.90</p></td>
+<td vertical-align="middle"><p>1.34</p></td>
+<td vertical-align="middle"><p>1.75</p></td>
+<td vertical-align="middle"><p>N/A</p></td>
+<td vertical-align="middle"><p>2.45</p></td>
+<td vertical-align="middle"><p>1.70</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.13</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 BHPERI (26, RKS)</p></td>
+<td vertical-align="middle"><p>4.34</p></td>
+<td vertical-align="middle"><p>4.97</p></td>
+<td vertical-align="middle"><p>2.57</p></td>
+<td vertical-align="middle"><p>1.43</p></td>
+<td vertical-align="middle"><p>1.06</p></td>
+<td vertical-align="middle"><p>3.62*</p></td>
+<td vertical-align="middle"><p>1.09</p></td>
+<td vertical-align="middle"><p>1.33</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.65</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 PX13 (13, RKS)</p></td>
+<td vertical-align="middle"><p>4.54</p></td>
+<td vertical-align="middle"><p>6.60</p></td>
+<td vertical-align="middle"><p>2.33</p></td>
+<td vertical-align="middle"><p>6.54</p></td>
+<td vertical-align="middle"><p>3.26</p></td>
+<td vertical-align="middle"><p>6.01*</p></td>
+<td vertical-align="middle"><p>3.66</p></td>
+<td vertical-align="middle"><p>1.17</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.85</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 BHDIV10 (10, RKS)</p></td>
+<td vertical-align="middle"><p>3.69</p></td>
+<td vertical-align="middle"><p>5.26</p></td>
+<td vertical-align="middle"><p>1.08</p></td>
+<td vertical-align="middle"><p>0.88</p></td>
+<td vertical-align="middle"><p>1.36</p></td>
+<td vertical-align="middle"><p>2.36*</p></td>
+<td vertical-align="middle"><p>1.43</p></td>
+<td vertical-align="middle"><p>0.55</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.18</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 WCPT18 (18, RKS)</p></td>
+<td vertical-align="middle"><p>3.13</p></td>
+<td vertical-align="middle"><p>4.49</p></td>
+<td vertical-align="middle"><p>1.81</p></td>
+<td vertical-align="middle"><p>2.48</p></td>
+<td vertical-align="middle"><p>1.79</p></td>
+<td vertical-align="middle"><p>1.91*</p></td>
+<td vertical-align="middle"><p>1.59</p></td>
+<td vertical-align="middle"><p>0.74</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.51</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>GMTKN55 INV24 (24, RKS)</p></td>
+<td vertical-align="middle"><p>3.06</p></td>
+<td vertical-align="middle"><p>1.34</p></td>
+<td vertical-align="middle"><p>2.25</p></td>
+<td vertical-align="middle"><p>1.71</p></td>
+<td vertical-align="middle"><p>1.26</p></td>
+<td vertical-align="middle"><p>5.56*</p></td>
+<td vertical-align="middle"><p>1.80</p></td>
+<td vertical-align="middle"><p>1.21</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.15</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>GMTKN55 6-Subset Mean MAE</b></p></td>
+<td vertical-align="middle"><p>5.32</p></td>
+<td vertical-align="middle"><p>4.94</p></td>
+<td vertical-align="middle"><p>2.01</p></td>
+<td vertical-align="middle"><p>2.44</p></td>
+<td vertical-align="middle"><p>1.70</p></td>
+<td vertical-align="middle"><p>4.26*</p></td>
+<td vertical-align="middle"><p>1.96</p></td>
+<td vertical-align="middle"><p><b>1.14</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.53</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>CYCLO70_BH (130, 57a)</b><latex>^{c}</latex></p></td>
+<td vertical-align="middle"><p>3.58 (Max 8.1)</p></td>
+<td vertical-align="middle"><p>8.12 (Max 14.0)</p></td>
+<td vertical-align="middle"><p>4.88 (Max 9.5)</p></td>
+<td vertical-align="middle"><p><b>1.62 (Max 5.3)</b></p></td>
+<td vertical-align="middle"><p>1.22 (Max 3.2)</p></td>
+<td vertical-align="middle"><p>4.20* (Max 15.0)</p></td>
+<td vertical-align="middle"><p>2.39 (Max 8.3)</p></td>
+<td vertical-align="middle"><p>1.60 (Max 4.1)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.87 (Max 5.1)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>CYCLO70_RE (65, 57a)</b><latex>^{c}</latex></p></td>
+<td vertical-align="middle"><p>2.43 (Max 5.9)</p></td>
+<td vertical-align="middle"><p>2.89 (Max 9.7)</p></td>
+<td vertical-align="middle"><p>2.40 (Max 7.1)</p></td>
+<td vertical-align="middle"><p>2.68 (Max 7.4)</p></td>
+<td vertical-align="middle"><p>1.06 (Max 2.9)</p></td>
+<td vertical-align="middle"><p>3.20* (Max 20.8)</p></td>
+<td vertical-align="middle"><p>1.30 (Max 4.8)</p></td>
+<td vertical-align="middle"><p><b>0.64 (Max 1.7)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p>3.15 (Max 9.0)</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>L7 Dispersion Complexes (7, 112a)</b><latex>^{c}</latex></p></td>
+<td vertical-align="middle"><p>3.49 (Max 8.8)</p></td>
+<td vertical-align="middle"><p>1.58 (Max 3.8)</p></td>
+<td vertical-align="middle"><p>2.04 (Max 5.2)</p></td>
+<td vertical-align="middle"><p>1.74 (Max 3.9)</p></td>
+<td vertical-align="middle"><p><b>0.83 (Max 2.0)</b></p></td>
+<td vertical-align="middle"><p>10.95 (Max 42.1)</p></td>
+<td vertical-align="middle"><p>1.32 (Max 2.8)</p></td>
+<td vertical-align="middle"><p>1.34 (Max 2.9)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.35 (Max 2.4)</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> Mean absolute errors in kcal mol⁻¹; parentheses give RMSE on BH9 rows and maximum absolute errors on CYCLO70 and L7. GQC-Rxn-3c attains 100.0% SCF convergence (870/870 RKS, 403/403 UKS). Additional supplementary baselines (GFN2-xTB, aTB, AIMNet2, and AIMNet2-NSE) are archived in the Supplementary Information. <latex>^{b}</latex> Entries marked with * span only neutral closed-shell C/H/N/O subsets supported by AIMNet2-rxn (221/944 blind reactions; 106/140 CYCLO70_BH). <latex>^{c}</latex> External benchmarks evaluated without parameter adjustment (CYCLO70: DLPNO-CCSD(T)/CBS; L7: QCISD(T)/CBS; dispersionless M06-2X/def2-TZVP gives CYCLO70_BH MAE 1.87, RMSE 2.29, Max 5.4 kcal mol⁻¹). <latex>^{d}</latex> Evaluated in full FP64 on RTX 5090 GPUs with identical geometries and spin states; Skala-1.1/def2-TZVP converged 870/870 RKS and 400/403 UKS species (938/944 reactions).</p>
+
+<p><b>Extended Data Table 4 | Matched Cartesian nuclear-force errors (<latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) and path barriers (kcal mol⁻¹) on 415 held-out IRC frames (83 unseen paths) of GQC-Rxn-CC300.</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Method</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Overall MAE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Overall RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>R RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>pre-TS RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>TS RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>post-TS RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>P RMSE</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Path Barriers MAE</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>g-xTB</p></td>
+<td vertical-align="middle"><p>3.893</p></td>
+<td vertical-align="middle"><p>6.153</p></td>
+<td vertical-align="middle"><p>5.167</p></td>
+<td vertical-align="middle"><p>5.366</p></td>
+<td vertical-align="middle"><p>8.351</p></td>
+<td vertical-align="middle"><p>5.794</p></td>
+<td vertical-align="middle"><p>5.521</p></td>
+<td vertical-align="middle"><p>5.08</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c</p></td>
+<td vertical-align="middle"><p>3.226</p></td>
+<td vertical-align="middle"><p>4.413</p></td>
+<td vertical-align="middle"><p>3.734</p></td>
+<td vertical-align="middle"><p>3.849</p></td>
+<td vertical-align="middle"><p>6.150</p></td>
+<td vertical-align="middle"><p>4.024</p></td>
+<td vertical-align="middle"><p>3.821</p></td>
+<td vertical-align="middle"><p>4.77</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c</p></td>
+<td vertical-align="middle"><p>3.549</p></td>
+<td vertical-align="middle"><p>5.368</p></td>
+<td vertical-align="middle"><p>4.475</p></td>
+<td vertical-align="middle"><p>4.894</p></td>
+<td vertical-align="middle"><p>7.159</p></td>
+<td vertical-align="middle"><p>5.084</p></td>
+<td vertical-align="middle"><p>4.798</p></td>
+<td vertical-align="middle"><p>4.55</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>AIMNet2-rxn</p></td>
+<td vertical-align="middle"><p>3.190</p></td>
+<td vertical-align="middle"><p>5.231</p></td>
+<td vertical-align="middle"><p>3.368</p></td>
+<td vertical-align="middle"><p>4.976</p></td>
+<td vertical-align="middle"><p>7.430</p></td>
+<td vertical-align="middle"><p>5.279</p></td>
+<td vertical-align="middle"><p>4.202</p></td>
+<td vertical-align="middle"><p>3.49</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/def2-TZVPD</p></td>
+<td vertical-align="middle"><p>2.923</p></td>
+<td vertical-align="middle"><p>4.637</p></td>
+<td vertical-align="middle"><p>3.869</p></td>
+<td vertical-align="middle"><p>4.149</p></td>
+<td vertical-align="middle"><p>6.385</p></td>
+<td vertical-align="middle"><p>4.211</p></td>
+<td vertical-align="middle"><p>4.101</p></td>
+<td vertical-align="middle"><p>2.58</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0)/def2-TZVP</p></td>
+<td vertical-align="middle"><p>3.248</p></td>
+<td vertical-align="middle"><p>5.047</p></td>
+<td vertical-align="middle"><p>4.191</p></td>
+<td vertical-align="middle"><p>4.551</p></td>
+<td vertical-align="middle"><p>6.770</p></td>
+<td vertical-align="middle"><p>4.707</p></td>
+<td vertical-align="middle"><p>4.594</p></td>
+<td vertical-align="middle"><p>2.62</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>MACE-OMOL-0 (XL)</p></td>
+<td vertical-align="middle"><p>2.764</p></td>
+<td vertical-align="middle"><p>4.054</p></td>
+<td vertical-align="middle"><p>3.550</p></td>
+<td vertical-align="middle"><p>3.908</p></td>
+<td vertical-align="middle"><p>4.894</p></td>
+<td vertical-align="middle"><p>3.946</p></td>
+<td vertical-align="middle"><p>3.847</p></td>
+<td vertical-align="middle"><p>2.12</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Skala-1.1/def2-TZVP (4,515 s)</p></td>
+<td vertical-align="middle"><p>2.199</p></td>
+<td vertical-align="middle"><p>3.345</p></td>
+<td vertical-align="middle"><p>2.539</p></td>
+<td vertical-align="middle"><p>2.708</p></td>
+<td vertical-align="middle"><p>4.923</p></td>
+<td vertical-align="middle"><p>3.045</p></td>
+<td vertical-align="middle"><p>2.940</p></td>
+<td vertical-align="middle"><p><b>1.26</b></p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c (Ours)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.297</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.737</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.742</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.069</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>5.869</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.136</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.935</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.23</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> Evaluated at 100% convergence (415/415 frames) relative to DF-CCSD(T)/CBS(D,T); supplementary comparisons with aTB, AIMNet2, and AIMNet2-NSE are provided in the Supplementary Information.</p>
+
+<p><b>Extended Data Table 5 | Equilibrium geometry accuracy on W4-17-val (58 molecules, 211 covalent bonds, 253 bond angles) relative to CCSD(T)/cc-pV(Q+d)Z across all eight evaluated methods.</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Structural Metric</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3(0)/TZVP</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97M-V/TZVPD</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Skala-1.1/TZVP</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>Optimization Convergence (of 58)</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>56/58</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>58/58 (100%)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>All Covalent Bonds MAD / MD (pm)</p></td>
+<td vertical-align="middle"><p>0.93 / −0.65</p></td>
+<td vertical-align="middle"><p>0.91 / +0.74</p></td>
+<td vertical-align="middle"><p>0.68 / −0.36</p></td>
+<td vertical-align="middle"><p>0.62 / −0.55</p></td>
+<td vertical-align="middle"><p>0.50 / −0.29</p></td>
+<td vertical-align="middle"><p>0.55 / −0.31</p></td>
+<td vertical-align="middle"><p><b>0.44 / −0.35</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.83 / −0.32</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>2nd-Row Organic Heavy Bonds MAD (pm)</b></p></td>
+<td vertical-align="middle"><p>1.29</p></td>
+<td vertical-align="middle"><p><b>0.66</b></p></td>
+<td vertical-align="middle"><p>1.05</p></td>
+<td vertical-align="middle"><p>1.04</p></td>
+<td vertical-align="middle"><p>0.81</p></td>
+<td vertical-align="middle"><p>0.80</p></td>
+<td vertical-align="middle"><p>0.69</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.74 (−0.42)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>X–H Bonds MAD (pm)</b></p></td>
+<td vertical-align="middle"><p>0.49</p></td>
+<td vertical-align="middle"><p>0.43</p></td>
+<td vertical-align="middle"><p>0.22</p></td>
+<td vertical-align="middle"><p>0.12</p></td>
+<td vertical-align="middle"><p><b>0.11</b></p></td>
+<td vertical-align="middle"><p><b>0.11</b></p></td>
+<td vertical-align="middle"><p>0.13</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.22 (−0.18)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>3rd-Row Si/P/S/Cl Bonds MAD (pm)</p></td>
+<td vertical-align="middle"><p>1.20</p></td>
+<td vertical-align="middle"><p>2.48</p></td>
+<td vertical-align="middle"><p>0.96</p></td>
+<td vertical-align="middle"><p>0.86</p></td>
+<td vertical-align="middle"><p>0.72</p></td>
+<td vertical-align="middle"><p>1.01</p></td>
+<td vertical-align="middle"><p><b>0.62</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p>2.36 (−0.45)</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Bond Angles MAD (deg)</p></td>
+<td vertical-align="middle"><p>0.754</p></td>
+<td vertical-align="middle"><p>0.217</p></td>
+<td vertical-align="middle"><p>0.373</p></td>
+<td vertical-align="middle"><p>0.335</p></td>
+<td vertical-align="middle"><p>0.302</p></td>
+<td vertical-align="middle"><p>0.293</p></td>
+<td vertical-align="middle"><p><b>0.212</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p>0.416</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>Median All-Atom RMSD (Å)</b></p></td>
+<td vertical-align="middle"><p>0.01164</p></td>
+<td vertical-align="middle"><p>0.00512</p></td>
+<td vertical-align="middle"><p>0.00663</p></td>
+<td vertical-align="middle"><p>0.00667</p></td>
+<td vertical-align="middle"><p>0.00562</p></td>
+<td vertical-align="middle"><p>0.00533</p></td>
+<td vertical-align="middle"><p><b>0.00504</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.00597</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>Extended Data Table 6 | Zero-refit periodic-table transferability across full H–Rn GMTKN55 (54 subsets, 2,442 species) and organometallic transition-metal catalysis benchmarks (MOR41, MOBH28, ROST61).</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Benchmark (Reactions / Species / Scope)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c (H–Rn vDZP)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3(0)/TZVP<latex>^{b}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97M-V/TZVPD<latex>^{b}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0 (XL)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Skala-1.1/TZVP<latex>^{b}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c (Zero-Refit)</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><b>GMTKN55 Full H–Rn WTMAD-2 (54 sets / 2,442 sp.)</b></p></td>
+<td vertical-align="middle"><p>12.22 (54-set)</p></td>
+<td vertical-align="middle"><p>8.96 (100% conv.)</p></td>
+<td vertical-align="middle"><p>5.24 (49-set)</p></td>
+<td vertical-align="middle"><p>6.12 (100% conv.)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p><b>54.34</b> (54-set OOD)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>7.33 (100% conv.)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>  GMTKN55 Barriers / HEAVY28 / HAL59</p></td>
+<td vertical-align="middle"><p>21.06 / — / —</p></td>
+<td vertical-align="middle"><p>15.61 / 0.28 / 1.24</p></td>
+<td vertical-align="middle"><p>5.22 / 0.34 / 0.62</p></td>
+<td vertical-align="middle"><p>4.62 / 0.38 / 0.35</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>4.53 / 0.90 / —</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>4.35 / 0.19 / 0.55</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>MOBH28 Organometallic Barriers (56 / 86 sp., 3d–5d)</b></p></td>
+<td vertical-align="middle"><p>3.81 (5.35, 2.50, 14.49)</p></td>
+<td vertical-align="middle"><p>2.88 (3.80, 1.76, 9.86)</p></td>
+<td vertical-align="middle"><p>3.05 (3.90, 2.39, 9.07)</p></td>
+<td vertical-align="middle"><p>2.43 (3.49, 1.35, 10.79)</p></td>
+<td vertical-align="middle"><p><b>1.65 (2.15, 1.23, 6.10)</b></p></td>
+<td vertical-align="middle"><p>3.19 (4.31, 2.53, 14.74)</p></td>
+<td vertical-align="middle"><p>1.94† (2.92, 1.13, 9.07)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.05 (2.67, 1.67, 7.27)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>MOR41 Closed-Shell Organometallics (41 / 95 sp., 3d–5d)</b></p></td>
+<td vertical-align="middle"><p>6.74 (8.14, 5.62, 18.56)</p></td>
+<td vertical-align="middle"><p>3.56 (4.91, 2.31, 14.64)</p></td>
+<td vertical-align="middle"><p>3.39 (4.25, 3.03, 10.85)</p></td>
+<td vertical-align="middle"><p>6.36 (7.88, 5.58, 19.14)</p></td>
+<td vertical-align="middle"><p><b>1.95 (2.40, 1.72, 4.82)</b></p></td>
+<td vertical-align="middle"><p>4.51 (6.27, 3.47, 18.25)</p></td>
+<td vertical-align="middle"><p>3.18† (3.77, 2.63, 8.25)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.07 (7.85, 4.06, 18.00)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>ROST61 Open-Shell TM Reactions (61 / 150 sp., UKS)</b></p></td>
+<td vertical-align="middle"><p>7.12 (9.81, 4.81, 25.04)</p></td>
+<td vertical-align="middle"><p><b>3.18 (4.25, 1.76, 11.04)</b></p></td>
+<td vertical-align="middle"><p>5.64 (7.75, 3.92, 27.53)</p></td>
+<td vertical-align="middle"><p>7.08 (10.17, 4.84, 38.57)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td vertical-align="middle"><p>4.83 (6.84, 3.54, 23.03)</p></td>
+<td vertical-align="middle"><p>—</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.61 (9.92, 4.50, 44.17)</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> GMTKN55 WTMAD-2 and transition-metal MAEs in kcal mol⁻¹; parentheses on MOBH28, MOR41, and ROST61 uniformly report (RMSE, median absolute error, maximum absolute error) across all methods. GQC-Rxn-3c achieves 100.0% SCF convergence on full GMTKN55 (2,128/2,128 RKS, 314/314 UKS), MOR41 (95/95), MOBH28 (86/86), and ROST61 (150/150) with zero transition-metal or heavy-element training data. Official H–Rn Grimme vDZP + vDZP-ECP was used for ωB97X-3c (100% convergence; atomic-guess ground-state verification applied to open-shell ROST61); matched GPU4PySCF r²SCAN-3c (mTZVPP+D4 without gCP) achieved 2,442/2,442 (100.0%) convergence on 54-set GMTKN55. <latex>^{b}</latex> Matched GPU4PySCF evaluations with Karlsruhe def2-ECP for heavy elements: M06-2X-D3(0)/def2-TZVP achieved 100.0% convergence across 54-set GMTKN55 (2,442/2,442) and all three TM suites; ωB97M-V/def2-TZVPD achieved 100.0% convergence on MOBH28 (86/86, 7,756 GPU-s) and MOR41 (95/95, 9,267 GPU-s); † denotes converged subsets for Skala-1.1/def2-TZVP (MOBH28: 77/86 = 89.5% species, 46/56 barriers, 11,198 GPU-s; MOR41: 87/95 = 91.6% species, 35/41 reactions, 8,045 GPU-s).</p>
+
+<p><b>Extended Data Table 7 | Single-NVIDIA GeForce RTX 5090 FP64 energy-plus-force (E+F) wall-clock timings (seconds) on strictly matched organic substrates.</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Matched Molecular System (Atoms)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c (GQC CUDA / GPU4PySCF)</b></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3(0)/TZVP</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Skala-1.1 (SVP / TZVP)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97M-V/TZVPD</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Speedup vs. ωB97X-3c / M06-2X / Skala(TZ) / ωB97M-V</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>BH9 reactant (30 atoms)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.92 (7.18 FP64) / 7.25</b></p></td>
+<td vertical-align="middle"><p>11.12</p></td>
+<td vertical-align="middle"><p>11.91</p></td>
+<td vertical-align="middle"><p>12.53</p></td>
+<td vertical-align="middle"><p>19.74 / 57.39</p></td>
+<td vertical-align="middle"><p>82.69</p></td>
+<td vertical-align="middle"><p><b>1.72× / 1.81× / 8.30× / 12.0×</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>BH9 product (45 atoms)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>21.22 (22.39 FP64) / 26.21</b></p></td>
+<td vertical-align="middle"><p>33.89</p></td>
+<td vertical-align="middle"><p>50.49</p></td>
+<td vertical-align="middle"><p>49.36</p></td>
+<td vertical-align="middle"><p>40.81 / 161.22</p></td>
+<td vertical-align="middle"><p>224.06</p></td>
+<td vertical-align="middle"><p><b>2.38× / 2.33× / 7.60× / 10.6×</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>BH9 product (63 atoms)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>29.52 (30.89 FP64) / 31.97</b></p></td>
+<td vertical-align="middle"><p>51.57</p></td>
+<td vertical-align="middle"><p>62.84</p></td>
+<td vertical-align="middle"><p>64.30</p></td>
+<td vertical-align="middle"><p>65.94 / 238.74</p></td>
+<td vertical-align="middle"><p>353.15</p></td>
+<td vertical-align="middle"><p><b>2.13× / 2.18× / 8.09× / 12.0×</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Linear alkane C₃₁H₆₄ (95 atoms)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>36.51 (37.89 FP64) / 38.73</b></p></td>
+<td vertical-align="middle"><p>33.93</p></td>
+<td vertical-align="middle"><p>64.70</p></td>
+<td vertical-align="middle"><p>58.93</p></td>
+<td vertical-align="middle"><p>OOM (&gt;31.1 GB)</p></td>
+<td vertical-align="middle"><p>457.15</p></td>
+<td vertical-align="middle"><p><b>1.77× / 1.61× / OOM / 12.5×</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> Matched timings in rows 1–4 measured at exact point-for-point matched production grid level 2 (254,104 / 406,264 / 507,680 / 691,256 points; analytical D3(0) overhead &lt;0.01 s) on a single NVIDIA RTX 5090. Native GenerativeQC C++/CUDA cold-density singlepoint timings strictly beat GPU4PySCF on all 4 molecules in both default auto precision (6.92 / 21.22 / 29.52 / 36.51 s; 1.05–1.24× faster than GPU4PySCF, <latex>|\Delta E| \le 10^{-10}\ E_\mathrm{h}</latex>, <latex>\max|\Delta F| \le 1.29\times 10^{-5}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) and strict pure FP64 (7.18 / 22.39 / 30.89 / 37.89 s; 1.01–1.17× faster than GPU4PySCF). At strict grid level 3 with exact LR-metric effective-rank compression and full H–Rn def2-ECP support, GenerativeQC CUDA strictly beats GPU4PySCF on all 5 organics—8.07 s (8.38 FP64) vs. 17.69 s (30a, 2.19×), 24.24 s (25.80 FP64) vs. 36.53 s (45a, 1.51×), 34.24 s (36.23 FP64) vs. 254.91 s (63a, 7.45×), 40.58 s (42.53 FP64) vs. 51.91 s (95a, 1.28×), and 61.10 s (63.28 FP64) vs. 70.97 s (101a C₃₃H₆₈, 1.16×, &lt;6.4 GB VRAM)—plus 21.00 s on Pt complex MOR41::ED29 (5.96× vs. GPU4PySCF at 125.18 s), with bit-exact 1-SRB parity (<latex>|\Delta E| = 0</latex>, <latex>\max|\Delta F| = 1.15\times 10^{-16}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>) and ECP analytic-vs-FD agreement of <latex>1.23\times 10^{-7}\text{–}3.15\times 10^{-7}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>.</p>
+
+<p><b>Extended Data Table 8 | Transition-state Hessian fidelity versus CCSD(T)/def2-TZVP (10 organic/main-group TSs) and quadrature-grid smoothness audit (grid level 2 versus grid level 4 across 12 TSs).</b><latex>^{a}</latex></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>Method</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>TS <latex>\nu^{\ddagger}</latex> MAE (cm⁻¹ / MARE)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Real Modes MAE / RMSE (cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Exact Saddle Index (g2 / g4, 12 TSs)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Grid Noise All Modes MAE (cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Grid Noise All Modes Max (cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Grid Noise <latex>\nu^{\ddagger}</latex> Max (cm⁻¹)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c</p></td>
+<td vertical-align="middle"><p>128.6 (11.7%)</p></td>
+<td vertical-align="middle"><p>24.3 / 35.3</p></td>
+<td vertical-align="middle"><p>11/12 / 11/12</p></td>
+<td vertical-align="middle"><p>1.11</p></td>
+<td vertical-align="middle"><p>12.09</p></td>
+<td vertical-align="middle"><p>12.09</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c (RSH-GGA)</p></td>
+<td vertical-align="middle"><p><b>36.4 (3.2%)</b></p></td>
+<td vertical-align="middle"><p>46.0 / 71.3</p></td>
+<td vertical-align="middle"><p><b>12/12 / 12/12</b></p></td>
+<td vertical-align="middle"><p><b>0.28</b></p></td>
+<td vertical-align="middle"><p><b>2.24</b></p></td>
+<td vertical-align="middle"><p><b>1.57</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0)/def2-TZVP</p></td>
+<td vertical-align="middle"><p>58.1 (5.6%)</p></td>
+<td vertical-align="middle"><p>21.5 / 45.7</p></td>
+<td vertical-align="middle"><p><b>12/12 / 12/12</b></p></td>
+<td vertical-align="middle"><p><b>6.18</b></p></td>
+<td vertical-align="middle"><p><b>57.87</b></p></td>
+<td vertical-align="middle"><p><b>10.94</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/def2-TZVPD</p></td>
+<td vertical-align="middle"><p>56.1 (4.7%)</p></td>
+<td vertical-align="middle"><p><b>20.5 / 30.3</b></p></td>
+<td vertical-align="middle"><p>11/12 / 11/12</p></td>
+<td vertical-align="middle"><p>0.47</p></td>
+<td vertical-align="middle"><p>4.39</p></td>
+<td vertical-align="middle"><p>2.85</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c (Ours, <latex>i+j \le 2</latex>)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>76.4 (5.8%)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>38.9 / 60.6</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>12/12 / 12/12</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.94</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9.01</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.54</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><latex>^{a}</latex> Exact Eckart-projected Cartesian Hessians computed via central finite differences (<latex>h = 5\times 10^{-3}\ \mathrm{bohr}</latex>) of analytic DFT nuclear forces (including grid_response=True, D4/D3, and 1-SRB derivatives) and strictly <latex>O(h^2)</latex> central energy differences for frozen-core CCSD(T)/def2-TZVP across 10 compact TSs (BH76::hcnts, fch3fts, hoch3fts; INV24::H2O_TS, H2S_TS, SO2_TS; PX13::hf_2_ts, h2o_2_ts, nh3_2_ts; BHDIV10::ts10). Grid-smoothness metrics report <latex>|\nu(\mathrm{grid\ 2}) - \nu(\mathrm{grid\ 4})|</latex> across all 12 TSs (adding pericyclic BHPERI::13ts_1a and BHPERI::TS1), demonstrating that GQC-Rxn-3c's bounded <latex>i+j \le 2</latex> meta-GGA eliminates the 57.87 cm⁻¹ grid glitches of M06-2X-D3(0)/def2-TZVP by more than sixfold.</p>

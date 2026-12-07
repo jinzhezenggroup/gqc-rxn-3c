@@ -1,0 +1,14 @@
+{
+  "def2-svp": {
+    "ok": false,
+    "t_ef_s": 27.518,
+    "peak_vram_gb": 31.14,
+    "err": "RuntimeError: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript, serialized code (most recent call last):\n  File \"code/__torch__/livdft/functi"
+  },
+  "def2-tzvp": {
+    "ok": false,
+    "t_ef_s": 34.416,
+    "peak_vram_gb": 31.16,
+    "err": "RuntimeError: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript, serialized code (most recent call last):\n  File \"code/__torch__/livdft/functi"
+  }
+}

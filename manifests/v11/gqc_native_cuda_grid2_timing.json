@@ -1,0 +1,130 @@
+{
+  "schema": "gqc-rxn.native-cuda-grid2-timing.v2",
+  "gpu": "NVIDIA GeForce RTX 5090 (32 GB)",
+  "host": "node3 (local Slurm srun --gres=gpu:5090:1)",
+  "method": "gqc-rxn-3c-rks",
+  "basis": "ma-def2-svp-pol",
+  "auxiliary_basis": "def2-universal-jkfit",
+  "density_fitting": "cuda",
+  "grid_level": 2,
+  "grid_equivalence_note": "GridSpec.treutler(2) matches PySCF grids.level=2 to the exact grid point on all 4 molecules.",
+  "timing_protocol": "Honest cold-density singlepoint(atoms, properties=('energy', 'forces')) after single H2O CUDA context warmup; tracing disabled.",
+  "fd_force_verification": {
+    "acetaldehyde_g2_fp64": {
+      "energy_eh": -156.30568070698283,
+      "iters": 17,
+      "converged": true,
+      "ef_s": 0.689,
+      "fd_max_err_eh_bohr": 1.549474025908798e-07
+    },
+    "acetaldehyde_g2_auto": {
+      "energy_eh": -156.30568070698274,
+      "iters": 17,
+      "converged": true,
+      "ef_s": 0.599,
+      "fd_max_err_eh_bohr": 1.5548648647951968e-07
+    }
+  },
+  "rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "grid_points": 254104,
+      "gpu4pyscf_ef_s": 7.25,
+      "baseline_singlepoint_ef_s": 12.039,
+      "singlepoint_ef_s": 6.917,
+      "singlepoint_ef_fp64_s": 7.183,
+      "singlepoint_ef_auto_s": 6.917,
+      "iters_baseline": 25,
+      "iters_fp64": 15,
+      "iters_auto": 16,
+      "speedup_vs_baseline_auto": 1.74,
+      "speedup_vs_gpu4pyscf_auto": 1.05,
+      "speedup_vs_gpu4pyscf_fp64": 1.01,
+      "energy_eh": -812.5953628207,
+      "parity_vs_baseline_fp64": {
+        "abs_dE_eh": 2e-10,
+        "max_dF_eh_bohr": 3.06e-06
+      },
+      "parity_vs_baseline_auto": {
+        "abs_dE_eh": 0.0,
+        "max_dF_eh_bohr": 1.29e-05
+      }
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "grid_points": 406264,
+      "gpu4pyscf_ef_s": 26.21,
+      "baseline_singlepoint_ef_s": 38.088,
+      "singlepoint_ef_s": 21.222,
+      "singlepoint_ef_fp64_s": 22.386,
+      "singlepoint_ef_auto_s": 21.222,
+      "iters_baseline": 28,
+      "iters_fp64": 18,
+      "iters_auto": 19,
+      "speedup_vs_baseline_auto": 1.79,
+      "speedup_vs_gpu4pyscf_auto": 1.24,
+      "speedup_vs_gpu4pyscf_fp64": 1.17,
+      "energy_eh": -1474.3676968645,
+      "parity_vs_baseline_fp64": {
+        "abs_dE_eh": 1e-10,
+        "max_dF_eh_bohr": 3.95e-06
+      },
+      "parity_vs_baseline_auto": {
+        "abs_dE_eh": 1e-10,
+        "max_dF_eh_bohr": 8.28e-06
+      }
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "grid_points": 507680,
+      "gpu4pyscf_ef_s": 31.97,
+      "baseline_singlepoint_ef_s": 53.168,
+      "singlepoint_ef_s": 29.522,
+      "singlepoint_ef_fp64_s": 30.886,
+      "singlepoint_ef_auto_s": 29.522,
+      "iters_baseline": 28,
+      "iters_fp64": 18,
+      "iters_auto": 19,
+      "speedup_vs_baseline_auto": 1.8,
+      "speedup_vs_gpu4pyscf_auto": 1.08,
+      "speedup_vs_gpu4pyscf_fp64": 1.04,
+      "energy_eh": -1333.4964777008,
+      "parity_vs_baseline_fp64": {
+        "abs_dE_eh": 1e-10,
+        "max_dF_eh_bohr": 1.51e-06
+      },
+      "parity_vs_baseline_auto": {
+        "abs_dE_eh": 1e-10,
+        "max_dF_eh_bohr": 6.52e-06
+      }
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "grid_points": 691256,
+      "gpu4pyscf_ef_s": 38.73,
+      "baseline_singlepoint_ef_s": 64.861,
+      "singlepoint_ef_s": 36.514,
+      "singlepoint_ef_fp64_s": 37.892,
+      "singlepoint_ef_auto_s": 36.514,
+      "iters_baseline": 19,
+      "iters_fp64": 12,
+      "iters_auto": 12,
+      "speedup_vs_baseline_auto": 1.78,
+      "speedup_vs_gpu4pyscf_auto": 1.06,
+      "speedup_vs_gpu4pyscf_fp64": 1.02,
+      "energy_eh": -1243.5821680684,
+      "parity_vs_baseline_fp64": {
+        "abs_dE_eh": 0.0,
+        "max_dF_eh_bohr": 1.55e-06
+      },
+      "parity_vs_baseline_auto": {
+        "abs_dE_eh": 0.0,
+        "max_dF_eh_bohr": 1.64e-06
+      }
+    }
+  ]
+}
