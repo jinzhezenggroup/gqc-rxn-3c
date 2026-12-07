@@ -1366,16 +1366,16 @@ def make_fig7() -> None:
         "ROST61": load_json("pub/backfill/ROST61_r2scan-3c.json")["overall"]["mae"] if r2s_rost_p.exists() else np.nan,
     }
     w97m_rost_p = MANIFESTS / "pub/backfill/ROST61_wb97m-v.json"
+    lit_tm = load_json("pub/backfill/literature_skala_wb97mv.json")
     tm_w97m = {
         "MOBH28": load_json("pub/backfill/MOBH28_wb97m-v.json")["overall"]["mae"],
         "MOR41": load_json("pub/backfill/MOR41_wb97m-v.json")["overall"]["mae"],
-        "ROST61": load_json("pub/backfill/ROST61_wb97m-v.json")["overall"]["mae"] if w97m_rost_p.exists() else np.nan,
+        "ROST61": float(lit_tm["wb97mv_rost61_published"]["rost61_maurer2021_mae_kcal_mol"]),
     }
-    sk_rost_p = MANIFESTS / "pub/backfill/ROST61_skala-1.1.json"
     tm_sk = {
         "MOBH28": load_json("pub/backfill/MOBH28_skala-1.1.json")["overall"]["mae"],
         "MOR41": load_json("pub/backfill/MOR41_skala-1.1.json")["overall"]["mae"],
-        "ROST61": load_json("pub/backfill/ROST61_skala-1.1.json")["overall"]["mae"] if sk_rost_p.exists() else np.nan,
+        "ROST61": float(lit_tm["skala_rost59_published"]["mae_kcal_mol"]),
     }
 
     # Panel (b) data: Case A Ni(III) asymmetric enantioselectivity
@@ -1428,11 +1428,14 @@ def make_fig7() -> None:
             label=lbl,
             zorder=4 if is_gqc else 2,
         )
-        for bar, v in zip(bars, vs_plot):
+        for b_i, (bar, v) in enumerate(zip(bars, vs_plot)):
+            # Distinguish converged-subset (†) vs published QZVP/QZVPP literature (‡) bars
+            is_lit_bar = (b_i == 2) and (is_sk or "B97M-V" in lbl)
+            sfx = "‡" if is_lit_bar else ("†" if is_sk else "")
             ax_a.text(
                 bar.get_x() + bar.get_width() / 2,
                 v + 0.14,
-                f"{v:.2f}†" if is_sk else f"{v:.2f}",
+                f"{v:.2f}{sfx}",
                 ha="center",
                 va="bottom",
                 fontsize=5.6 if not is_gqc else 6.1,
