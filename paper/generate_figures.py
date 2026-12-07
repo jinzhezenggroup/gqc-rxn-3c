@@ -1585,8 +1585,163 @@ def make_fig7() -> None:
     save_figure(fig, "fig7_tm_and_mechanistic_cases")
 
 
+def make_fig_ed2() -> None:
+    """Build Extended Data Fig. 2: Force-supervised XC enhancement physics & supervision ablation."""
+    from fractions import Fraction
+
+    step1 = load_json("v11_exploration/cand_v11b_ma_z1.0.json")
+    final = load_json("v11/gqc_rxn_3c_v11_frozen.json")
+
+    def eval_gx(c_x_list: list[str], w: np.ndarray, u: float) -> np.ndarray:
+        c = [float(Fraction(v)) for v in c_x_list]
+        # Powers: (0,0), (0,1), (1,0), (1,1), (2,0), (0,2)
+        return (
+            c[0]
+            + c[1] * u
+            + c[2] * w
+            + c[3] * w * u
+            + c[4] * (w**2)
+            + c[5] * (u**2)
+        )
+
+    fig = plt.figure(figsize=(14.2, 4.75))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.08, 1.15, 1.05], wspace=0.31)
+
+    # --- Panel (a): Smooth bounded i+j<=2 exchange enhancement factor g_x(w, u) ---
+    ax_a = fig.add_subplot(gs[0])
+    style_axes(ax_a, grid_axis="both")
+    set_panel_title(ax_a, "a", "Smooth bounded SR-exchange factor $g_x(w, u)$", pad=32)
+
+    w_grid = np.linspace(-0.75, 0.75, 240)
+    u_slices = [
+        (0.05, "Covalent core ($u=0.05$)", COLORS["wb97mv"]),
+        (0.35, "Stretched TS ($u=0.35$)", COLORS["wb97x3c"]),
+        (0.65, "Density tail ($u=0.65$)", COLORS["gqc"]),
+    ]
+    for u_val, lbl, col in u_slices:
+        g1 = eval_gx(step1["c_x"], w_grid, u_val)
+        g2 = eval_gx(final["c_x"], w_grid, u_val)
+        ax_a.plot(w_grid, g1, color=col, linestyle="--", linewidth=1.2, alpha=0.65)
+        ax_a.plot(w_grid, g2, color=col, linestyle="-", linewidth=2.1, label=lbl)
+
+    # Legend helper entries for solid vs dashed
+    ax_a.plot([], [], color=COLORS["dark"], linestyle="-", linewidth=2.0, label="Step 2 (Force-supervised)")
+    ax_a.plot([], [], color=COLORS["dark"], linestyle="--", linewidth=1.2, alpha=0.7, label="Step 1 (Energy-only)")
+
+    ax_a.axvline(0.0, color=COLORS["muted"], linestyle=":", linewidth=0.9)
+    ax_a.text(0.02, 0.96, "UEG ($w=0$)\n$c_{x,00}=9/10$", transform=ax_a.transAxes, ha="left", va="top", fontsize=6.5, color=COLORS["muted"])
+    ax_a.annotate(
+        "Force supervision softens\n$w$-curvature ($c_{x,20}$: 0.58→0.32)",
+        xy=(0.55, eval_gx(final["c_x"], np.array([0.55]), 0.65)[0]),
+        xytext=(-0.70, 2.52),
+        fontsize=6.4,
+        fontweight="bold",
+        color=COLORS["gqc"],
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.7),
+        arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9),
+    )
+    ax_a.set_xlim(-0.75, 0.75)
+    ax_a.set_ylim(0.70, 2.95)
+    ax_a.set_xlabel("Kinetic-energy coordinate $w = (K_C - t)/(K_C + t)$")
+    ax_a.set_ylabel("SR-exchange enhancement $g_x(w, u)$")
+    ax_a.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.8, columnspacing=0.6, handlelength=1.4)
+
+    # --- Panel (b): Bounded Step 1 -> Step 2 rational parameter refinement ---
+    ax_b = fig.add_subplot(gs[1])
+    style_axes(ax_b, grid_axis="x")
+    set_panel_title(ax_b, "b", "Step 1 vs. Step 2 rational parameter values", pad=32)
+
+    p_labels = [
+        "$c_{x,01}$", "$c_{x,10}$", "$c_{x,11}$", "$c_{x,20}$", "$c_{x,02}$",
+        "$c_{\\mathrm{ss},00}$", "$c_{\\mathrm{ss},01}$", "$c_{\\mathrm{ss},10}$", "$c_{\\mathrm{ss},20}$", "$c_{\\mathrm{ss},02}$",
+        "$c_{\\mathrm{os},00}$", "$c_{\\mathrm{os},01}$", "$c_{\\mathrm{os},10}$", "$c_{\\mathrm{os},20}$", "$c_{\\mathrm{os},02}$",
+        "$s_8^{\\mathrm{D4}}$",
+    ]
+    v_s1 = (
+        [float(Fraction(x)) for x in step1["c_x"][1:]]
+        + [float(Fraction(x)) for x in step1["c_ss"]]
+        + [float(Fraction(x)) for x in step1["c_os"]]
+        + [float(Fraction(step1["d4_s8"]))]
+    )
+    v_s2 = (
+        [float(Fraction(x)) for x in final["c_x"][1:]]
+        + [float(Fraction(x)) for x in final["c_ss"]]
+        + [float(Fraction(x)) for x in final["c_os"]]
+        + [float(Fraction(final["d4_s8"]))]
+    )
+    yp = np.arange(len(p_labels))
+    ax_b.axvline(0.0, color=COLORS["dark"], linewidth=0.85, alpha=0.7)
+    for i in range(len(p_labels)):
+        ax_b.plot([v_s1[i], v_s2[i]], [yp[i], yp[i]], color="#CBD5E1", linewidth=1.6, zorder=2)
+    ax_b.scatter(v_s1, yp, s=30, marker="o", facecolor="white", edgecolor=COLORS["wb97mv"], linewidth=1.1, label="Step 1 (Energy-only)", zorder=3)
+    ax_b.scatter(v_s2, yp, s=36, marker="s", color=COLORS["gqc"], edgecolor=COLORS["dark"], linewidth=0.45, label="Step 2 (Force-supervised final)", zorder=4)
+
+    ax_b.axhline(4.5, color="#E2E8F0", linestyle="--", linewidth=0.8)
+    ax_b.axhline(9.5, color="#E2E8F0", linestyle="--", linewidth=0.8)
+    ax_b.axhline(14.5, color="#E2E8F0", linestyle="--", linewidth=0.8)
+    ax_b.set_yticks(yp)
+    ax_b.set_yticklabels(p_labels, fontsize=6.7)
+    ax_b.invert_yaxis()
+    ax_b.set_xlim(-6.6, 5.2)
+    ax_b.set_xlabel("Exact Rational Coefficient Value (all bounded in $[-6, 4.2]$)")
+    ax_b.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.0, columnspacing=0.8)
+
+    # --- Panel (c): Multi-objective validation trajectory across supervision stages ---
+    ax_c = fig.add_subplot(gs[2])
+    style_axes(ax_c, grid_axis="y")
+    set_panel_title(ax_c, "c", "Force supervision cures gradient & bond errors", pad=32)
+
+    stages = ["Step 1\nEnergy-Only\n(4-SRB)", "Step 2a\n+CC300/Eq\n(4-SRB)", "Step 2b\nGQC-Rxn-3c\n(1-SRB Final)"]
+    xs = np.arange(len(stages), dtype=float)
+    bh9_val = [1.39, 1.68, 1.46]      # kcal/mol
+    bond_mad = [1.07, 0.90, 0.83]     # pm
+    force_rmse = [5.31, 4.00, 3.18]   # mEh/bohr (5.31 = energy-only lower bound from Section 2.1)
+
+    w = 0.24
+    b1 = ax_c.bar(xs - w, bh9_val, width=w * 0.9, color=COLORS["wb97mv"], label="BH9-Val MAE (kcal/mol)", zorder=3)
+    b2 = ax_c.bar(xs, bond_mad, width=w * 0.9, color=COLORS["teal"], label="W4-17 Bond MAD (pm)", zorder=3)
+    b3 = ax_c.bar(xs + w, force_rmse, width=w * 0.9, color=COLORS["gqc"], label="CC300-Val Force RMSE (m$E_h$/bohr)", zorder=3)
+
+    for bars, col, suffix in [(b1, COLORS["wb97mv"], ""), (b2, COLORS["teal"], ""), (b3, COLORS["gqc"], "")]:
+        for idx_b, bar in enumerate(bars):
+            val = bar.get_height()
+            txt = f">{val:.2f}" if (bars is b3 and idx_b == 0) else f"{val:.2f}"
+            ax_c.text(
+                bar.get_x() + bar.get_width() / 2,
+                val + 0.12,
+                txt,
+                ha="center",
+                va="bottom",
+                fontsize=6.3,
+                fontweight="bold" if idx_b == 2 else "normal",
+                color=col,
+            )
+
+    ax_c.axhline(1.66, color=COLORS["wb97mv"], linestyle=":", linewidth=1.0, alpha=0.75)
+    ax_c.text(2.38, 1.74, "$\\omega$B97M-V/TZVPD\nBH9-Val (1.66)", ha="right", va="bottom", fontsize=5.8, color=COLORS["wb97mv"])
+    ax_c.annotate(
+        "−40% Force RMSE\n−22% Bond MAD\nwith 17 params",
+        xy=(2 + w, 3.55),
+        xytext=(1.35, 5.25),
+        fontsize=6.4,
+        fontweight="bold",
+        color=COLORS["gqc"],
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.7),
+        arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9),
+    )
+
+    ax_c.set_xticks(xs)
+    ax_c.set_xticklabels(stages, fontsize=7.2)
+    ax_c.set_ylim(0, 6.45)
+    ax_c.set_ylabel("Validation Error Metric")
+    ax_c.legend(ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.85, frameon=True)
+
+    save_figure(fig, "fig_ed2_force_physics")
+
+
 def main() -> None:
-    """Generate all seven publication figures."""
+    """Generate all publication and extended data figures."""
     configure_style()
     make_fig1()
     make_fig2()
@@ -1595,7 +1750,8 @@ def main() -> None:
     make_fig5()
     make_fig6()
     make_fig7()
-    print("All 7 publication figures regenerated cleanly.")
+    make_fig_ed2()
+    print("All publication + Extended Data figures regenerated cleanly.")
 
 
 if __name__ == "__main__":
