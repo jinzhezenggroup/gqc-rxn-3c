@@ -1610,7 +1610,7 @@ def make_fig_ed2() -> None:
     # --- Panel (a): Smooth bounded i+j<=2 exchange enhancement factor g_x(w, u) ---
     ax_a = fig.add_subplot(gs[0])
     style_axes(ax_a, grid_axis="both")
-    set_panel_title(ax_a, "a", "Smooth bounded SR-exchange factor $g_x(w, u)$", pad=32)
+    set_panel_title(ax_a, "a", "Smooth bounded SR-exchange factor $g_x(w, u)$", pad=48)
 
     w_grid = np.linspace(-0.75, 0.75, 240)
     u_slices = [
@@ -1629,12 +1629,13 @@ def make_fig_ed2() -> None:
     ax_a.plot([], [], color=COLORS["dark"], linestyle="--", linewidth=1.2, alpha=0.7, label="Step 1 (Energy-only)")
 
     ax_a.axvline(0.0, color=COLORS["muted"], linestyle=":", linewidth=0.9)
-    ax_a.text(0.02, 0.96, "UEG ($w=0$)\n$c_{x,00}=9/10$", transform=ax_a.transAxes, ha="left", va="top", fontsize=6.5, color=COLORS["muted"])
+    ax_a.text(0.04, 0.74, "UEG ($w=0$, $c_{x,00}=9/10$)", ha="left", va="bottom", fontsize=6.2, color=COLORS["muted"])
     ax_a.annotate(
         "Force supervision softens\n$w$-curvature ($c_{x,20}$: 0.58→0.32)",
-        xy=(0.55, eval_gx(final["c_x"], np.array([0.55]), 0.65)[0]),
-        xytext=(-0.70, 2.52),
-        fontsize=6.4,
+        xy=(-0.45, 2.74),
+        xytext=(-0.22, 2.02),
+        ha="center",
+        fontsize=6.3,
         fontweight="bold",
         color=COLORS["gqc"],
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.7),
@@ -1649,7 +1650,7 @@ def make_fig_ed2() -> None:
     # --- Panel (b): Bounded Step 1 -> Step 2 rational parameter refinement ---
     ax_b = fig.add_subplot(gs[1])
     style_axes(ax_b, grid_axis="x")
-    set_panel_title(ax_b, "b", "Step 1 vs. Step 2 rational parameter values", pad=32)
+    set_panel_title(ax_b, "b", "Step 1 vs. Step 2 rational parameter values", pad=48)
 
     p_labels = [
         "$c_{x,01}$", "$c_{x,10}$", "$c_{x,11}$", "$c_{x,20}$", "$c_{x,02}$",
@@ -1689,7 +1690,7 @@ def make_fig_ed2() -> None:
     # --- Panel (c): Multi-objective validation trajectory across supervision stages ---
     ax_c = fig.add_subplot(gs[2])
     style_axes(ax_c, grid_axis="y")
-    set_panel_title(ax_c, "c", "Force supervision cures gradient & bond errors", pad=32)
+    set_panel_title(ax_c, "c", "Force supervision cures gradient & bond errors", pad=48)
 
     stages = ["Step 1\nEnergy-Only\n(4-SRB)", "Step 2a\n+CC300/Eq\n(4-SRB)", "Step 2b\nGQC-Rxn-3c\n(1-SRB Final)"]
     xs = np.arange(len(stages), dtype=float)
@@ -1715,10 +1716,20 @@ def make_fig_ed2() -> None:
                 fontsize=6.3,
                 fontweight="bold" if idx_b == 2 else "normal",
                 color=col,
+                bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor="none", alpha=0.82),
             )
 
     ax_c.axhline(1.66, color=COLORS["wb97mv"], linestyle=":", linewidth=1.0, alpha=0.75)
-    ax_c.text(2.38, 1.74, "$\\omega$B97M-V/TZVPD\nBH9-Val (1.66)", ha="right", va="bottom", fontsize=5.8, color=COLORS["wb97mv"])
+    ax_c.annotate(
+        "$\\omega$B97M-V/TZVPD\nBH9-Val (1.66)",
+        xy=(1.74, 1.68),
+        xytext=(1.74, 2.25),
+        ha="center",
+        va="bottom",
+        fontsize=5.7,
+        color=COLORS["wb97mv"],
+        arrowprops=dict(arrowstyle="->", color=COLORS["wb97mv"], lw=0.75),
+    )
     ax_c.annotate(
         "−40% Force RMSE\n−22% Bond MAD\nwith 17 params",
         xy=(2 + w, 3.55),
