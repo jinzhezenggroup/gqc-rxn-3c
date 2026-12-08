@@ -16,7 +16,7 @@
 
 <p>尽管量子化学历经数十年发展，传统方法仍难以同时跨过这四道门槛。半经验紧束缚模型——包括 GFN2-xTB<latex>^{3}</latex> 与近期推出的 g-xTB<latex>^{4}</latex>——可在毫秒级完成百原子构象筛选，但在共价键断裂与自由基重排中普遍产生 4–11 kcal mol⁻¹ 的能垒误差。纯泛函复合（“-3c”）方案如 B97-3c<latex>^{6}</latex> 与 r²SCAN-3c<latex>^{7}</latex> 借助 DFT-D4 色散<latex>^{8}</latex> 和短程基组校正在平衡构型与非共价作用上表现出色，但由于缺乏非局域精确交换，拉伸过渡态键受自相互作用误差（SIE）严重影响，系统性低估反应能垒达 5–8 kcal mol⁻¹。<latex>^{9,10}</latex> Grimme 提出的范围分离杂化复合泛函 ωB97X-3c<latex>^{11}</latex> 大幅缓解了自相互作用误差，在通用主族热化学中树立了高标准，但在合成化学核心的有机环加成反应中仍存在显著的系统性高估，<latex>^{12}</latex> 且在成断键区域的核受力残差偏大。在三重 Zeta 层面，有机机理主力泛函 M06-2X-D3(0)/def2-TZVP<latex>^{13}</latex> 与 ωB97M-V/def2-TZVPD<latex>^{14}</latex> 在主族能垒上逼近化学精度，但前者面临显著的数值网格敏感性与过渡金属退化问题，后者则付出超过一个数量级的 GPU 耗时代价。</p>
 
-<p>近年来，机器学习原子间势（MLIP）与神经交换相关（Neural-XC）泛函开辟了新路径，却也暴露出彼此互补的短板。反应型与基础机器学习势——包括面向有机反应的 AIMNet2-rxn<latex>^{15,16}</latex> 以及基于 1 亿帧数据训练的 MACE-OMOL-0 基础模型<latex>^{17}</latex>——在 GPU 上具有毫秒级推理速度；然而本文严格的同构盲测与动力学压力测试表明，即便规模最大的基础机器学习势在分布外过渡态上也会出现 15–21 kcal mol⁻¹ 的极端长尾误差，甚至在过渡态后动力学分叉中彻底反转主产物选择性。反观直接将神经网络嵌入 Kohn–Sham 积分网格的神经泛函（如 DM21<latex>^{18}</latex> 与 Skala-1.1<latex>^{19}</latex>），虽然保留了第一性原理波函数骨架，但在推荐的三重 Zeta 基组下神经网络网格推理会带来 6–8 倍的单卡 GPU 耗时惩罚，难以支撑常规百原子机理探索。</p>
+<p>近年来，机器学习原子间势（MLIP）与神经交换相关（Neural-XC）泛函开辟了新路径，却也暴露出彼此互补的短板。反应型与基础机器学习势——包括面向有机反应的 AIMNet2-rxn<latex>^{15,16}</latex> 以及基于 1 亿帧数据训练的 MACE-OMOL-0 基础模型<latex>^{17}</latex>——在 GPU 上具有毫秒级推理速度；然而本文严格的同构盲测与不对称催化压力测试表明，即便规模最大的基础机器学习势在分布外过渡态上也会出现 15–21 kcal mol⁻¹ 的极端长尾误差，甚至在拥挤手性开壳催化剂上直接反转对映选择性。反观直接将神经网络嵌入 Kohn–Sham 积分网格的神经泛函（如 DM21<latex>^{18}</latex> 与 Skala-1.1<latex>^{19}</latex>），虽然保留了第一性原理波函数骨架，但在推荐的三重 Zeta 基组下神经网络网格推理会带来 6–8 倍的单卡 GPU 耗时惩罚，难以支撑常规百原子机理探索。</p>
 
 <p>本文证明，一种严格受物理约束、由力监督训练且在 SCF 循环内不含任何神经网络层的复合密度泛函——由 17 个连续拟合精确有理数参数（配以 5 个固定在简单分数的物理超参数）定义——即可同时统一能垒精度、无异常尾稳健性、全周期表迁移能力与 GPU 高吞吐。在 GPU 加速量子化学框架 GenerativeQC 中构建的 GQC-Rxn-3c，将最小弥散极化双 Zeta 基组（ma-def2-svp-pol 配对 def2-ECP）、全局光滑低阶有界 meta-GGA 与有效价核电荷单尺度短程基组校正（1-SRB）相结合。通过隐式伴随微分联合监督反应家族分组反应能与 DF-CCSD(T)/CBS 反应路径核受力，GQC-Rxn-3c 在外部 GMTKN55 反应能垒与耦合簇反应路径核受力上超越三重 Zeta 标杆 ωB97M-V/def2-TZVPD，并在零重拟合条件下无缝迁移至重主族元素与过渡金属催化（在 MOBH28 催化能垒上击败 MACE-OMOL-0），同时以三重 Zeta 方案极小一部分的 GPU 开销准确解析真实复杂机理体系。</p>
 
@@ -26,7 +26,7 @@
 
 <h3>2.1 物理约束架构与力监督参数化</h3>
 
-<p>过渡态定位与反应轨迹积分本质上是局域势能面拓扑问题：它们不仅要求固定几何下的能量差准确，更要求成断键方向的一阶导数准确、Hessian 曲率干净且径向斜率光滑。因此，GQC-Rxn-3c 从第一性原理出发，围绕全局导数光滑性、极简参数量与原生 GPU 吞吐进行构建（图 1a）。其电子结构采用最小弥散极化双 Zeta 基组 ma-def2-svp-pol：在非氢重原子上增补单组弥散 s,p 壳层（沿用 Truhlar ma-def2-SVP 指数<latex>^{39}</latex>），同时在氢原子上严格保留紧凑极化 def2-SVP 基组，<latex>^{20}</latex> 并配对 def2-universal-jkfit 密度拟合辅助基组<latex>^{21}</latex> 与标准 Karlsruhe def2-ECP 有效核势（<latex>Z \ge 37</latex>）。保留紧凑氢轨道既避免了全弥散双 Zeta 基组在大烃分子中的近线性相关发散（相较 def2-SVP 仅增加 16–22% 基函数），又补足了阴离子、极性过渡态与协同氢键网络所必需的重原子弥散尾。</p>
+<p>过渡态定位与反应轨迹积分本质上是局域势能面拓扑问题：它们不仅要求固定几何下的能量差准确，更要求成断键方向的一阶导数准确、Hessian 曲率干净且径向斜率光滑。因此，GQC-Rxn-3c 从第一性原理出发，围绕全局导数光滑性、极简参数量与原生 GPU 吞吐进行构建（图 1a）。其电子结构采用最小弥散极化双 Zeta 基组 ma-def2-svp-pol：在非氢重原子上增补单组弥散 s,p 壳层（沿用 Truhlar ma-def2-SVP 指数<latex>^{38}</latex>），同时在氢原子上严格保留紧凑极化 def2-SVP 基组，<latex>^{20}</latex> 并配对 def2-universal-jkfit 密度拟合辅助基组<latex>^{21}</latex> 与标准 Karlsruhe def2-ECP 有效核势（<latex>Z \ge 37</latex>）。保留紧凑氢轨道既避免了全弥散双 Zeta 基组在大烃分子中的近线性相关发散（相较 def2-SVP 仅增加 16–22% 基函数），又补足了阴离子、极性过渡态与协同氢键网络所必需的重原子弥散尾。</p>
 
 <p>交换相关核心将密度拟合范围分离精确交换（<latex>\omega = 3/10\ \mathrm{bohr}^{-1}</latex>、<latex>c_{x,\mathrm{SR}} = 1/10</latex> 及精确长程渐近极限 <latex>c_{x,\mathrm{LR}} = 1</latex>）与全局有界 B97M/ωB97M 型短程局域交换及 Stoll 自旋分辨 PW92 相关<latex>^{22,23}</latex> 结合，并将多项式总阶数严格截断在 <latex>i+j \le 2</latex>。解析施加均匀电子气极限（<latex>c_{x,00} = 9/10</latex>）后仅余 15 个半局域自由参数。残余色散与短程基组不完备误差则由两项微秒级解析核势描述：电荷依赖 DFT-D4（含三体 Axilrod–Teller–Muto 项，<latex>^{8}</latex> 仅拟合 <latex>s_8</latex>）以及单尺度成对短程基组校正（1-SRB，<latex>\eta = 9/2</latex>，仅拟合单个幅值 <latex>s_1</latex>），该势按有效价核电荷线性标度 <latex>(Z_{\mathrm{eff},A} Z_{\mathrm{eff},B})^{1.0}</latex>，其中 <latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex> 对全电子元素（<latex>Z \le 36</latex>）严格等于原子序数，对重 def2-ECP 元素（<latex>Z = 37\text{–}86</latex>）等于价核电荷。全部 17 个连续参数均以精确有理分数表示（并配以 5 个经离散网格优选的物理超参数：<latex>\omega</latex>、<latex>c_{x,\mathrm{SR}}</latex>、<latex>a_1</latex>、<latex>a_2</latex> 与 <latex>\eta</latex>），确保解析引擎与编译 GPU 后端之间的比特级可复现性。</p>
 
@@ -246,7 +246,7 @@
 
 <img path="@./paper/figures/fig3_cc300_forces_ts_audit.png" width="820" align="center" caption="图 3 | 耦合簇反应路径核受力与长尾误差稳健性。a，GQC-Rxn-CC300 415 个留出帧（83 条未见路径）上全部 5 个 IRC 角色（R、pre-TS、TS、post-TS、P）及总体核受力 RMSE 与 MAE（mE_h bohr⁻¹）相对 DF-CCSD(T)/CBS(D,T) 的同构对比。b，BH9 留出能垒（n = 518）上平均 MAE 与长尾敏感 RMSE 的对比，展示 GQC-Rxn-3c 较 MACE-OMOL-0 紧缩 2.4 倍的误差尾。"/>
 
-<p>在孤立的过渡态（TS）关键帧上，MACE-OMOL-0（4.894 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>）与 Skala-1.1/def2-TZVP（4.923 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>）的单点力 RMSE 略低于 GQC-Rxn-3c（5.869 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>，但后者仍优于全部经典 DFT 基线，从 r²SCAN-3c 的 6.150 到 ωB97X-3c 的 7.159）。然而，Skala-1.1/def2-TZVP 仅计算这 415 个 4–12 原子小帧便耗费 4,515 GPU 秒（单帧 10.9 s）——反映出 6–8 倍的神经网格开销在大型底物上难以承受（第 2.7 节）；而 MACE-OMOL-0 在陌生双模态谷脊区的微小几何畸变则诱发了灾难性动力学分支反转（第 2.6 节）。与之相对，GQC-Rxn-3c 的低阶解析交换相关核提供无噪声一阶与二阶导数：解析力与中心有限差分吻合至 2.07 × 10⁻⁷ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>（RKS）与 4.05 × 10⁻⁸ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>（UKS），确保分区有理函数优化（P-RFO）稳健收敛至精确鞍点。</p>
+<p>在孤立的过渡态（TS）关键帧上，MACE-OMOL-0（4.894 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>）与 Skala-1.1/def2-TZVP（4.923 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>）的单点力 RMSE 略低于 GQC-Rxn-3c（5.869 <latex>\mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>，但后者仍优于全部经典 DFT 基线，从 r²SCAN-3c 的 6.150 到 ωB97X-3c 的 7.159）。然而，Skala-1.1/def2-TZVP 仅计算这 415 个 4–12 原子小帧便耗费 4,515 GPU 秒（单帧 10.9 s）——反映出 6–8 倍的神经网格开销在大型底物上难以承受（第 2.7 节）；而 MACE-OMOL-0 在拥挤手性金属有机过渡态上的残余误差则诱发了对映选择性符号反转（第 2.6 节）。与之相对，GQC-Rxn-3c 的低阶解析交换相关核提供无噪声一阶与二阶导数：解析力与中心有限差分吻合至 2.07 × 10⁻⁷ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>（RKS）与 4.05 × 10⁻⁸ <latex>E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>（UKS），确保分区有理函数优化（P-RFO）稳健收敛至精确鞍点。</p>
 
 <p>为定量检验二阶导数保真度，并证实将有界 meta-GGA 核严格截断于 <latex>i+j \le 2</latex> 确能根除高阶明尼苏达泛函臭名昭著的数值积分网格毛刺，我们在 10 个经典有机与主族过渡态（涵盖 BH76 异构化与阴离子 <latex>\mathrm{S_N2}</latex>、PX13 协同质子转移、INV24 构型翻转及 BHDIV10 重排）上计算了相对冻核 CCSD(T)/def2-TZVP 的精确 Eckart 投影笛卡尔 Hessian，并在扩充至 12 个过渡态（增补周环环加成 BHPERI::13ts_1a 与电环化 BHPERI::TS1）的基准上审计了生产级网格 2 对精细网格 4 的频率光滑度（扩展数据表 8）。对照 CCSD(T)/def2-TZVP，GQC-Rxn-3c 将过渡态虚频（<latex>\nu^\ddagger</latex>）MAE 控制在 76.4 cm⁻¹（5.8% MARE）——较 r²SCAN-3c（128.6 cm⁻¹、11.7%）降低 40.6%，相对误差紧贴三重 Zeta 标杆 M06-2X-D3(0)/def2-TZVP（58.1 cm⁻¹、5.6%），并在实频谐振模式上优于 ωB97X-3c（38.9 对 46.0 cm⁻¹ MAE；60.6 对 71.3 cm⁻¹ RMSE），且在网格 2 与网格 4 下均恢复 12/12 精确一阶鞍点指数（r²SCAN-3c 与 ωB97M-V/def2-TZVPD 均为 11/12）。尤为关键的是，网格 2 对网格 4 审计表明 GQC-Rxn-3c 全模式频率漂移 MAE 仅 <b>0.94 cm⁻¹、最大偏差仅 9.01 cm⁻¹</b>（虚频最大漂移 6.54 cm⁻¹）——<b>平均网格噪声较 M06-2X-D3(0)/def2-TZVP（MAE 6.18 cm⁻¹、最大毛刺高达 57.87 cm⁻¹、虚频最大漂移 10.94 cm⁻¹）低 6.6 倍、极端毛刺低 6.4 倍</b>，亦显著干净于 r²SCAN-3c（1.11 / 12.09 cm⁻¹）。</p>
 
@@ -266,22 +266,20 @@
 
 <p>更具突破性的是，我们将这套仅在主族体系上冻结的 GQC-Rxn-3c 直接投向涵盖 3d、4d 与 5d 金属配合物的零样本过渡金属催化基准（表 1、图 5a 与扩展数据表 6）：MOR41（41 个闭壳金属有机反应）、<latex>^{26}</latex> MOBH28（56 个金属有机催化能垒）<latex>^{27}</latex> 与 ROST61（61 个开壳过渡金属反应）。<latex>^{28}</latex> 在<b>零过渡金属训练样本</b>下，GQC-Rxn-3c 在全部三套基准上均取得 <b>100.0% SCF 收敛</b>（MOR41 95/95、MOBH28 86/86、ROST61 150/150）。在 <b>MOBH28 催化能垒</b>上，三重 Zeta 标杆 ωB97M-V/def2-TZVPD 以 <b>1.65 kcal mol⁻¹ MAE</b>（RMSE 2.15、中位 1.23、最大 6.10 kcal mol⁻¹，86/86 全收敛耗时 7,756 GPU 秒）位列绝对精度第一；而在双 Zeta 复合泛函、机器学习势、紧束缚及 M06-2X-D3(0)/def2-TZVP 阵营中，零过渡金属训练的 GQC-Rxn-3c 以约十分之一的三重 Zeta GPU 开销取得 <b>2.05 kcal mol⁻¹ MAE</b>（RMSE 2.67、中位 1.67、最大误差仅 7.27 kcal mol⁻¹）高居首位——<b>较 M06-2X-D3(0)/def2-TZVP（2.43，最大 10.79）低 15.6%，较 r²SCAN-3c（2.88，最大 9.86）低 28.8%，较官方 H–Rn ωB97X-3c（3.05，最大 9.07）低 32.8%，较 MACE-OMOL-0（3.19，最大 14.74）低 35.7%，较 g-xTB（3.81，最大 14.49 kcal mol⁻¹）低 46.2%</b>；而神经泛函 Skala-1.1/def2-TZVP 耗时 11,198 GPU 秒仅收敛 77/86 物种（89.5%，46/56 能垒；MAE 1.94 但 RMSE 2.92 与最大误差 9.07 kcal mol⁻¹ 均劣于 GQC-Rxn-3c）。在金属–配体反应能（MOR41）与开壳自旋耦合反应（ROST61）上，三重 Zeta 标杆 ωB97M-V/def2-TZVPD 同样以 <b>1.95 kcal mol⁻¹ MAE</b>（RMSE 2.40、中位 1.72、最大 4.82 kcal mol⁻¹，95/95 全收敛耗时 9,267 GPU 秒）领跑 MOR41，而 Skala-1.1/def2-TZVP 因 8/95 物种 SCF 不收敛（91.6%，耗时 8,045 GPU 秒）仅在 35/41 个反应上取得 3.18 kcal mol⁻¹ MAE（RMSE 3.77、最大 8.25）；经过过渡金属验证的 Grimme 复合泛函 ωB97X-3c（MOR41 3.39；ROST61 经原子初猜基态核验后为 5.64、中位 3.92）与 r²SCAN-3c（MOR41 3.56；ROST61 3.18、中位 1.76）、四重 Zeta 文献值 ωB97M-V/def2-QZVPP（ROST61 2.78<latex>^{28}</latex>）与 Skala-1.1/def2-QZVP（剔除 2 例未收敛反应后的 ROST59 为 3.38<latex>^{19}</latex>）以及含金属训练的 MACE-OMOL-0（4.51 / 4.83）平均热化学误差更低；但零重拟合的 GQC-Rxn-3c（MOR41 6.07、最大 18.00；ROST61 6.61、中位 4.50、最大 44.17 kcal mol⁻¹）仍未引入任何金属训练点便在全部三套基准上全面超越 M06-2X-D3(0)/def2-TZVP（6.36 / 7.08）与 g-xTB（6.74 / 7.12 kcal mol⁻¹）（表 1 与扩展数据表 6）。对 GQC-Rxn-3c 在 ROST61 上最大离群点（<b>ROST61_16</b>，<latex>[\mathrm{CpVBr}_2]^+ + \mathrm{Cp}^- \to \mathrm{Cp}_2\mathrm{VBr}_2</latex>，参考值 −193.43、误差 +44.17 kcal mol⁻¹）的逐项能量分解揭示了清晰的非多参考物理机制：反应物（<latex>\langle S^2 \rangle = 0.801</latex>）与产物（<latex>\langle S^2 \rangle = 0.791</latex>）均为近纯自旋 <latex>d^1</latex> 双重态（精确值 0.750），而配位 <latex>\mathrm{Cp}^-</latex> 后两条 V–Br 键显著拉长 +0.30 Å（2.26 增至 2.56 Å）。由于全电子 3d 钒（<latex>Z_{\mathrm{eff}} = 23</latex>）与溴（<latex>Z_{\mathrm{eff}} = 35</latex>）在主族拟合的吸引型 1-SRB 势中形成未屏蔽的大乘积 <latex>Z_{\mathrm{eff}}(\mathrm{V})Z_{\mathrm{eff}}(\mathrm{Br}) = 805</latex>，V–Br 键伸长使 1-SRB 稳定化骤降 <b>+36.51 kcal mol⁻¹（占总误差 82.7%）</b>，扣除后电子+D4 核心残差仅 +7.66 kcal mol⁻¹——该机理在等电子 5d def2-ECP 钽同系物 ROST61_17（<latex>Z_{\mathrm{eff}}(\mathrm{Ta}) = 13</latex>、<latex>\Delta E_{\mathrm{1\text{-}SRB}} = +12.35</latex>、残差 +8.59 kcal mol⁻¹）、3d 钛氯同系物 ROST61_31（<latex>\Delta E_{\mathrm{1\text{-}SRB}} = +10.55</latex>、残差 +4.59 kcal mol⁻¹）及 MOR41 最大配体缔合偏差（MOR41_26–31 的 <latex>\Delta E_{\mathrm{1\text{-}SRB}} = -14.1\text{ 至 }-15.9\ \mathrm{kcal\ mol}^{-1}</latex>）上均获严密定量印证，而在 MOBH28 催化能垒中金属配位数变化极小、1-SRB 精确抵消。相反，高长程 HF 交换杂化泛函在开壳电子结构上的共有物理边界则体现于 Cr(III) 四重→六重态自旋翻转 ROST61_10（GQC-Rxn-3c −16.05、ωB97X-3c −12.52、M06-2X-D3 −15.97、g-xTB −25.04，对比纯 mGGA r²SCAN-3c 仅 +1.11 kcal mol⁻¹）、Rh(III/II) 还原消除 ROST61_52（−33.75，<latex>\Delta E_{\mathrm{1\text{-}SRB}} = -0.09</latex>）、Co(II) 配体交换 ROST61_13（M06-2X-D3 +38.57、ωB97X-3c −15.30）及 Cr(III) 裂解 ROST61_26（ωB97X-3c −27.53 kcal mol⁻¹）。</p>
 
-<h3>2.6 真实复杂机理压力测试：不对称 Ni(III) 催化与双模态过渡态后动力学分叉</h3>
+<h3>2.6 真实复杂机理压力测试：78–132 原子开壳 Ni(III) 不对称交叉偶联催化对映选择性</h3>
 
-<p>为验证基准精度能否转化为真实现代合成与生物合成化学中的决定性预测力，我们完成了两项极具挑战性的真实机理压力测试——在这两类体系中，传统低成本半经验与基础机器学习势均出现了定性失误（表 2 与图 5b,c）。</p>
+<p>为验证基准精度能否转化为现代合成化学中的决定性预测力，我们开展了极具挑战性的真实立体选择性压力测试——在这类体系中，低成本半经验与基础机器学习势均出现了定性失误（表 2 与图 5b,c）。不对称镍催化的立体决定性还原消除过渡态兼具拥挤的手性双噁唑啉/PyBox 配体、开壳 Ni(III) 双重态电子结构（UKS）以及仅 1–3 kcal mol⁻¹ 的精细非对映能差（<latex>\Delta\Delta E^{\ddagger}_{R-S} = E^{\ddagger}_R - E^{\ddagger}_S</latex>）。在 Gallarati、Doyle 与 Sigman 基准集中的全部 9 个文献催化体系（18 个 UKS 过渡态，78–132 原子）上，<latex>^{29}</latex> GQC-Rxn-3c 是唯一同时实现 <b>18/18（100.0%）UKS SCF 全收敛</b>与 <b>9/9（100.0%）手性符号全对</b>的电子结构方法：r²SCAN-3c 在 96 原子 Lu_NatCommun_2019::TSRE_S 上不收敛（17/18），官方 H–Rn ωB97X-3c 仅收敛 15/18（在 Nevado_JACS_2023::TSRE_S 上 SCF 不收敛、在 118 原子 Reisman_JACS_2017 上显存 OOM，且在 Lu_2021 与 Liu_2024 上出现大核 vDZP-ECP UKS 局域极小跳变，而在其余 5 组干净体系上与 GQC-Rxn-3c 达到 5/5 符号全对与 0.90 kcal mol⁻¹ MAE），g-xTB 在 Nevado_JACS_2023 上失败（17/18），M06-2X-D3(0)/def2-TZVP 在 4 张 GPU 运行 2 小时内仅收敛 6/18 且 Doyle_JACS_2021 误差飙升至 +18.49 kcal mol⁻¹。在全部 8 对 r²SCAN-3c 收敛的催化体系上，GQC-Rxn-3c 达成 <b>8/8（100.0%）手性符号全对</b>、<b>MAE = 1.10 kcal mol⁻¹</b>与<b>最大绝对误差仅 2.03 kcal mol⁻¹</b>——平均误差较 MACE-OMOL-0（MAE 2.29、最大 5.57 kcal mol⁻¹）与 g-xTB（MAE 2.59、最大 5.71 kcal mol⁻¹）压低逾一倍，最坏误差压低近三倍。此外，在 r²SCAN-3c 失败的第 9 个体系（Lu_NatCommun_2019）上，官方 H–Rn ωB97X-3c 确认其倾向 (R) 构型（<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>），与 GQC-Rxn-3c（<latex>-0.80\ \mathrm{kcal\ mol}^{-1}</latex>，<b>9/9 = 100.0% 总体手性符号命中</b>）完全一致，而 MACE-OMOL-0（<latex>+1.44</latex>）与 g-xTB（<latex>+1.51</latex>）双双反向。尤为关键的是，在最大的 132 原子催化剂（Liu_JACS_2024；r²SCAN-3c <latex>-2.97</latex>、GQC-Rxn-3c <latex>-0.94\ \mathrm{kcal\ mol}^{-1}</latex>，均指向 R）上，MACE-OMOL-0（<latex>+0.13</latex>，S）与 g-xTB（<latex>+1.36</latex>，S）再次双双发生对映选择性反转（表 2、图 5b,c 与补充表 S4）。</p>
 
-<p><b>案例 A：78–132 原子开壳 Ni(III) 不对称交叉偶联催化的对映选择性。</b> 不对称镍催化的立体决定性还原消除过渡态兼具拥挤的手性双噁唑啉/PyBox 配体、开壳 Ni(III) 双重态电子结构（UKS）以及仅 1–3 kcal mol⁻¹ 的精细非对映能差（<latex>\Delta\Delta E^{\ddagger}_{R-S} = E^{\ddagger}_R - E^{\ddagger}_S</latex>）。在 Gallarati、Doyle 与 Sigman 基准集中的全部 9 个文献催化体系（18 个 UKS 过渡态，78–132 原子）上，<latex>^{29}</latex> GQC-Rxn-3c 取得 <b>18/18（100.0%）UKS SCF 全收敛</b>，而 r²SCAN-3c 在 96 原子 Lu_NatCommun_2019::TSRE_S 上不收敛（17/18），官方 H–Rn ωB97X-3c 仅收敛 15/18（在 Nevado_JACS_2023::TSRE_S 上 SCF 不收敛、在 118 原子 Reisman_JACS_2017 上显存 OOM，且在 Lu_2021 与 Liu_2024 上出现大核 vDZP-ECP UKS 局域极小跳变，而在其余 5 组干净体系上与 GQC-Rxn-3c 达到 5/5 符号全对与 0.90 kcal mol⁻¹ MAE），g-xTB 在 Nevado_JACS_2023 上失败（17/18），M06-2X-D3(0)/def2-TZVP 在 4 张 GPU 运行 2 小时内仅收敛 6/18 且 Doyle_JACS_2021 误差飙升至 +18.49 kcal mol⁻¹。在全部 8 对 r²SCAN-3c 收敛的催化体系上，GQC-Rxn-3c 达成 <b>8/8（100.0%）手性符号全对</b>与 <b>MAE = 1.14 kcal mol⁻¹</b>——精度超过 MACE-OMOL-0（MAE 2.39 kcal mol⁻¹）与 g-xTB（MAE 2.65 kcal mol⁻¹）的两倍。此外，在 r²SCAN-3c 失败的第 9 个体系（Lu_NatCommun_2019）上，官方 H–Rn ωB97X-3c 确认其倾向 (R) 构型（<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>），与 GQC-Rxn-3c（<latex>-0.80\ \mathrm{kcal\ mol}^{-1}</latex>，<b>9/9 = 100.0% 总体手性符号命中</b>）完全一致，而 MACE-OMOL-0（<latex>+1.44</latex>）与 g-xTB（<latex>+1.51</latex>）双双反向。尤为关键的是，在最大的 132 原子催化剂（Liu_JACS_2024；r²SCAN-3c <latex>-2.97</latex>、GQC-Rxn-3c <latex>-0.94\ \mathrm{kcal\ mol}^{-1}</latex>，均指向 R）上，MACE-OMOL-0（<latex>+0.13</latex>，S）与 g-xTB（<latex>+1.36</latex>，S）再次双双发生对映选择性反转（表 2 与图 5b）。</p>
-
-<p><b>案例 B：多杀菌素 A（SpnF）生物合成中的双模态 [6+4]/[4+2] 过渡态后动力学分叉。</b> 在 SpnF 酶催化的环化反应中，Patel、Singleton 与 Houk 等人揭示了单一双模态过渡态在山谷–山脊拐点处动态分叉为 [4+2]（主产物）与 [6+4]（次产物）环加成产物，其 199 条参考 Progdyn 轨迹给出 <b>59.1% : 40.9%</b>（比值 1.45 : 1）的产物分支比，并具有动力学协同特征（平均成键时间差 <latex>\Delta t_{\mathrm{gap}} &lt; 60\ \mathrm{fs}</latex>）。<latex>^{30}</latex> 由于产物比例由过渡态后势能面斜率与飞秒级动量耦合共同决定，该体系是对势能面核受力保真度的严苛试金石。从经 P-RFO 独立优化并经精确笛卡尔 Hessian 验证（唯一虚频 <latex>\nu^{\ddagger} = -611.0\ \mathrm{cm}^{-1}</latex>）的双模态过渡态出发，基于 1 亿帧训练的 MACE-OMOL-0 基础势（100 条轨迹、86 条有效）扭曲了双模态过渡态成键不对称性（<latex>d_{4+2} = 2.810</latex> 对 <latex>d_{6+4} = 2.725\ \text{\AA}</latex>），将 [4+2] 平均成键时间差拉长至 51.5 fs，导致高达 <b>5 倍的灾难性选择性反转（22.1% [4+2] : 77.9% [6+4]</b>，比值 0.28 : 1；紧束缚 aTB 轨迹同样反转至 47.4% : 52.6%）。相比之下，GQC-Rxn-3c 定位出干净、近对称的一阶双模态鞍点（唯一虚频 <latex>\nu^{\ddagger} = -506.9\ \mathrm{cm}^{-1}</latex>，<latex>d_{4-5} = 2.001\ \text{\AA}</latex>、<latex>d_{4+2} = 2.768\ \text{\AA}</latex>、<latex>d_{6+4} = 2.744\ \text{\AA}</latex>；残余 <latex>\max|F| = 2.97\ \mathrm{m}E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>），并完成全部 <b>50/50 条直接从头算 298 K 准经典动力学轨迹</b>（单张 RTX 5090 热启动均速 10.12 s 步⁻¹，连续 6,094 步 MD 能量+受力计算实现 <b>100.0% SCF 收敛</b>），得到 <b>24 条 [4+2] 对 21 条 [6+4] 有效轨迹</b>（5 条回穿、0 条异常）——给出 <b>53.3% : 46.7%（[4+2] 为主，比值 1.14 : 1）</b>的产物分支比以及 <b>30.1 fs（[4+2]）与 27.9 fs（[6+4]）</b>的动力学协同成键时间差，定量复现了 Singleton–Houk 机理（表 2 与图 5c）。</p>
-
-<p><b>表 2 | 真实复杂机理压力测试：案例 A 不对称 Ni(III) 催化（78–132 原子 UKS）与案例 B SpnF 双模态 [6+4]/[4+2] 过渡态后分叉动力学（298 K QCT）。</b></p>
+<p><b>表 2 | 真实复杂机理压力测试：9 个 78–132 原子开壳 Ni(III) 不对称交叉偶联催化剂（18 个 UKS 过渡态）的对映选择性综合审计。</b></p>
 
 <table>
-<colgroup><col/><col/><col/><col/><col/></colgroup>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
 <thead>
 <tr>
-<th background-color="light-gray" vertical-align="middle"><p>真实机理案例 / 指标</p></th>
-<th background-color="light-gray" vertical-align="middle"><p>参考标准</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>不对称 Ni(III) 催化指标</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c（参考）<latex>^{a}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c (H–Rn)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3/TZVP</p></th>
 <th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
 <th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0 (XL)</p></th>
 <th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c（本文）</b></p></th>
@@ -289,39 +287,47 @@
 </thead>
 <tbody>
 <tr>
-<td vertical-align="middle"><p><b>案例 A：Ni(III) UKS SCF 收敛率（18 TS, 78–132 原子）</b></p></td>
-<td vertical-align="middle"><p>17/18 (r²SCAN-3c)<latex>^{a}</latex></p></td>
-<td vertical-align="middle"><p>17/18（Nevado 失败）</p></td>
-<td vertical-align="middle"><p>18/18</p></td>
+<td vertical-align="middle"><p><b>UKS SCF 收敛率（18 TS, 78–132 原子）</b></p></td>
+<td vertical-align="middle"><p>17/18 (94.4%)</p></td>
+<td vertical-align="middle"><p>15/18 (83.3%)</p></td>
+<td vertical-align="middle"><p>6/18 (33.3%)</p></td>
+<td vertical-align="middle"><p>17/18 (94.4%)</p></td>
+<td vertical-align="middle"><p>18/18 (100.0%)</p></td>
 <td background-color="light-red" vertical-align="middle"><p><b>18/18 (100.0%)</b></p></td>
 </tr>
 <tr>
-<td vertical-align="middle"><p><b>案例 A：手性符号命中率 / <latex>\Delta\Delta E^{\ddagger}_{R-S}</latex> MAE</b></p></td>
-<td vertical-align="middle"><p>r²SCAN-3c / ωB97X-3c</p></td>
-<td vertical-align="middle"><p>5/8 符号 (2.65 kcal mol⁻¹)</p></td>
-<td vertical-align="middle"><p>7/9 符号 (2.39 kcal mol⁻¹；132a Liu 与 Lu '19 反向)</p></td>
-<td background-color="light-red" vertical-align="middle"><p><b>9/9 (100.0%) 符号 (1.14 kcal mol⁻¹)</b></p></td>
+<td vertical-align="middle"><p><b>完整收敛非对映催化对（共 9 组）</b></p></td>
+<td vertical-align="middle"><p>8/9（Lu '19 失败）</p></td>
+<td vertical-align="middle"><p>7/9（OOM/未收敛）</p></td>
+<td vertical-align="middle"><p>3/9（4 卡 2 h）</p></td>
+<td vertical-align="middle"><p>8/9（Nevado 失败）</p></td>
+<td vertical-align="middle"><p>9/9</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9/9 (100.0%)</b></p></td>
 </tr>
 <tr>
-<td vertical-align="middle"><p><b>案例 B：SpnF 双模态 TS (<latex>d_{45} / d_{42} / d_{64}</latex>, Å; <latex>\nu^{\ddagger}</latex>)</b></p></td>
-<td vertical-align="middle"><p>Patel–Houk–Singleton (2016)</p></td>
-<td vertical-align="middle"><p>—</p></td>
-<td vertical-align="middle"><p>2.017 / 2.810 / 2.725 (<latex>-611.0\ \mathrm{cm}^{-1}</latex>，畸变)</p></td>
-<td background-color="light-red" vertical-align="middle"><p><b>2.001 / 2.768 / 2.744 (<latex>-506.9\ \mathrm{cm}^{-1}</latex>)</b></p></td>
+<td vertical-align="middle"><p><b>手性符号命中率（全部 9 组 / 收敛组）</b></p></td>
+<td vertical-align="middle"><p>8/9（8/8 收敛）</p></td>
+<td vertical-align="middle"><p>6/9（6/7 收敛）</p></td>
+<td vertical-align="middle"><p>2/9（2/3 收敛）</p></td>
+<td vertical-align="middle"><p>5/9（5/8 收敛）</p></td>
+<td vertical-align="middle"><p>7/9（132a Liu 与 Lu '19 反向）</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9/9 (100.0%)</b></p></td>
 </tr>
 <tr>
-<td vertical-align="middle"><p><b>案例 B：SpnF 动力学 [4+2] : [6+4] 分支比与 <latex>\Delta t_{\mathrm{gap}}</latex></b></p></td>
-<td vertical-align="middle"><p><b>59.1% : 40.9% (1.45 : 1, n = 199)</b></p></td>
-<td vertical-align="middle"><p>—</p></td>
-<td vertical-align="middle"><p>22.1% : 77.9% (<b>0.28 : 1，5 倍反转</b>；51.5 / 35.1 fs)</p></td>
-<td background-color="light-red" vertical-align="middle"><p><b>53.3% : 46.7% (1.14 : 1, n = 50；30.1 / 27.9 fs，6,094 步 100% 收敛)</b></p></td>
+<td vertical-align="middle"><p><b>相对 r²SCAN-3c 的 <latex>\Delta\Delta E^{\ddagger}_{R-S}</latex> MAE / 最大误差（kcal mol⁻¹）</b></p></td>
+<td vertical-align="middle"><p>参考（8 组）</p></td>
+<td vertical-align="middle"><p>6.40 / 19.20<latex>^{a}</latex></p></td>
+<td vertical-align="middle"><p>7.45 / 14.91</p></td>
+<td vertical-align="middle"><p>2.59 / 5.71</p></td>
+<td vertical-align="middle"><p>2.29 / 5.57</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.10 / 2.03</b></p></td>
 </tr>
 </tbody>
 </table>
 
-<p><latex>^{a}</latex> r²SCAN-3c 收敛 17/18 个 TS（8/9 组催化体系，Lu_NatCommun_2019::TSRE_S 未收敛），第 9 组的 (R)-手性倾向（<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>）由官方 H–Rn ωB97X-3c 证实（总计收敛 15/18：Nevado_JACS_2023::TSRE_S 不收敛、118 原子 Reisman_JACS_2017 触发显存 OOM；在无大核 vDZP-ECP 局域极小跳变的全部 5 组干净体系上，GQC-Rxn-3c 与 ωB97X-3c 达成 5/5 符号全对且 MAE 仅 0.90 kcal mol⁻¹）；M06-2X-D3(0)/def2-TZVP 在 4 张 GPU 上 2 小时仅收敛 6/18（Doyle_JACS_2021 误差飙升至 +18.49 kcal mol⁻¹）。</p>
+<p><latex>^{a}</latex> r²SCAN-3c 收敛 17/18 个 TS（8/9 组催化体系，Lu_NatCommun_2019::TSRE_S 未收敛），第 9 组的 (R)-手性倾向（<latex>-2.97\ \mathrm{kcal\ mol}^{-1}</latex>）由官方 H–Rn ωB97X-3c 证实（总计收敛 15/18：Nevado_JACS_2023::TSRE_S 不收敛、118 原子 Reisman_JACS_2017 触发显存 OOM；在无 Lu_2021 与 Liu_2024 大核 vDZP-ECP 局域极小跳变的全部 5 组干净体系上，GQC-Rxn-3c 与 ωB97X-3c 达成 5/5 符号全对且 MAE 仅 0.90 kcal mol⁻¹）；M06-2X-D3(0)/def2-TZVP 在 4 张 GPU 上 2 小时仅收敛 6/18（Doyle_JACS_2021 误差飙升至 +18.49 kcal mol⁻¹）。全部 9 组催化剂逐体系数据归档于补充表 S4。</p>
 
-<img path="@./paper/figures/fig7_tm_and_mechanistic_cases.png" width="820" align="center" caption="图 5 | 零重拟合过渡金属催化与真实复杂机理压力测试。a，3d–5d 金属有机基准（MOBH28 56 个能垒、MOR41 41 个闭壳反应、ROST61 61 个开壳 UKS 反应）MAE（kcal mol⁻¹），显示零过渡金属训练的 GQC-Rxn-3c 在 MOBH28 催化能垒上以 2.05 kcal mol⁻¹（100% 收敛）位列全部双 Zeta 复合泛函、机器学习势、紧束缚及 M06-2X-D3(0)/def2-TZVP 阵营第一，仅次于慢 10 倍的三重 Zeta 标杆 ωB97M-V/def2-TZVPD（1.65 kcal mol⁻¹；Skala-1.1/def2-TZVP 展示其收敛子集 †，MOBH28 收敛率 89.5%、MOR41 为 91.6%；‡ 标示 ROST61/ROST59 四重 Zeta 文献值：ωB97M-V 2.78、Skala-1.1 3.38）。b，案例 A 全部 9 个 78–132 原子开壳 Ni(III) 催化剂的非对映过渡态能差（ΔΔE‡_{R-S}），凸显 GQC-Rxn-3c 达成 9/9（100.0%）手性符号全对与 1.14 kcal mol⁻¹ MAE，而 MACE-OMOL-0 与 g-xTB 在 132 原子 Liu '24 及 96 原子 Lu '19 上均发生符号反转。c，案例 B SpnF 双模态 298 K 准经典轨迹 [4+2]/[6+4] 产物分支比与成键时间差，展示 GQC-Rxn-3c（53.3% : 46.7%，30.1 / 27.9 fs，6,094 步全收敛）定量复现 [4+2] 主导的动力学协同选择性，对比 MACE-OMOL-0 的 5 倍选择性反转（22.1% : 77.9%）。"/>
+<img path="@./paper/figures/fig7_tm_and_mechanistic_cases.png" width="820" align="center" caption="图 5 | 零重拟合过渡金属催化与不对称 Ni(III) 对映选择性。a，3d–5d 金属有机基准（MOBH28 56 个能垒、MOR41 41 个闭壳反应、ROST61 61 个开壳 UKS 反应）MAE（kcal mol⁻¹），显示零过渡金属训练的 GQC-Rxn-3c 在 MOBH28 催化能垒上以 2.05 kcal mol⁻¹（100% 收敛）位列全部双 Zeta 复合泛函、机器学习势、紧束缚及 M06-2X-D3(0)/def2-TZVP 阵营第一，仅次于慢 10 倍的三重 Zeta 标杆 ωB97M-V/def2-TZVPD（1.65 kcal mol⁻¹；Skala-1.1/def2-TZVP 展示其收敛子集 †，MOBH28 收敛率 89.5%、MOR41 为 91.6%；‡ 标示 ROST61/ROST59 四重 Zeta 文献值：ωB97M-V 2.78、Skala-1.1 3.38）。b，全部 9 个 78–132 原子开壳 Ni(III) 催化剂的非对映过渡态能差（ΔΔE‡_{R-S}），凸显 GQC-Rxn-3c 达成 9/9（100.0%）手性符号全对与 1.10 kcal mol⁻¹ MAE，而 MACE-OMOL-0 与 g-xTB 在 132 原子 Liu '24 及 96 原子 Lu '19 上均发生符号反转。c，全部 18 个 Ni(III) UKS 过渡态与 9 组催化剂的方法级可靠性审计，证明 GQC-Rxn-3c 是唯一同时达成 100.0% UKS SCF 收敛率（18/18）与 100.0% 手性符号命中率（9/9）的方法。"/>
 
 <h3>2.7 单卡 GPU 吞吐、尺度扩展与编译后端性能</h3>
 
@@ -335,9 +341,9 @@
 
 <h2>3. 讨论</h2>
 
-<p>GQC-Rxn-3c 的综合表现揭示了科学机器学习时代量子化学方法设计的一条核心规律：当物理保真的波函数骨架与光滑、严格有界的低阶泛函自由度结合，并直接以耦合簇核受力作为监督信号时，区区 17 个连续拟合精确有理数参数（配以 5 个固定在简单分数的物理超参数）便足以在最考验机理可靠性的维度上同时超越更重的经验复合泛函与基于 1 亿帧训练的神经代理模型。基础机器学习势虽能压低平均误差，但一旦踏出训练流形便会遭遇高达 15–51 kcal mol⁻¹ 的长尾失效乃至动力学选择性反转；而神经交换相关网格则需付出近一个数量级的 GPU 推理代价。与之相反，精确长程 Hartree–Fock 交换、有界 <latex>i+j \le 2</latex> meta-GGA 光滑性与有效价核电荷短程基组标度的结合，带来了紧凑无异常尾的误差分布，并促成了从主族周环化学到重元素卤键与 3d–5d 金属有机催化能垒的零重拟合跨越。</p>
+<p>GQC-Rxn-3c 的综合表现揭示了科学机器学习时代量子化学方法设计的一条核心规律：当物理保真的波函数骨架与光滑、严格有界的低阶泛函自由度结合，并直接以耦合簇核受力作为监督信号时，区区 17 个连续拟合精确有理数参数（配以 5 个固定在简单分数的物理超参数）便足以在最考验机理可靠性的维度上同时超越更重的经验复合泛函与基于 1 亿帧训练的神经代理模型。基础机器学习势虽能压低平均误差，但一旦踏出训练流形便会遭遇高达 15–51 kcal mol⁻¹ 的长尾失效乃至对映选择性反转；而神经交换相关网格则需付出近一个数量级的 GPU 推理代价。与之相反，精确长程 Hartree–Fock 交换、有界 <latex>i+j \le 2</latex> meta-GGA 光滑性与有效价核电荷短程基组标度的结合，带来了紧凑无异常尾的误差分布，并促成了从主族周环化学到重元素卤键与 3d–5d 金属有机催化能垒的零重拟合跨越。</p>
 
-<p>同样重要的是清晰界定方法的物理适用域。有三项权衡源于明确的设计取舍：在氢原子上省略弥散基函数保障了百原子有机与催化底物的线性无关稳定性与高 GPU 吞吐，但使气相裸氢负离子与原子电子亲和能基准（G21EA、DIPCS10）误差偏高；双 Zeta 价层未增补紧 d 极化函数，在超价第三周期氧化物与氟化物（如 SF₆）键长上保留少量残差；此外作为单参考 Kohn–Sham 杂化泛函，强多参考双自由基或开壳过渡金属自旋交叉态仍需配合多参考或破缺对称性诊断。在其核心适用域——有机、阴离子、自由基、非共价以及闭壳与中等开壳金属有机反应——内，GQC-Rxn-3c 提供了一个无异常尾的第一性原理引擎，使耦合簇级反应能垒、光滑过渡态核受力与直接从头算反应动力学得以在单张工作站 GPU 上常规化开展。</p>
+<p>同样重要的是清晰界定方法的物理适用域。有三项权衡源于明确的设计取舍：在氢原子上省略弥散基函数保障了百原子有机与催化底物的线性无关稳定性与高 GPU 吞吐，但使气相裸氢负离子与原子电子亲和能基准（G21EA、DIPCS10）误差偏高；双 Zeta 价层未增补紧 d 极化函数，在超价第三周期氧化物与氟化物（如 SF₆）键长上保留少量残差；此外作为单参考 Kohn–Sham 杂化泛函，强多参考双自由基或开壳过渡金属自旋交叉态仍需配合多参考或破缺对称性诊断。在其核心适用域——有机、阴离子、自由基、非共价以及闭壳与中等开壳金属有机反应——内，GQC-Rxn-3c 提供了一个无异常尾的第一性原理引擎，使耦合簇级反应能垒、光滑过渡态核受力与大尺寸催化立体选择性预测得以在单张工作站 GPU 上常规化开展。</p>
 
 <hr/>
 
@@ -345,17 +351,17 @@
 
 <h3>4.1 数学定义与精确有理数参数</h3>
 
-<p>GQC-Rxn-3c 采用 ma-def2-svp-pol 轨道基组（氢原子采用标准 def2-SVP，<latex>^{20}</latex> 重原子增补 Truhlar ma-def2-SVP<latex>^{39}</latex> 弥散 s,p 壳层；对 <latex>Z \ge 37</latex> 启用 Karlsruhe def2-ECP）并配对 def2-universal-jkfit 辅助基组。<latex>^{21}</latex> 总能量泛函定义为：</p>
+<p>GQC-Rxn-3c 采用 ma-def2-svp-pol 轨道基组（氢原子采用标准 def2-SVP，<latex>^{20}</latex> 重原子增补 Truhlar ma-def2-SVP<latex>^{38}</latex> 弥散 s,p 壳层；对 <latex>Z \ge 37</latex> 启用 Karlsruhe def2-ECP）并配对 def2-universal-jkfit 辅助基组。<latex>^{21}</latex> 总能量泛函定义为：</p>
 
 <p align="center"><latex>E_{\mathrm{Rxn\text{-}3c}}[D_\alpha, D_\beta] = E_{\mathrm{nuc}} + \mathrm{Tr}(D h) + \frac{1}{2}\mathrm{Tr}(D J[D]) + E_x^{\mathrm{HF,RSH}}(\omega, c_{x,\mathrm{SR}}, c_{x,\mathrm{LR}}) + E_{x,\mathrm{SR}}^{\mathrm{mGGA}}(\omega; \{c_{x,ij}\}) + E_c^{\mathrm{mGGA}}(\{c_{\mathrm{ss},ij}\}, \{c_{\mathrm{os},ij}\}) + E_{\mathrm{disp}}^{\mathrm{D4}} + E_{\mathrm{1\text{-}SRB}}</latex></p>
 
-<p>范围分离精确交换通过 <latex>r_{12}^{-1} = \mathrm{erfc}(\omega r_{12})/r_{12} + \mathrm{erf}(\omega r_{12})/r_{12}</latex> 分割库仑算符，取 <latex>\omega = 3/10\ \mathrm{bohr}^{-1}</latex>、<latex>c_{x,\mathrm{SR}} = 1/10</latex> 及 <latex>c_{x,\mathrm{LR}} = 1</latex>。对自旋通道 <latex>\sigma \in \{\alpha, \beta\}</latex>，无量纲变量 <latex>x_\sigma = |\nabla \rho_\sigma| / \rho_\sigma^{4/3}</latex> 与 <latex>t_\sigma = \tau_\sigma / \rho_\sigma^{5/3}</latex>（其中 <latex>\tau_\sigma = \frac{1}{2}\sum_k |\nabla \psi_{k\sigma}|^2</latex>、<latex>K_C = \frac{3}{10}(6\pi^2)^{2/3}</latex>）被映射至全局有界 B97M/ωB97M 坐标（<latex>u \in [0, 1)</latex>、<latex>w \in [-1, 1]</latex>）：<latex>^{14,31}</latex></p>
+<p>范围分离精确交换通过 <latex>r_{12}^{-1} = \mathrm{erfc}(\omega r_{12})/r_{12} + \mathrm{erf}(\omega r_{12})/r_{12}</latex> 分割库仑算符，取 <latex>\omega = 3/10\ \mathrm{bohr}^{-1}</latex>、<latex>c_{x,\mathrm{SR}} = 1/10</latex> 及 <latex>c_{x,\mathrm{LR}} = 1</latex>。对自旋通道 <latex>\sigma \in \{\alpha, \beta\}</latex>，无量纲变量 <latex>x_\sigma = |\nabla \rho_\sigma| / \rho_\sigma^{4/3}</latex> 与 <latex>t_\sigma = \tau_\sigma / \rho_\sigma^{5/3}</latex>（其中 <latex>\tau_\sigma = \frac{1}{2}\sum_k |\nabla \psi_{k\sigma}|^2</latex>、<latex>K_C = \frac{3}{10}(6\pi^2)^{2/3}</latex>）被映射至全局有界 B97M/ωB97M 坐标（<latex>u \in [0, 1)</latex>、<latex>w \in [-1, 1]</latex>）：<latex>^{14,30}</latex></p>
 
 <p align="center"><latex>u_{x,\sigma} = \frac{\gamma_x x_\sigma^2}{1 + \gamma_x x_\sigma^2}\;(\gamma_x = 0.004), \quad u_{\mathrm{ss},\sigma} = \frac{\gamma_{\mathrm{ss}} x_\sigma^2}{1 + \gamma_{\mathrm{ss}} x_\sigma^2}\;(\gamma_{\mathrm{ss}} = 0.2), \quad u_{\mathrm{os}} = \frac{\gamma_{\mathrm{os}} \bar{x}^2}{1 + \gamma_{\mathrm{os}} \bar{x}^2}\;(\gamma_{\mathrm{os}} = 0.006,\; \bar{x}^2 = \tfrac{1}{2}(x_\alpha^2+x_\beta^2))</latex></p>
 
 <p align="center"><latex>w_\sigma = \frac{K_C - t_\sigma}{K_C + t_\sigma}, \qquad w_{\mathrm{os}} = \frac{K_C(t_\alpha + t_\beta) - 2 t_\alpha t_\beta}{K_C(t_\alpha + t_\beta) + 2 t_\alpha t_\beta}</latex></p>
 
-<p>短程半局域交换引入 Gill–Toulouse 误差函数衰减因子 <latex>F_{\mathrm{erf}}(a_\sigma)</latex>，<latex>^{32,33}</latex> 其中 <latex>e_{x,\sigma}^{\mathrm{LDA}} = -\frac{3}{4}(6/\pi)^{1/3}\rho_\sigma^{4/3}</latex>、<latex>a_\sigma = \omega / [2 (6\pi^2 \rho_\sigma)^{1/3}]</latex>；半局域相关采用基于修正 PW92 局域密度的 Stoll 自旋分解：<latex>^{22,23}</latex></p>
+<p>短程半局域交换引入 Gill–Toulouse 误差函数衰减因子 <latex>F_{\mathrm{erf}}(a_\sigma)</latex>，<latex>^{31,32}</latex> 其中 <latex>e_{x,\sigma}^{\mathrm{LDA}} = -\frac{3}{4}(6/\pi)^{1/3}\rho_\sigma^{4/3}</latex>、<latex>a_\sigma = \omega / [2 (6\pi^2 \rho_\sigma)^{1/3}]</latex>；半局域相关采用基于修正 PW92 局域密度的 Stoll 自旋分解：<latex>^{22,23}</latex></p>
 
 <p align="center"><latex>E_{x,\mathrm{SR}}^{\mathrm{mGGA}} = \sum_{\sigma \in \{\alpha,\beta\}} \int \mathrm{d}\mathbf{r}\; e_{x,\sigma}^{\mathrm{LDA}}(\rho_\sigma)\, F_{\mathrm{erf}}(a_\sigma) \sum_{(i,j) \in \mathcal{P}_x} c_{x,ij}\, w_\sigma^i\, u_{x,\sigma}^j</latex></p>
 
@@ -363,7 +369,7 @@
 
 <p align="center"><latex>E_c^{\mathrm{mGGA}} = \sum_{\sigma \in \{\alpha,\beta\}} \int \mathrm{d}\mathbf{r}\; e_{c,\sigma}^{\mathrm{PW92,ss}}(\rho_\sigma) \sum_{(i,j) \in \mathcal{P}_{\mathrm{ss}}} c_{\mathrm{ss},ij}\, w_\sigma^i\, u_{\mathrm{ss},\sigma}^j \;+\; \int \mathrm{d}\mathbf{r}\; e_c^{\mathrm{PW92,os}}(\rho_\alpha,\rho_\beta) \sum_{(i,j) \in \mathcal{P}_{\mathrm{os}}} c_{\mathrm{os},ij}\, w_{\mathrm{os}}^i\, u_{\mathrm{os}}^j</latex></p>
 
-<p>所有展开严格截断至 <latex>i+j \le 2</latex> 且固定 <latex>c_{x,00} = 9/10</latex>（15 个半局域自由参数）。电荷依赖 DFT-D4 色散<latex>^{8}</latex> 固定 <latex>s_6 = s_9 = 1</latex>、<latex>a_1 = 9/20</latex> 与 <latex>a_2 = 9/2</latex>（仅拟合 <latex>s_8</latex>），单尺度 1-SRB 势采用 Pyykkö 共价半径 <latex>R_{0,A}</latex>（bohr，<latex>Z = 1\text{–}86</latex>）：<latex>^{34}</latex></p>
+<p>所有展开严格截断至 <latex>i+j \le 2</latex> 且固定 <latex>c_{x,00} = 9/10</latex>（15 个半局域自由参数）。电荷依赖 DFT-D4 色散<latex>^{8}</latex> 固定 <latex>s_6 = s_9 = 1</latex>、<latex>a_1 = 9/20</latex> 与 <latex>a_2 = 9/2</latex>（仅拟合 <latex>s_8</latex>），单尺度 1-SRB 势采用 Pyykkö 共价半径 <latex>R_{0,A}</latex>（bohr，<latex>Z = 1\text{–}86</latex>）：<latex>^{33}</latex></p>
 
 <p align="center"><latex>E_{\mathrm{disp}}^{\mathrm{D4}} = -\sum_{A&lt;B}\left[ s_6 \frac{C_6^{AB}(q_A, q_B)}{R_{AB}^6 + f_{\mathrm{BJ}}(R_{AB}; a_1, a_2)^6} + s_8 \frac{C_8^{AB}(q_A, q_B)}{R_{AB}^8 + f_{\mathrm{BJ}}(R_{AB}; a_1, a_2)^8} \right] + s_9 E_{\mathrm{ATM}}^{(3)}</latex></p>
 
@@ -373,9 +379,9 @@
 
 <h3>4.2 零泄露数据集划分与 GQC-Rxn-CC300 构建</h3>
 
-<p>核心主族数据集包含 2,997 个独立物种与 2,291 个反应，取自 BH9、<latex>^{9}</latex> 6 个 GMTKN55 反应能垒子集<latex>^{10}</latex> 以及 4 个热化学/非共价锚定集（W4-17、<latex>^{25}</latex> S66x8、<latex>^{35}</latex> RSE43 与 SIE4x4）。所有反应严格按原子映射的反应中心成断键拓扑与底物骨架分组，确保正逆反应、IRC 路径帧及自旋态变体绝不跨越训练、验证与盲测划分。BH9 中 60% 的反应家族（518 个能垒、259 个反应能）与全部 6 个 GMTKN55 反应能垒子集（167 个能垒）作为单次解封的密封盲测集锁定。闭壳层反应采用 RKS，自由基/均裂路径采用 UKS，并始终分开报告精度与收敛率。</p>
+<p>核心主族数据集包含 2,997 个独立物种与 2,291 个反应，取自 BH9、<latex>^{9}</latex> 6 个 GMTKN55 反应能垒子集<latex>^{10}</latex> 以及 4 个热化学/非共价锚定集（W4-17、<latex>^{25}</latex> S66x8、<latex>^{34}</latex> RSE43 与 SIE4x4）。所有反应严格按原子映射的反应中心成断键拓扑与底物骨架分组，确保正逆反应、IRC 路径帧及自旋态变体绝不跨越训练、验证与盲测划分。BH9 中 60% 的反应家族（518 个能垒、259 个反应能）与全部 6 个 GMTKN55 反应能垒子集（167 个能垒）作为单次解封的密封盲测集锁定。闭壳层反应采用 RKS，自由基/均裂路径采用 UKS，并始终分开报告精度与收敛率。</p>
 
-<p>GQC-Rxn-CC300 从 Transition1x<latex>^{40}</latex> 抽样 300 条 C₁–C₇ 有机反应路径，每条采样 5 个 IRC 关键帧（R、pre-TS、TS、post-TS、P；1,500/1,500 帧全部收敛），通过 cc-pVDZ/cc-pVTZ 两点 Helgaker 外推<latex>^{36}</latex> 在 DF-CCSD(T)/CBS(D,T) 水平计算总能量与完整解析笛卡尔核受力，并按反应标识严格划分为互不重叠的训练集（690 帧）、验证集（395 帧）与留出测试集（415 帧，83 条未见路径）。</p>
+<p>GQC-Rxn-CC300 从 Transition1x<latex>^{39}</latex> 抽样 300 条 C₁–C₇ 有机反应路径，每条采样 5 个 IRC 关键帧（R、pre-TS、TS、post-TS、P；1,500/1,500 帧全部收敛），通过 cc-pVDZ/cc-pVTZ 两点 Helgaker 外推<latex>^{35}</latex> 在 DF-CCSD(T)/CBS(D,T) 水平计算总能量与完整解析笛卡尔核受力，并按反应标识严格划分为互不重叠的训练集（690 帧）、验证集（395 帧）与留出测试集（415 帧，83 条未见路径）。</p>
 
 <h3>4.3 两步参数化与 Hessian 白化隐式伴随精修</h3>
 
@@ -383,13 +389,13 @@
 
 <p align="center"><latex>\mathcal{L}(\boldsymbol{\theta}) = \mathcal{L}_E^{\mathrm{rxn}}(\boldsymbol{\theta}) + \lambda_F \mathcal{L}_F^{\mathrm{CC300}}(\boldsymbol{\theta}) + \lambda_{\mathrm{eq}} \mathcal{L}_F^{\mathrm{W4\text{-}17\text{-}eq}}(\boldsymbol{\theta}) + \mathcal{R}_{\mathrm{box}}(\boldsymbol{\theta})</latex></p>
 
-<p>自洽核受力对参数的灵敏度由方向包络隐式伴随微分计算，<latex>^{37}</latex> 并在 Cholesky Hessian 白化坐标 <latex>\mathbf{z} = L^\top (\boldsymbol{\theta} - \boldsymbol{\theta}_0)</latex> 中开展优化，将曲率条件数由 <latex>\sim 10^6</latex> 压缩至 <latex>\sim 1</latex>。</p>
+<p>自洽核受力对参数的灵敏度由方向包络隐式伴随微分计算，<latex>^{36}</latex> 并在 Cholesky Hessian 白化坐标 <latex>\mathbf{z} = L^\top (\boldsymbol{\theta} - \boldsymbol{\theta}_0)</latex> 中开展优化，将曲率条件数由 <latex>\sim 10^6</latex> 压缩至 <latex>\sim 1</latex>。</p>
 
 <h3>4.4 参考计算、外部基准与真实机理评测协议</h3>
 
-<p>全部 DFT、紧束缚与 AI/ML 基线（GFN2-xTB、g-xTB v2.0.1、Amesp 2.1 aTB、r²SCAN-3c、ωB97X-3c、配零阻尼 D3(0) 的 M06-2X[-D3(0)]/def2-TZVP、ωB97M-V/def2-TZVPD、AIMNet2、AIMNet2-NSE、AIMNet2-rxn、MACE-OMOL-0 超大版以及经 CPU/GPU 一致性验证至 <latex>3.6 \times 10^{-8}\ E_\mathrm{h}</latex> 的微软 Skala-1.1/def2-TZVP）均在完全一致的构型、电荷与自旋多重度下评测。所有外部基准——W4-17-val（58 分子）、全周期表 H–Rn GMTKN55（54 子集、1,475 反应、2,442 物种）、CYCLO70（250 个有效闭壳物种）、L7（7 个大复合物，最高 112 原子）、<latex>^{38}</latex> MOR41（41 反应）、<latex>^{26}</latex> MOBH28（56 催化能垒）<latex>^{27}</latex> 及 ROST61（61 开壳反应）<latex>^{28}</latex>——均严格在不改动任何参数的前提下完成。</p>
+<p>全部 DFT、紧束缚与 AI/ML 基线（GFN2-xTB、g-xTB v2.0.1、Amesp 2.1 aTB、r²SCAN-3c、ωB97X-3c、配零阻尼 D3(0) 的 M06-2X[-D3(0)]/def2-TZVP、ωB97M-V/def2-TZVPD、AIMNet2、AIMNet2-NSE、AIMNet2-rxn、MACE-OMOL-0 超大版以及经 CPU/GPU 一致性验证至 <latex>3.6 \times 10^{-8}\ E_\mathrm{h}</latex> 的微软 Skala-1.1/def2-TZVP）均在完全一致的构型、电荷与自旋多重度下评测。所有外部基准——W4-17-val（58 分子）、全周期表 H–Rn GMTKN55（54 子集、1,475 反应、2,442 物种）、CYCLO70（250 个有效闭壳物种）、L7（7 个大复合物，最高 112 原子）、<latex>^{37}</latex> MOR41（41 反应）、<latex>^{26}</latex> MOBH28（56 催化能垒）<latex>^{27}</latex> 及 ROST61（61 开壳反应）<latex>^{28}</latex>——均严格在不改动任何参数的前提下完成。</p>
 
-<p>在案例 A 中，取自 Sigman 不对称镍催化基准集<latex>^{29}</latex> 的全部 9 对立体决定性 Ni(III) 还原消除非对映过渡态（TSRE_R 与 TSRE_S，78–132 原子，中性双重态）均在显式 UKS 与能级移位 DIIS 稳定化下计算。在案例 B 中，SpnF 双模态环化过渡态（C₁₄H₂₀，34 原子）<latex>^{30}</latex> 针对每种方法（aTB、MACE-OMOL-0、GQC-Rxn-3c）独立经 Bofill 更新的 P-RFO 优化并由精确中心差分笛卡尔 Hessian 验证唯一虚频，随后进行 298.15 K 准经典简正模式采样（谐振零点能加 Boltzmann 热激发与反应坐标动量）及双向 Velocity-Verlet 积分（<latex>\Delta t = 1.0\ \mathrm{fs}</latex>），按成键阈值（<latex>d_{4-5}, d_{4+2}, d_{6+4} &lt; 1.65\ \text{\AA}</latex>）判定有效 [4+2]、[6+4] 与回穿轨迹。由于 GQC-Rxn-3c 采用标准 Kohn–Sham 密度泛函叠加解析 D4 与 1-SRB 项，它可即插即用集成至标准 PySCF/GPU4PySCF 及连续介质隐式溶剂模型（ddCOSMO 与 C-PCM；在液态水 <latex>\varepsilon = 78.355</latex> 下实测溶剂化能 <latex>\Delta G_{\mathrm{solv}} = -4.74\ \mathrm{kcal\ mol}^{-1}</latex>，解析力相对有限差分精度达 <latex>2.60 \times 10^{-8}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>；补充说明 1）。全部 GPU 计时均在单张 NVIDIA GeForce RTX 5090 FP64 下实测。</p>
+<p>在不对称镍催化压力测试中，取自 Gallarati、Doyle 与 Sigman 基准集<latex>^{29}</latex> 的全部 9 对立体决定性 Ni(III) 还原消除非对映过渡态（TSRE_R 与 TSRE_S，78–132 原子，中性双重态）均在显式 UKS 与能级移位 DIIS 稳定化下计算。由于 GQC-Rxn-3c 采用标准 Kohn–Sham 密度泛函叠加解析 D4 与 1-SRB 项，它可即插即用集成至标准 PySCF/GPU4PySCF 及连续介质隐式溶剂模型（ddCOSMO 与 C-PCM；在液态水 <latex>\varepsilon = 78.355</latex> 下实测溶剂化能 <latex>\Delta G_{\mathrm{solv}} = -4.74\ \mathrm{kcal\ mol}^{-1}</latex>，解析力相对有限差分精度达 <latex>2.60 \times 10^{-8}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>；补充说明 1）。全部 GPU 计时均在单张 NVIDIA GeForce RTX 5090 FP64 下实测。</p>
 
 <hr/>
 
@@ -430,17 +436,16 @@
 27. Iron, M. A. &amp; Janes, T. Evaluating transition metal barrier heights with the latest density functional theory exchange–correlation functionals: the MOBH35 benchmark database. <em>J. Phys. Chem. A</em> <b>123</b>, 3761–3781 (2019).<br/>
 28. Maurer, L. R., Bursch, M., Grimme, S. &amp; Hansen, A. Assessing density functional theory for chemically relevant open-shell transition metal reactions (ROST61). <em>J. Chem. Theory Comput.</em> <b>17</b>, 6134–6151 (2021).<br/>
 29. Gallarati, S., Bucci, E. M., Doyle, A. G. &amp; Sigman, M. S. Transferable enantioselectivity models from sparse data. <em>Nature</em> <b>651</b>, 637–646 (2026). https://doi.org/10.1038/s41586-026-10239-7<br/>
-30. Patel, A. et al. Dynamically complex [6+4] and [4+2] cycloadditions in the biosynthesis of spinosyn A. <em>J. Am. Chem. Soc.</em> <b>138</b>, 3631–3634 (2016).<br/>
-31. Mardirossian, N. &amp; Head-Gordon, M. Mapping the genome of meta-generalized gradient approximation density functionals: the search for B97M-V. <em>J. Chem. Phys.</em> <b>142</b>, 074111 (2015).<br/>
-32. Gill, P. M. W., Adamson, R. D. &amp; Pople, J. A. Coulomb-attenuated exchange energy density functionals. <em>Mol. Phys.</em> <b>88</b>, 1005–1009 (1996).<br/>
-33. Toulouse, J., Colonna, F. &amp; Savin, A. Long-range–short-range separation of the electron–electron interaction in density-functional theory. <em>Phys. Rev. A</em> <b>70</b>, 062505 (2004).<br/>
-34. Pyykkö, P. &amp; Atsumi, M. Molecular single-bond covalent radii for elements 1–118. <em>Chem. Eur. J.</em> <b>15</b>, 186–197 (2009).<br/>
-35. Řezáč, J., Riley, K. E. &amp; Hobza, P. S66: a well-balanced database of benchmark interaction energies relevant to biomolecular structures. <em>J. Chem. Theory Comput.</em> <b>7</b>, 2427–2438 (2011).<br/>
-36. Helgaker, T., Klopper, W., Koch, H. &amp; Noga, J. Basis-set convergence of correlated calculations on water. <em>J. Chem. Phys.</em> <b>106</b>, 9639–9646 (1997).<br/>
-37. Kasim, M. F. &amp; Vinko, S. M. Learning the exchange-correlation functional from nature with fully differentiable density functional theory. <em>Phys. Rev. Lett.</em> <b>127</b>, 126403 (2021).<br/>
-38. Sedlak, R. et al. Accuracy of quantum chemical methods for large noncovalent complexes. <em>J. Chem. Theory Comput.</em> <b>9</b>, 3364–3374 (2013).<br/>
-39. Zheng, J., Xu, X. &amp; Truhlar, D. G. Minimally augmented Karlsruhe basis sets. <em>Theor. Chem. Acc.</em> <b>128</b>, 295–305 (2011).<br/>
-40. Schreiner, M., Bhowmik, A., Vegge, T., Busk, J. &amp; Winther, O. Transition1x—a dataset for building generalizable reactive machine learning potentials. <em>Sci. Data</em> <b>9</b>, 779 (2022).</p>
+30. Mardirossian, N. &amp; Head-Gordon, M. Mapping the genome of meta-generalized gradient approximation density functionals: the search for B97M-V. <em>J. Chem. Phys.</em> <b>142</b>, 074111 (2015).<br/>
+31. Gill, P. M. W., Adamson, R. D. &amp; Pople, J. A. Coulomb-attenuated exchange energy density functionals. <em>Mol. Phys.</em> <b>88</b>, 1005–1009 (1996).<br/>
+32. Toulouse, J., Colonna, F. &amp; Savin, A. Long-range–short-range separation of the electron–electron interaction in density-functional theory. <em>Phys. Rev. A</em> <b>70</b>, 062505 (2004).<br/>
+33. Pyykkö, P. &amp; Atsumi, M. Molecular single-bond covalent radii for elements 1–118. <em>Chem. Eur. J.</em> <b>15</b>, 186–197 (2009).<br/>
+34. Řezáč, J., Riley, K. E. &amp; Hobza, P. S66: a well-balanced database of benchmark interaction energies relevant to biomolecular structures. <em>J. Chem. Theory Comput.</em> <b>7</b>, 2427–2438 (2011).<br/>
+35. Helgaker, T., Klopper, W., Koch, H. &amp; Noga, J. Basis-set convergence of correlated calculations on water. <em>J. Chem. Phys.</em> <b>106</b>, 9639–9646 (1997).<br/>
+36. Kasim, M. F. &amp; Vinko, S. M. Learning the exchange-correlation functional from nature with fully differentiable density functional theory. <em>Phys. Rev. Lett.</em> <b>127</b>, 126403 (2021).<br/>
+37. Sedlak, R. et al. Accuracy of quantum chemical methods for large noncovalent complexes. <em>J. Chem. Theory Comput.</em> <b>9</b>, 3364–3374 (2013).<br/>
+38. Zheng, J., Xu, X. &amp; Truhlar, D. G. Minimally augmented Karlsruhe basis sets. <em>Theor. Chem. Acc.</em> <b>128</b>, 295–305 (2011).<br/>
+39. Schreiner, M., Bhowmik, A., Vegge, T., Busk, J. &amp; Winther, O. Transition1x—a dataset for building generalizable reactive machine learning potentials. <em>Sci. Data</em> <b>9</b>, 779 (2022).</p>
 
 <hr/>
 

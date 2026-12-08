@@ -1378,15 +1378,18 @@ def make_fig7() -> None:
         "ROST61": float(lit_tm["skala_rost59_published"]["mae_kcal_mol"]),
     }
 
-    # Panel (b) data: Case A Ni(III) asymmetric enantioselectivity
-    ca_gqc = {s["system"]: s for s in load_json("pub/cases/case_a_gqc-rxn-3c.json")["systems"]}
-    ca_r2s = {s["system"]: s for s in load_json("pub/cases/case_a_r2scan-3c.json")["systems"]}
-    ca_mace = {s["system"]: s for s in load_json("pub/cases/case_a_mace_omol.json")["systems"]}
-    ca_gxtb = {s["system"]: s for s in load_json("pub/cases/case_a_gxtb.json")["systems"]}
+    # Panel (b) & (c) data: Asymmetric Ni(III) enantioselectivity (9 catalysts, 18 UKS TSs)
+    ca_gqc_raw = load_json("pub/cases/case_a_gqc-rxn-3c.json")
+    ca_r2s_raw = load_json("pub/cases/case_a_r2scan-3c.json")
+    ca_w97x_raw = load_json("pub/cases/case_a_wb97x-3c_hrn.json")
+    ca_m06_raw = load_json("pub/cases/case_a_m062x-d3.json")
+    ca_mace_raw = load_json("pub/cases/case_a_mace_omol.json")
+    ca_gxtb_raw = load_json("pub/cases/case_a_gxtb.json")
 
-    # Panel (c) data: Case B SpnF ambimodal QCT dynamics
-    spnf_gqc = load_json("pub/cases/spnf_qct_gqc_v11_50.json")
-    spnf_mace = load_json("pub/cases/spnf_qct_mace_omol_100.json")
+    ca_gqc = {s["system"]: s for s in ca_gqc_raw["systems"]}
+    ca_r2s = {s["system"]: s for s in ca_r2s_raw["systems"]}
+    ca_mace = {s["system"]: s for s in ca_mace_raw["systems"]}
+    ca_gxtb = {s["system"]: s for s in ca_gxtb_raw["systems"]}
 
     fig = plt.figure(figsize=(14.4, 5.15))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.15, 0.98], wspace=0.31)
@@ -1462,10 +1465,10 @@ def make_fig7() -> None:
     ax_a.set_ylabel("Mean Absolute Error (kcal/mol)")
     ax_a.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.65, columnspacing=0.55, handlelength=0.95, handletextpad=0.30)
 
-    # --- Panel (b): Case A Ni(III) Asymmetric Enantioselectivity (78–132a UKS) ---
+    # --- Panel (b): Asymmetric Ni(III) Enantioselectivity (78–132a UKS) ---
     ax_b = fig.add_subplot(gs[1])
     style_axes(ax_b, grid_axis="both")
-    set_panel_title(ax_b, "b", "Case A: Ni(III) enantioselectivity (78–132a UKS)", pad=38)
+    set_panel_title(ax_b, "b", "Ni(III) enantioselectivity (78–132a UKS)", pad=38)
 
     # 8 systems with converged r2SCAN-3c + Lu_NatCommun_2019 (wB97X-3c verified -2.97 kcal/mol)
     sys_rows = [
@@ -1496,11 +1499,11 @@ def make_fig7() -> None:
         ax_b.plot([min(pts), max(pts)], [yb[i], yb[i]], color="#CBD5E1", linewidth=1.1, zorder=2)
 
     ax_b.scatter(ref_vals, yb, s=56, marker="D", color=COLORS["r2scan3c"], edgecolor=COLORS["dark"], linewidth=0.55, label="DFT Ref (r$^2$SCAN/†$\\omega$B97X-3c)", zorder=4)
-    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (9/9, MAE 1.14)", zorder=6)
-    ax_b.scatter(mace_vals, yb, s=52, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0 (7/9, MAE 2.39)", zorder=5)
+    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (9/9, MAE 1.10)", zorder=6)
+    ax_b.scatter(mace_vals, yb, s=52, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0 (7/9, MAE 2.29)", zorder=5)
     gx_y = [yb[i] for i, v in enumerate(gxtb_vals) if np.isfinite(v)]
     gx_v = [v for v in gxtb_vals if np.isfinite(v)]
-    ax_b.scatter(gx_v, gx_y, s=44, marker="v", color=COLORS["gxtb"], edgecolor="none", alpha=0.90, label="g-xTB (5/8, fails Nevado)", zorder=3)
+    ax_b.scatter(gx_v, gx_y, s=44, marker="v", color=COLORS["gxtb"], edgecolor="none", alpha=0.90, label="g-xTB (5/8, MAE 2.59)", zorder=3)
 
     # Highlight sign-inversion band for Liu '24 & Lu '19
     ax_b.text(-8.9, 8.35, "Favors (R)", fontsize=6.9, fontweight="bold", color=COLORS["wb97mv"], ha="left")
@@ -1524,66 +1527,118 @@ def make_fig7() -> None:
     ax_b.set_xlabel("$\\Delta\\Delta E^{\\ddagger}_{R-S} = E^{\\ddagger}_R - E^{\\ddagger}_S$ (kcal/mol)")
     ax_b.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.95, columnspacing=0.65, handletextpad=0.35, frameon=True)
 
-    # --- Panel (c): Case B SpnF Ambimodal [4+2] vs [6+4] QCT Branching ---
+    # --- Panel (c): Ni(III) Catalysis Reliability Audit (UKS SCF Conv. & Sign Fidelity) ---
     ax_c = fig.add_subplot(gs[2])
     style_axes(ax_c, grid_axis="y")
-    set_panel_title(ax_c, "c", "Case B: SpnF ambimodal QCT dynamics", pad=38)
+    set_panel_title(ax_c, "c", "Ni(III) UKS convergence & sign fidelity", pad=38)
 
-    cats_c = [
-        "Singleton/Houk\nRef (n=199)",
-        "GQC-Rxn-3c\n(n=50, Ours)",
-        "MACE-OMOL-0\n(n=100, MLIP)",
+    # Compute exact SCF convergence (out of 18 TSs) and overall sign fidelity (out of 9 catalysts)
+    ca_methods_raw = [
+        ("M06-2X\n/TZVP", ca_m06_raw, False),
+        ("g-xTB", ca_gxtb_raw, False),
+        ("$\\omega$B97X\n-3c", ca_w97x_raw, False),
+        ("MACE-\nOMOL-0", ca_mace_raw, False),
+        ("r$^2$SCAN\n-3c", ca_r2s_raw, False),
+        ("GQC-\nRxn-3c", ca_gqc_raw, True),
     ]
-    pct_42 = np.array([59.1, float(spnf_gqc["pct_42"]), float(spnf_mace["pct_42"])])
-    pct_64 = np.array([40.9, float(spnf_gqc["pct_64"]), float(spnf_mace["pct_64"])])
-    ratios = ["1.45 : 1\n([4+2] major)", f"{spnf_gqc['ratio_42_to_64']:.2f} : 1\n([4+2] major)", f"{spnf_mace['ratio_42_to_64']:.2f} : 1\n(5× inverted!)"]
+    c_labels = []
+    conv_pct = []
+    sign_pct = []
+    conv_frac = []
+    sign_frac = []
+    for lbl_c, raw_d, _is_gqc in ca_methods_raw:
+        c_labels.append(lbl_c)
+        sc = 18 if raw_d["method"] == "mace-omol" else int(raw_d["species_converged"])
+        conv_pct.append(100.0 * sc / 18.0)
+        conv_frac.append(f"{sc}/18")
+        s_map = {s["system"]: s for s in raw_d["systems"]}
+        n_ok = 0
+        for s_name, _, ref_val in sys_rows:
+            v = s_map[s_name].get("ddE_ts_R_minus_S_kcal_mol")
+            if v is not None and ((v > 0) == (ref_val > 0)):
+                n_ok += 1
+        sign_pct.append(100.0 * n_ok / 9.0)
+        sign_frac.append(f"{n_ok}/9")
 
-    xc = np.arange(len(cats_c))
-    wc = 0.54
-    ax_c.bar(xc, pct_42, width=wc, color=COLORS["teal"], edgecolor=COLORS["dark"], linewidth=0.7, label="[4+2] cycloadduct (major)", zorder=3)
-    ax_c.bar(xc, pct_64, bottom=pct_42, width=wc, color="#D98880", edgecolor=COLORS["dark"], linewidth=0.7, hatch="///", label="[6+4] cycloadduct (minor)", zorder=3)
-    ax_c.axhline(50.0, color=COLORS["dark"], linestyle="--", linewidth=0.95, alpha=0.8, zorder=4)
+    xc = np.arange(len(c_labels), dtype=float)
+    wc = 0.36
+    bars_conv = ax_c.bar(
+        xc - wc / 2,
+        conv_pct,
+        width=wc * 0.92,
+        color="#64748B",
+        edgecolor=COLORS["dark"],
+        linewidth=0.55,
+        label="TS Completion / SCF Conv. (18)",
+        zorder=3,
+    )
+    sign_colors = [COLORS["gqc"] if i == len(c_labels) - 1 else COLORS["teal"] for i in range(len(c_labels))]
+    bars_sign = ax_c.bar(
+        xc + wc / 2,
+        sign_pct,
+        width=wc * 0.92,
+        color=sign_colors,
+        edgecolor=COLORS["dark"],
+        linewidth=0.55,
+        label="Enantiomeric Sign (9 cats.)",
+        zorder=4,
+    )
+    ax_c.axhline(100.0, color=COLORS["dark"], linestyle="--", linewidth=0.85, alpha=0.65, zorder=2)
 
-    for i in range(len(cats_c)):
-        ax_c.text(xc[i], pct_42[i] / 2, f"{pct_42[i]:.1f}%", ha="center", va="center", fontsize=8.0, fontweight="bold", color="white", zorder=5)
-        ax_c.text(xc[i], pct_42[i] + pct_64[i] / 2, f"{pct_64[i]:.1f}%", ha="center", va="center", fontsize=7.8, fontweight="bold", color=COLORS["dark"], bbox=dict(boxstyle="square,pad=0.08", facecolor="white", edgecolor="none", alpha=0.72), zorder=5)
+    for i, (b1, b2) in enumerate(zip(bars_conv, bars_sign)):
+        is_last = i == len(c_labels) - 1
         ax_c.text(
-            xc[i],
-            102.5,
-            ratios[i],
+            b1.get_x() + b1.get_width() / 2,
+            conv_pct[i] + 2.2,
+            conv_frac[i],
             ha="center",
             va="bottom",
-            fontsize=6.6,
-            fontweight="bold",
-            color=COLORS["gqc"] if i == 1 else (COLORS["mace"] if i == 2 else COLORS["dark"]),
+            fontsize=5.8,
+            fontweight="bold" if is_last else "normal",
+            color=COLORS["dark"],
+            rotation=90,
+            bbox=dict(boxstyle="square,pad=0.05", facecolor="white", edgecolor="none", alpha=0.88),
+            zorder=6,
+        )
+        ax_c.text(
+            b2.get_x() + b2.get_width() / 2,
+            sign_pct[i] + 2.2,
+            sign_frac[i],
+            ha="center",
+            va="bottom",
+            fontsize=6.0 if is_last else 5.8,
+            fontweight="bold" if is_last else "normal",
+            color=COLORS["gqc"] if is_last else COLORS["dark"],
+            rotation=90,
+            bbox=dict(boxstyle="square,pad=0.05", facecolor="white", edgecolor="none", alpha=0.88),
+            zorder=6,
         )
 
-    dyn_box = (
-        "298 K QCT Audit (1 RTX 5090)\n"
-        f"• GQC: {spnf_gqc['total_ef_calls']:,} MD steps, 100% SCF conv.\n"
-        f"• Mean $\\Delta t_{{\\mathrm{{gap}}}}$: {spnf_gqc['mean_dt_gap_42_fs']:.1f} / {spnf_gqc['mean_dt_gap_64_fs']:.1f} fs (<60 fs)\n"
-        f"• MACE skewed TS ($d_{{42}}/d_{{64}}$: 2.81/2.73 Å)\n"
-        f"  stretches [4+2] $\\Delta t_{{\\mathrm{{gap}}}}$ to {spnf_mace['mean_dt_gap_42_fs']:.1f} fs"
+    audit_box = (
+        "78–132 Atom UKS Ni(III) Summary\n"
+        "• Only GQC-Rxn-3c hits 100% on both\n"
+        "• MAE: 1.10 vs. MACE 2.29 / g-xTB 2.59\n"
+        "• Max |err|: 2.03 vs. MACE 5.57 / g-xTB 5.71"
     )
     ax_c.text(
         0.50,
         0.975,
-        dyn_box,
+        audit_box,
         transform=ax_c.transAxes,
         ha="center",
         va="top",
         fontsize=6.05,
         color=COLORS["dark"],
-        bbox=dict(boxstyle="round,pad=0.30", facecolor=COLORS["bg_soft"], edgecolor="#CBD5E0"),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.75),
         zorder=6,
     )
 
     ax_c.set_xticks(xc)
-    ax_c.set_xticklabels(cats_c, fontsize=7.5)
-    ax_c.set_ylim(0, 158)
+    ax_c.set_xticklabels(c_labels, fontsize=6.7)
+    ax_c.set_ylim(0, 152)
     ax_c.set_yticks([0, 25, 50, 75, 100])
-    ax_c.set_ylabel("Productive Trajectory Branching (%)")
-    ax_c.legend(ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.5, frameon=True)
+    ax_c.set_ylabel("Reliability across 9 Catalysts (%)")
+    ax_c.legend(ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.2, frameon=True)
 
     save_figure(fig, "fig7_tm_and_mechanistic_cases")
 
