@@ -82,7 +82,7 @@ def make_nat_fig1() -> None:
     ax_a.set_xlim(0, 10)
     ax_a.set_ylim(0, 10)
     ax_a.axis("off")
-    panel_title(ax_a, "a", "Human-steered theory discovery", pad=12)
+    panel_title(ax_a, "a", "Autonomous theory discovery", pad=12)
 
     def card(x: float, y: float, w: float, h: float, acc: str, fc: str, ec: str | None = None, lw: float = 1.05, bar_h: float = 0.20) -> None:
         p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.0,rounding_size=0.22",
@@ -101,10 +101,10 @@ def make_nat_fig1() -> None:
                             linewidth=lw, linestyle=ls, color=col, zorder=6)
         ax_a.add_patch(a)
 
-    # Top sleek pill: Human Chemist
+    # Top sleek pill: Open Scientific Objective
     card(0.4, 8.30, 9.2, 1.38, acc=COLORS["purple"], fc="#FAF5FF", bar_h=0.18)
-    ax_a.text(5.0, 9.24, "Human Chemist", ha="center", va="top", fontsize=8.0, fontweight="bold", color=COLORS["purple"], zorder=4)
-    ax_a.text(5.0, 8.72, "Problem scope  •  Benchmark rigor  •  Blind-test lock", ha="center", va="top", fontsize=6.4, color=COLORS["dark"], zorder=4)
+    ax_a.text(5.0, 9.24, "Open Scientific Objective", ha="center", va="top", fontsize=8.0, fontweight="bold", color=COLORS["purple"], zorder=4)
+    ax_a.text(5.0, 8.72, "Reactivity-focused DFT  •  Exact rationals  •  Blind lock", ha="center", va="top", fontsize=6.4, color=COLORS["dark"], zorder=4)
 
     # Center dashed frame: Minimalist 4-node Closed Loop
     loop_frame = FancyBboxPatch((0.4, 2.35), 9.2, 5.25, boxstyle="round,pad=0.0,rounding_size=0.26",
