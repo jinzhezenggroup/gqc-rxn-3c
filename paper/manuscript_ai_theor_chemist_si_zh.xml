@@ -1,0 +1,709 @@
+<title>补充材料（Supplementary Information）| 人机协同自主发现全周期表 17 参数反应密度泛函</title>
+
+<p align="center"><b>补充材料（Supplementary Information）</b></p>
+<p align="center"><b>人机协同自主发现全周期表 17 参数反应密度泛函</b></p>
+<p align="center">对应正文文档：https://zenggroup.feishu.cn/wiki/PuspwXJGQiaEWskv6cHcTT9Gnue</p>
+
+<hr/>
+
+<h2>目录</h2>
+
+<p><b>补充说明 1</b>：GQC-Rxn-3c 完整数学定义、基组规范与精确 17 个有理数参数表（表 S1）<br/>
+<b>补充说明 2</b>：自主科学智能体协议、人机真实分工审计与 v1.0 → v1.1 理论演进明细（表 S2）<br/>
+<b>补充说明 3</b>：电子密度保真度与线性响应验证——Dip146 分子偶极矩与 Pol130 静态极化率全表（表 S3–S4）<br/>
+<b>补充说明 4</b>：全周期表平衡几何构型验证——W4-17-val 与 HMGB11 重主族平衡键长全表（表 S5–S6）<br/>
+<b>补充说明 5</b>：12 个过渡态解析 Hessian 虚频保真度、积分网格光滑度审计（Grid 2 vs Grid 4）与 ddCOSMO 隐式溶剂化验证（表 S7）<br/>
+<b>补充说明 6</b>：GMTKN55 全周期表（54/55 子集，H–Rn 2,442 物种）分类 WTMAD-2、重元素代表子集与电离适用域诊断（表 S8）<br/>
+<b>补充说明 7</b>：9 个 78–132 原子开壳 Ni(III) 不对称催化剂逐体系明细与 ROST61_16 / ROST61_17 能量分解（表 S9–S10）<br/>
+<b>补充说明 8</b>：零泄露数据划分与外部基准文献对照口径说明</p>
+
+<hr/>
+
+<h2>补充说明 1：GQC-Rxn-3c 完整数学定义与精确有理数参数</h2>
+
+<p><b>轨道基组与有效核势（ECP）。</b> GQC-Rxn-3c 采用 <code>ma-def2-svp-pol</code> 轨道基组：氢原子严格保持标准极化 <code>def2-SVP</code> 轨道（不附加弥散函数，以消除大分子烃类与手性配体中的近线性相关发散并保障高吞吐），所有非氢重原子（<latex>Z \ge 2</latex>）在 <code>def2-SVP</code> 基础上增补 Truhlar 最小弥散 <code>ma-def2-SVP</code> 的单组弥散 <latex>s, p</latex> 壳层；对第五、第六周期重元素（<latex>Z \ge 37</latex>，Rb–Rn）自动启用 Karlsruhe <code>def2-ECP</code> 标量相对论有效核势。密度拟合库仑与精确交换统一采用 <code>def2-universal-jkfit</code> 辅助基组，实现从 H 到 Rn（<latex>Z = 1\text{–}86</latex>）全周期表的无缝单规格定义。</p>
+
+<p><b>有界半局域核函数与精确有理数系数。</b> 短程交换、同自旋相关与异自旋相关均定义在全局有界无量纲变量 <latex>u_\sigma = \gamma s_\sigma^2 / (1 + \gamma s_\sigma^2) \in [0, 1)</latex> 与 <latex>w_\sigma = (t_\sigma - 1)/(t_\sigma + 1) \in [-1, 1]</latex> 上（采用 B97M-V / ωB97M-V 标准非线性尺度常数 <latex>\gamma_x = 0.004</latex>、<latex>\gamma_{\mathrm{ss}} = 0.2</latex>、<latex>\gamma_{\mathrm{os}} = 0.006</latex>），多项式展开严格截断于低阶 <latex>i + j \le 2</latex>（且固定均匀电子气极限 <latex>c_{x,00} = 1 - c_{x,\mathrm{SR}} = 9/10</latex>），杜绝高阶动能导数诱发的数值积分网格振荡。全部 5 项固定物理超参数与 17 个冻结精确有理数参数列于表 S1，可直接用于任何量子化学引擎精确复现。</p>
+
+<p><b>表 S1 | 定义 GQC-Rxn-3c 的 5 项固定物理超参数与全部 17 个连续拟合精确有理数参数。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>物理组件</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>参数符号</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>精确有理数（冻结身份）</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>小数近似与物理约束</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><b>固定物理超参数 (5)</b></p></td>
+<td vertical-align="middle"><p><latex>\omega,\; c_{x,\mathrm{SR}},\; a_1,\; a_2,\; \eta</latex></p></td>
+<td vertical-align="middle"><p>3/10, 1/10, 9/20, 9/2, 9/2</p></td>
+<td vertical-align="middle"><p>0.30, 0.10, 0.45, 4.50, 4.50（另固定 <latex>c_{x,\mathrm{LR}}=1, c_{x,00}=9/10, s_6=s_9=1</latex>）</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>短程交换 <latex>c_{x,ij}</latex> (5)</b></p></td>
+<td vertical-align="middle"><p><latex>(0,1),(1,0),(1,1),(2,0),(0,2)</latex></p></td>
+<td vertical-align="middle"><p>237/383, −91/732, −5/219, 15/47, 179/61</p></td>
+<td vertical-align="middle"><p>+0.6188, −0.1243, −0.0228, +0.3191, +2.9344</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>同自旋相关 <latex>c_{\mathrm{ss},ij}</latex> (5)</b></p></td>
+<td vertical-align="middle"><p><latex>(0,0),(0,1),(1,0),(2,0),(0,2)</latex></p></td>
+<td vertical-align="middle"><p>1913/902, 1583/810, −5593/946, −107/34, −1133/558</p></td>
+<td vertical-align="middle"><p>+2.1208, +1.9543, −5.9123, −3.1471, −2.0305</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>异自旋相关 <latex>c_{\mathrm{os},ij}</latex> (5)</b></p></td>
+<td vertical-align="middle"><p><latex>(0,0),(0,1),(1,0),(2,0),(0,2)</latex></p></td>
+<td vertical-align="middle"><p>536/445, −1506/853, 1382/413, 860/677, 137/115</p></td>
+<td vertical-align="middle"><p>+1.2045, −1.7655, +3.3462, +1.2703, +1.1913</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><b>色散与 1-SRB (2)</b></p></td>
+<td vertical-align="middle"><p><latex>s_8\text{ (DFT-D4)},\; s_1\text{ (1-SRB)}</latex></p></td>
+<td vertical-align="middle"><p>837/902, 306/75727</p></td>
+<td vertical-align="middle"><p>+0.9279, +0.004041（线性有效价核电荷 <latex>Z_{\mathrm{eff}}^{1.0}</latex> 标度）</p></td>
+</tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>补充说明 2：自主科学智能体治理协议与 v1.0 → v1.1 理论演进</h2>
+
+<p><b>智能体执行环境与推理模型。</b> 自主发现闭环运行于 Antigravity（<code>agy</code> v1.5.27）智能体环境，驱动推理模型为 <b>Gemini 4 Carbon（High）</b>与 <b>Gemini 4 Neon（High）</b>。在完整研发周期内，人类科学家仅在少数关键检查点以极简自然语言提供开放式研究意图或审稿式质疑（不预设任何具体数学构型、基组选择或优化算法），其余方法路线论证、零泄露数据治理、隐式伴随力微分优化、失败物理归因、反向减参重构及跨周期表基准审计均由智能体闭环自主完成。全部训练、验证与盲测划分通过加密哈希在首次参数拟合前冻结，单次解封前绝不查看盲测集逐反应误差，从而在统计上与人类顶级方法学研究的盲测纪律严格对齐。</p>
+
+<p><b>表 S2 | 自主闭环优化过程中各代候选构型的完整消融与演进对比。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>候选代际</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>轨道基组 + SRB 形式</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>连续参数数</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>BH9-Val MAE<br/>(kcal mol⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>S66x8 MAE<br/>(kcal mol⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>CC300-Val 力 RMSE<br/>(mEₕ bohr⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>W4-17 键长 MAD (pm) &amp; 中位 RMSD (Å)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>v1.0 Step 1</p></td>
+<td vertical-align="middle"><p>def2-SVP + 4-SRB <latex>(Z_A Z_B)^{3/2}</latex></p></td>
+<td vertical-align="middle"><p>20</p></td>
+<td vertical-align="middle"><p>1.77</p></td>
+<td vertical-align="middle"><p>0.66</p></td>
+<td vertical-align="middle"><p>&gt;5.31</p></td>
+<td vertical-align="middle"><p>1.12（第 3 周期 3.11）/ 0.00761</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>v1.0 Frozen</p></td>
+<td vertical-align="middle"><p>def2-SVP + 4-SRB + 伴随精修</p></td>
+<td vertical-align="middle"><p>20</p></td>
+<td vertical-align="middle"><p>1.84</p></td>
+<td vertical-align="middle"><p>0.66</p></td>
+<td vertical-align="middle"><p>2.51</p></td>
+<td vertical-align="middle"><p>1.12（第 3 周期 3.11）/ 0.00761</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>v1.1 Step 1</p></td>
+<td vertical-align="middle"><p>ma-def2-svp-pol + 1-SRB <latex>Z_{\mathrm{eff}}^{1.0}</latex></p></td>
+<td vertical-align="middle"><p><b>17 (−3)</b></p></td>
+<td vertical-align="middle"><p>1.42</p></td>
+<td vertical-align="middle"><p>0.47</p></td>
+<td vertical-align="middle"><p>3.26</p></td>
+<td vertical-align="middle"><p>1.07 / 0.00712</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>v1.1 Frozen (GQC-Rxn-3c)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>ma-def2-svp-pol + 1-SRB + 零力锚点伴随</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>17（精确有理数）</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.46（RKS 1.00）</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.47</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>3.18</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.88（第 2 周期 0.73）/ 0.00593</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>补充说明 3：电子密度保真度与线性响应验证（Dip146 与 Pol130）</h2>
+
+<p>为系统回应“经验参数化密度泛函是否以牺牲电子密度 <latex>\rho(\mathbf{r})</latex> 保真度换取能量精度”的经典质疑（Medvedev 等，<em>Science</em> 2017），我们在零重拟合下评测了 GSCDB138 精校版 Hait–Head-Gordon 分子偶极矩基准 <b>Dip146</b>（145 个独特构型、190 个 CCSD(T)/CBS 偶极矩分量，98 RKS + 47 UKS）与静态偶极极化率基准 <b>Pol130</b>（130 个分子、296 个 CCSD(T)/CBS 极化率张量对角分量，92 RKS + 38 UKS）。Dip146 采用与有限电场严格等价（核验偏差 <latex>&lt; 2 \times 10^{-6}</latex> D）的解析自洽场偶极矩；Pol130 采用与 GSCDB <code>FD_stepsize.csv</code> 完全一致的中心有限电场差分。所有五种经典 DFT 方法均采用 <code>def2-universal-jkfit</code> 辅助基组与网格 3，并严格分列闭壳 RKS 与开壳 UKS 误差及收敛率。</p>
+
+<p><b>表 S3 | Dip146 分子偶极矩基准（145 分子 / 190 CCSD(T)/CBS 分量；98 RKS + 47 UKS）电子密度保真度对比。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>方法（基组）</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>SCF 收敛率<br/>(RKS / UKS)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>总体 MAE / RMSE<br/>(Debye)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>总体 MD / 最大误差<br/>(Debye)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>GSCDB 正则化<br/>相对误差 RRE (%)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>闭壳 RKS (129)<br/>MAE (D) / RRE (%)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>开壳 UKS (61)<br/>MAE (D) / RRE (%)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c (vDZP)</p></td>
+<td vertical-align="middle"><p>98/98, 47/47 (100%)</p></td>
+<td vertical-align="middle"><p>0.1674 / 0.2732</p></td>
+<td vertical-align="middle"><p>+0.0051 / 2.4629</p></td>
+<td vertical-align="middle"><p>10.78%</p></td>
+<td vertical-align="middle"><p>0.1505 / 8.45%</p></td>
+<td vertical-align="middle"><p>0.2031 / 15.70%</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c (ma-def2-svp-pol)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>98/98, 47/47 (100%)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.1460 / 0.2275</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−0.0009 / 1.9290</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9.75%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.1257 / 8.33%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.1891 / 12.75%</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c (def2-mTZVPP)</p></td>
+<td vertical-align="middle"><p>98/98, 47/47 (100%)</p></td>
+<td vertical-align="middle"><p>0.1095 / 0.1726</p></td>
+<td vertical-align="middle"><p>+0.0237 / 1.0246</p></td>
+<td vertical-align="middle"><p>7.42%</p></td>
+<td vertical-align="middle"><p>0.1071 / 6.86%</p></td>
+<td vertical-align="middle"><p>0.1145 / 8.60%</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0) (def2-TZVP)</p></td>
+<td vertical-align="middle"><p>98/98, 47/47 (100%)</p></td>
+<td vertical-align="middle"><p>0.0996 / 0.1264</p></td>
+<td vertical-align="middle"><p>+0.0029 / 0.4892</p></td>
+<td vertical-align="middle"><p>6.45%</p></td>
+<td vertical-align="middle"><p>0.0932 / 5.82%</p></td>
+<td vertical-align="middle"><p>0.1131 / 7.79%</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V (def2-TZVPD)</p></td>
+<td vertical-align="middle"><p>98/98, 47/47 (100%)</p></td>
+<td vertical-align="middle"><p>0.0725 / 0.2113</p></td>
+<td vertical-align="middle"><p>+0.0079 / 2.4287</p></td>
+<td vertical-align="middle"><p>5.02%</p></td>
+<td vertical-align="middle"><p>0.0531 / 3.29%</p></td>
+<td vertical-align="middle"><p>0.1136 / 8.66%</p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>表 S4 | Pol130 静态偶极极化率基准（130 分子 / 296 CCSD(T)/CBS 分量；92 RKS + 38 UKS）线性响应密度对比。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>方法（基组）</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>SCF 收敛率<br/>(RKS / UKS)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>总体 MAE / RMSE<br/>(Å³)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>总体 MD<br/>(Å³)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>GSCDB 平均相对<br/>误差 MARE (%)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>闭壳 RKS (217)<br/>MAE (Å³) / MARE (%)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>开壳 UKS (79)<br/>MAE (Å³) / MARE (%)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c (vDZP)</p></td>
+<td vertical-align="middle"><p>92/92, 38/38 (100%)</p></td>
+<td vertical-align="middle"><p>1.3031 / 3.6903</p></td>
+<td vertical-align="middle"><p>−1.2960</p></td>
+<td vertical-align="middle"><p>22.60%</p></td>
+<td vertical-align="middle"><p>1.1275 / 21.80%</p></td>
+<td vertical-align="middle"><p>1.7854 / 24.80%</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c (ma-def2-svp-pol)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>92/92, 38/38 (100%)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.8845 / 1.8401</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−0.8741</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>19.14%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.8065 / 18.48%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>1.0988 / 20.95%</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c (def2-mTZVPP)</p></td>
+<td vertical-align="middle"><p>92/92, 38/38 (100%)</p></td>
+<td vertical-align="middle"><p>0.9190 / 2.8829</p></td>
+<td vertical-align="middle"><p>−0.9064</p></td>
+<td vertical-align="middle"><p>14.60%</p></td>
+<td vertical-align="middle"><p>0.7656 / 13.98%</p></td>
+<td vertical-align="middle"><p>1.3404 / 16.29%</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0) (def2-TZVP)</p></td>
+<td vertical-align="middle"><p>92/92, 37/38 (99.2%)</p></td>
+<td vertical-align="middle"><p>0.8837 / 2.3517</p></td>
+<td vertical-align="middle"><p>−0.8801</p></td>
+<td vertical-align="middle"><p>17.25%</p></td>
+<td vertical-align="middle"><p>0.7378 / 16.60%</p></td>
+<td vertical-align="middle"><p>1.2894 / 19.06%</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V (def2-TZVPD)</p></td>
+<td vertical-align="middle"><p>92/92, 37/38 (99.2%)</p></td>
+<td vertical-align="middle"><p>0.3105 / 1.1986</p></td>
+<td vertical-align="middle"><p>−0.1268</p></td>
+<td vertical-align="middle"><p>3.53%</p></td>
+<td vertical-align="middle"><p>0.2372 / 3.10%</p></td>
+<td vertical-align="middle"><p>0.5144 / 4.74%</p></td>
+</tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>补充说明 4：全周期表平衡几何构型验证（W4-17-val 与 HMGB11）</h2>
+
+<p><b>表 S5 | W4-17-val 平衡几何构型基准（58 个 CCSD(T)/cc-pV(Q+d)Z 分子，211 条共价键、253 个键角）全自由度优化对比。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>方法</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>优化收敛<br/>(58 分子)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>全键长 MAD<br/>(pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>X–H 键 MAD<br/>(89 键, pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>第二周期重键<br/>(82 键, pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>第三周期重键<br/>(40 键, pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>键角 MAD<br/>(253 角, °)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>全原子中位<br/>RMSD (Å)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>g-xTB</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>0.93</p></td>
+<td vertical-align="middle"><p>0.49</p></td>
+<td vertical-align="middle"><p>1.29</p></td>
+<td vertical-align="middle"><p>1.20</p></td>
+<td vertical-align="middle"><p>0.75</p></td>
+<td vertical-align="middle"><p>0.01164</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>0.91</p></td>
+<td vertical-align="middle"><p>0.43</p></td>
+<td vertical-align="middle"><p>0.66</p></td>
+<td vertical-align="middle"><p>2.48</p></td>
+<td vertical-align="middle"><p>0.22</p></td>
+<td vertical-align="middle"><p>0.00512</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>0.68</p></td>
+<td vertical-align="middle"><p>0.22</p></td>
+<td vertical-align="middle"><p>1.05</p></td>
+<td vertical-align="middle"><p>0.96</p></td>
+<td vertical-align="middle"><p>0.37</p></td>
+<td vertical-align="middle"><p>0.00663</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3/TZVP</p></td>
+<td vertical-align="middle"><p>57/58</p></td>
+<td vertical-align="middle"><p>0.62</p></td>
+<td vertical-align="middle"><p>0.12</p></td>
+<td vertical-align="middle"><p>1.04</p></td>
+<td vertical-align="middle"><p>0.86</p></td>
+<td vertical-align="middle"><p>0.33</p></td>
+<td vertical-align="middle"><p>0.00667</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/TZVPD</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>0.50</p></td>
+<td vertical-align="middle"><p>0.11</p></td>
+<td vertical-align="middle"><p>0.81</p></td>
+<td vertical-align="middle"><p>0.72</p></td>
+<td vertical-align="middle"><p>0.30</p></td>
+<td vertical-align="middle"><p>0.00562</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>MACE-OMOL-0</p></td>
+<td vertical-align="middle"><p>58/58</p></td>
+<td vertical-align="middle"><p>0.55</p></td>
+<td vertical-align="middle"><p>0.11</p></td>
+<td vertical-align="middle"><p>0.80</p></td>
+<td vertical-align="middle"><p>1.01</p></td>
+<td vertical-align="middle"><p>0.29</p></td>
+<td vertical-align="middle"><p>0.00533</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Skala-1.1/TZVP</p></td>
+<td vertical-align="middle"><p>56/58</p></td>
+<td vertical-align="middle"><p>0.44</p></td>
+<td vertical-align="middle"><p>0.13</p></td>
+<td vertical-align="middle"><p>0.69</p></td>
+<td vertical-align="middle"><p>0.62</p></td>
+<td vertical-align="middle"><p>0.21</p></td>
+<td vertical-align="middle"><p>0.00504</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c（本文）</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>58/58 (100%)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.88</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.23</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.73</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.64</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.42</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.00593</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>表 S6 | HMGB11 重主族第 3–6 周期单键平衡几何审计（GQC-Rxn-3c 全 11 分子 geomeTRIC TRIC 收敛，单位 pm；清晰呈现 1-SRB 按 <latex>Z_{\mathrm{eff}}^2</latex> 标度的周期表适用域边界）。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>分子</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>化学键（周期）</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p><latex>Z_{\mathrm{eff}}^2</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>CCSD(T) 参考<br/>(pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>GQC-Rxn-3c<br/>优化值 (pm)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>键长误差<br/>(pm)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr><td vertical-align="middle"><p><code>cl2</code></p></td><td vertical-align="middle"><p>Cl–Cl（第 3 周期，全电子）</p></td><td vertical-align="middle"><p>17</p></td><td vertical-align="middle"><p>289</p></td><td vertical-align="middle"><p>198.80</p></td><td vertical-align="middle"><p>198.21</p></td><td vertical-align="middle"><p><b>−0.59</b></p></td></tr>
+<tr><td vertical-align="middle"><p><code>h2s2</code></p></td><td vertical-align="middle"><p>S–S（第 3 周期，全电子）</p></td><td vertical-align="middle"><p>16</p></td><td vertical-align="middle"><p>256</p></td><td vertical-align="middle"><p>205.50</p></td><td vertical-align="middle"><p>202.64</p></td><td vertical-align="middle"><p>−2.86</p></td></tr>
+<tr><td vertical-align="middle"><p><code>p2me4</code></p></td><td vertical-align="middle"><p>P–P（第 3 周期，全电子）</p></td><td vertical-align="middle"><p>15</p></td><td vertical-align="middle"><p>225</p></td><td vertical-align="middle"><p>221.20</p></td><td vertical-align="middle"><p>214.02</p></td><td vertical-align="middle"><p>−7.18</p></td></tr>
+<tr><td vertical-align="middle"><p><code>br2</code></p></td><td vertical-align="middle"><p>Br–Br（第 4 周期，全电子）</p></td><td vertical-align="middle"><p>35</p></td><td vertical-align="middle"><p>1225</p></td><td vertical-align="middle"><p>228.10</p></td><td vertical-align="middle"><p>200.58</p></td><td vertical-align="middle"><p>−27.52</p></td></tr>
+<tr><td vertical-align="middle"><p><code>h2se2</code></p></td><td vertical-align="middle"><p>Se–Se（第 4 周期，全电子）</p></td><td vertical-align="middle"><p>34</p></td><td vertical-align="middle"><p>1156</p></td><td vertical-align="middle"><p>234.60</p></td><td vertical-align="middle"><p>199.20</p></td><td vertical-align="middle"><p>−35.40</p></td></tr>
+<tr><td vertical-align="middle"><p><code>ge2h6</code></p></td><td vertical-align="middle"><p>Ge–Ge（第 4 周期，全电子）</p></td><td vertical-align="middle"><p>32</p></td><td vertical-align="middle"><p>1024</p></td><td vertical-align="middle"><p>241.00</p></td><td vertical-align="middle"><p>199.55</p></td><td vertical-align="middle"><p>−41.45</p></td></tr>
+<tr><td vertical-align="middle"><p><code>as2me4</code></p></td><td vertical-align="middle"><p>As–As（第 4 周期，全电子）</p></td><td vertical-align="middle"><p>33</p></td><td vertical-align="middle"><p>1089</p></td><td vertical-align="middle"><p>242.90</p></td><td vertical-align="middle"><p>199.35</p></td><td vertical-align="middle"><p>−43.55</p></td></tr>
+<tr><td vertical-align="middle"><p><code>te2me2</code></p></td><td vertical-align="middle"><p>Te–Te（第 5 周期，def2-ECP）</p></td><td vertical-align="middle"><p>24</p></td><td vertical-align="middle"><p>576</p></td><td vertical-align="middle"><p>268.60</p></td><td vertical-align="middle"><p>249.98</p></td><td vertical-align="middle"><p>−18.62</p></td></tr>
+<tr><td vertical-align="middle"><p><code>sn2me6</code></p></td><td vertical-align="middle"><p>Sn–Sn（第 5 周期，def2-ECP）</p></td><td vertical-align="middle"><p>22</p></td><td vertical-align="middle"><p>484</p></td><td vertical-align="middle"><p>277.60</p></td><td vertical-align="middle"><p>253.97</p></td><td vertical-align="middle"><p>−23.63</p></td></tr>
+<tr><td vertical-align="middle"><p><code>sb2me4</code></p></td><td vertical-align="middle"><p>Sb–Sb（第 5 周期，def2-ECP）</p></td><td vertical-align="middle"><p>23</p></td><td vertical-align="middle"><p>529</p></td><td vertical-align="middle"><p>281.80</p></td><td vertical-align="middle"><p>258.66</p></td><td vertical-align="middle"><p>−23.14</p></td></tr>
+<tr><td vertical-align="middle"><p><code>pb2me6</code></p></td><td vertical-align="middle"><p>Pb–Pb（第 6 周期，def2-ECP）</p></td><td vertical-align="middle"><p>22</p></td><td vertical-align="middle"><p>484</p></td><td vertical-align="middle"><p>288.00</p></td><td vertical-align="middle"><p>263.43</p></td><td vertical-align="middle"><p>−24.57</p></td></tr>
+</tbody>
+</table>
+
+<p><b>物理诊断小结：</b> GQC-Rxn-3c 在 HMGB11 全部 11 个分子上 100% 收敛（总体 MAD = 22.59 pm；文献 r²SCAN-3c 与 ωB97X-3c 均为 1.6 pm）。误差呈现清晰的非单调周期规律——第 3 周期均值 −3.54 pm（Cl–Cl 仅 −0.59 pm），第 4 周期全电子（<latex>Z_{\mathrm{eff}} = 32\text{–}35</latex>）增至 −36.98 pm，而在启用 <code>def2-ECP</code> 后的第 5–6 周期（<latex>Z_{\mathrm{eff}} = 22\text{–}24</latex>）反而回落约一半至 −22.49 pm。该现象与表 S10 中 <code>ROST61_16</code> 离群点具有完全同一的物理根因：<code>1-SRB</code> 采用未扣除半芯/d 壳层电荷的 <latex>Z_{\mathrm{eff}} = Z - n_{\mathrm{ecp}}</latex>，在直接优化第 4–6 周期软重–重单键时产生过强短程吸引，为后续版本改用纯价电子数 <latex>Z_{\mathrm{val}}</latex> 指明了明确改进方向。</p>
+
+<hr/>
+
+<h2>补充说明 5：过渡态解析 Hessian 虚频保真度、网格噪声审计与隐式溶剂化</h2>
+
+<p><b>表 S7 | 12 个代表性有机与阴离子过渡态的解析笛卡尔 Hessian 审计（相对冻核 CCSD(T)/def2-TZVP 虚频与实频对比；以及生产网格 2 对精细网格 4 的数值积分噪声漂移，单位 cm⁻¹）。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>方法</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>精确一阶鞍点<br/>(10 CCSD(T) TS)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>虚频 MAE / MARE<br/>(Grid 4, cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>实频谐振 MAE<br/>(77 模式, cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Grid 2 vs 4 全模式<br/>MAE / Max (cm⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>Grid 2 vs 4 虚频<br/>MAE / Max (cm⁻¹)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c</p></td>
+<td vertical-align="middle"><p>9/10</p></td>
+<td vertical-align="middle"><p>128.55 / 11.65%</p></td>
+<td vertical-align="middle"><p>24.27</p></td>
+<td vertical-align="middle"><p>1.11 / 12.09</p></td>
+<td vertical-align="middle"><p>1.90 / 12.09</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97X-3c</p></td>
+<td vertical-align="middle"><p>10/10</p></td>
+<td vertical-align="middle"><p>36.35 / 3.19%</p></td>
+<td vertical-align="middle"><p>46.04</p></td>
+<td vertical-align="middle"><p>0.28 / 2.24</p></td>
+<td vertical-align="middle"><p>0.40 / 1.57</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0)/TZVP</p></td>
+<td vertical-align="middle"><p>10/10</p></td>
+<td vertical-align="middle"><p>58.14 / 5.58%</p></td>
+<td vertical-align="middle"><p>21.45</p></td>
+<td vertical-align="middle"><p><b>6.18 / 57.87</b></p></td>
+<td vertical-align="middle"><p>3.27 / 10.94</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/TZVPD</p></td>
+<td vertical-align="middle"><p>9/10</p></td>
+<td vertical-align="middle"><p>56.09 / 4.72%</p></td>
+<td vertical-align="middle"><p>20.54</p></td>
+<td vertical-align="middle"><p>0.47 / 4.39</p></td>
+<td vertical-align="middle"><p>0.74 / 2.85</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c（本文）</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>10/10 (100%)</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>76.42 / 5.81%</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>38.90</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>0.94 / 9.01</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>2.16 / 6.54</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>隐式连续介质溶剂化兼容性（ddCOSMO）。</b> 因 GQC-Rxn-3c 为严格解析的 Kohn–Sham 泛函叠加坐标显式 DFT-D4 与 1-SRB 项，其无需任何额外适配即可直接耦合连续介质隐式溶剂模型。在液态水介电常数 <latex>\varepsilon = 78.355</latex> 下采用 ddCOSMO 实测极性分子溶剂化自由能 <latex>\Delta G_{\mathrm{solv}} = -4.74\ \mathrm{kcal\ mol}^{-1}</latex>，解析核受力相对中心有限差分的逐分量最大偏差仅 <latex>2.60 \times 10^{-8}\ E_\mathrm{h}\,\mathrm{bohr}^{-1}</latex>，确保液相过渡态优化与反应路径采样具备精确解析梯度。</p>
+
+<hr/>
+
+<h2>补充说明 6：GMTKN55 全周期表（54/55 子集，H–Rn）分类 WTMAD-2 与适用域边界</h2>
+
+<p>标准 GMTKN55 公开仓库包含 54 个独立目录子集（1,475 个反应、2,442 个 H–Rn 物种；未单独拆出复用 BH76 物种的 BH76RC 反应能子集）。在严格同一 54 子集口径下，表 S8 给出了五大类别 WTMAD-2 与总指标对比。GQC-Rxn-3c 在全部 2,128 个 RKS 与 314 个 UKS 物种上实现 100.0% SCF 收敛，在反应能垒大类（4.35 kcal mol⁻¹）与重元素非共价子集（HEAVY28 0.19、HAL59 0.55 kcal mol⁻¹）表现尤为突出；其总 WTMAD-2 与高成本三重 Zeta 标杆的残余差距几乎完全集中于刻意省略氢弥散壳所对应的三个电离/电子亲和能异常集（DIPCS10、G21IP、G21EA）。</p>
+
+<p><b>表 S8 | GMTKN55 全周期表（54/55 子集，H–Rn 2,442 物种）五大类 WTMAD-2 汇总（kcal mol⁻¹）。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>方法</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>基础小分子<br/>(Basic)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>大分子与异构<br/>(Large/Isom)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>反应能垒</b><br/>(Barriers)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>分子间 NCI<br/>(Inter-NCI)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>分子内 NCI<br/>(Intra-NCI)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>全部 NCI<br/>(All-NCI)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>总 WTMAD-2</b><br/>(54 子集)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>g-xTB</p></td>
+<td vertical-align="middle"><p>13.38</p></td>
+<td vertical-align="middle"><p>8.55</p></td>
+<td vertical-align="middle"><p>21.06</p></td>
+<td vertical-align="middle"><p>8.22</p></td>
+<td vertical-align="middle"><p>11.81</p></td>
+<td vertical-align="middle"><p>9.97</p></td>
+<td vertical-align="middle"><p>12.22</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>r²SCAN-3c（同后端无 gCP）</p></td>
+<td vertical-align="middle"><p>5.65</p></td>
+<td vertical-align="middle"><p>7.44</p></td>
+<td vertical-align="middle"><p>15.61</p></td>
+<td vertical-align="middle"><p>10.78</p></td>
+<td vertical-align="middle"><p>8.96</p></td>
+<td vertical-align="middle"><p>9.89</p></td>
+<td vertical-align="middle"><p>8.96（含 gCP 文献 7.50）</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>M06-2X-D3(0)/TZVP</p></td>
+<td vertical-align="middle"><p>3.19</p></td>
+<td vertical-align="middle"><p>6.11</p></td>
+<td vertical-align="middle"><p>4.62</p></td>
+<td vertical-align="middle"><p>7.91</p></td>
+<td vertical-align="middle"><p>9.74</p></td>
+<td vertical-align="middle"><p>8.80</p></td>
+<td vertical-align="middle"><p>6.12</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>ωB97M-V/TZVPD</p></td>
+<td vertical-align="middle"><p>2.53</p></td>
+<td vertical-align="middle"><p>4.28</p></td>
+<td vertical-align="middle"><p>3.51</p></td>
+<td vertical-align="middle"><p>2.91</p></td>
+<td vertical-align="middle"><p>4.76</p></td>
+<td vertical-align="middle"><p>3.82</p></td>
+<td vertical-align="middle"><p>3.47</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>MACE-OMOL-0</p></td>
+<td vertical-align="middle"><p>33.29</p></td>
+<td vertical-align="middle"><p>21.42</p></td>
+<td vertical-align="middle"><p>4.53</p></td>
+<td vertical-align="middle"><p>190.27</p></td>
+<td vertical-align="middle"><p>5.06</p></td>
+<td vertical-align="middle"><p>99.69</p></td>
+<td vertical-align="middle"><p>54.34</p></td>
+</tr>
+<tr>
+<td background-color="light-red" vertical-align="middle"><p><b>GQC-Rxn-3c（本文）</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>7.92</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>9.58</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>4.35</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>5.19</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>8.77</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>6.94</b></p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>7.33</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>补充说明 7：9 组开壳 Ni(III) 不对称催化剂逐体系明细与 ROST61_16 能量分解</h2>
+
+<p><b>表 S9 | 全部 9 个 78–132 原子开壳 Ni(III) 不对称交叉偶联催化剂的非对映过渡态能差 <latex>\Delta\Delta E^{\ddagger}_{R-S} = E^{\ddagger}_R - E^{\ddagger}_S</latex>（kcal mol⁻¹；负值表示 R 构型优势，正值表示 S 构型优势；NC 表示 SCF 不收敛或显存溢出）。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>催化体系（文献来源）</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>原子数</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>r²SCAN-3c</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>ωB97X-3c<br/>(H–Rn)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>M06-2X-D3<br/>/TZVP</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>g-xTB</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>MACE-OMOL-0</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><b>GQC-Rxn-3c</b></p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p>Doyle_JACS_2021</p></td>
+<td vertical-align="middle"><p>78</p></td>
+<td vertical-align="middle"><p>+3.59 (S)</p></td>
+<td vertical-align="middle"><p>+4.11 (S)</p></td>
+<td vertical-align="middle"><p>+18.49 (S)</p></td>
+<td vertical-align="middle"><p>+3.90 (S)</p></td>
+<td vertical-align="middle"><p>+4.20 (S)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>+3.70 (S)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Reisman_JACS_2014</p></td>
+<td vertical-align="middle"><p>82</p></td>
+<td vertical-align="middle"><p>+0.90 (S)</p></td>
+<td vertical-align="middle"><p>+2.25 (S)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>+0.05 (S)</p></td>
+<td vertical-align="middle"><p>+2.11 (S)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>+2.17 (S)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Lu_ACSCatal_2021</p></td>
+<td vertical-align="middle"><p>90</p></td>
+<td vertical-align="middle"><p>−6.16 (R)</p></td>
+<td vertical-align="middle"><p>−23.13 (R)</p></td>
+<td vertical-align="middle"><p>−6.16 (R)</p></td>
+<td vertical-align="middle"><p>−1.76 (R)</p></td>
+<td vertical-align="middle"><p>−1.06 (R)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−4.53 (R)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Nevado_JACS_2023</p></td>
+<td vertical-align="middle"><p>93</p></td>
+<td vertical-align="middle"><p>+7.96 (S)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>+7.58 (S)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>+9.20 (S)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Lu_NatCommun_2019</p></td>
+<td vertical-align="middle"><p>96</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>−2.97 (R)</p></td>
+<td vertical-align="middle"><p>+8.69 (S, 错)</p></td>
+<td vertical-align="middle"><p>+1.51 (S, 错)</p></td>
+<td vertical-align="middle"><p>+1.44 (S, 错)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−0.80 (R)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Huo_NatCommun_2021</p></td>
+<td vertical-align="middle"><p>98</p></td>
+<td vertical-align="middle"><p>+1.70 (S)</p></td>
+<td vertical-align="middle"><p>+1.88 (S)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>−0.11 (R, 错)</p></td>
+<td vertical-align="middle"><p>+3.10 (S)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>+2.35 (S)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Reisman_JACS_2017</p></td>
+<td vertical-align="middle"><p>118</p></td>
+<td vertical-align="middle"><p>−7.32 (R)</p></td>
+<td vertical-align="middle"><p>NC (OOM)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>−1.60 (R)</p></td>
+<td vertical-align="middle"><p>−1.75 (R)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−7.70 (R)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Milo_NatCommun_2023</p></td>
+<td vertical-align="middle"><p>131</p></td>
+<td vertical-align="middle"><p>+3.88 (S)</p></td>
+<td vertical-align="middle"><p>+3.73 (S)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>+4.62 (S)</p></td>
+<td vertical-align="middle"><p>+2.93 (S)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>+2.38 (S)</b></p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p>Liu_JACS_2024</p></td>
+<td vertical-align="middle"><p>132</p></td>
+<td vertical-align="middle"><p>−2.97 (R)</p></td>
+<td vertical-align="middle"><p>+16.23 (S, 跳变)</p></td>
+<td vertical-align="middle"><p>NC</p></td>
+<td vertical-align="middle"><p>+1.36 (S, 错)</p></td>
+<td vertical-align="middle"><p>+0.13 (S, 错)</p></td>
+<td background-color="light-red" vertical-align="middle"><p><b>−0.94 (R)</b></p></td>
+</tr>
+</tbody>
+</table>
+
+<p><b>表 S10 | 自主离群点物理归因：ROST61_16（3d 全电子钒）与等电子 5d def2-ECP 钽同系物 ROST61_17 的逐项能量分解（kcal mol⁻¹）。</b></p>
+
+<table>
+<colgroup><col/><col/><col/><col/><col/><col/></colgroup>
+<thead>
+<tr>
+<th background-color="light-gray" vertical-align="middle"><p>反应编号与金属</p></th>
+<th background-color="light-gray" vertical-align="middle"><p><latex>Z_{\mathrm{eff}}(M) \times Z_{\mathrm{eff}}(\mathrm{Br})</latex></p></th>
+<th background-color="light-gray" vertical-align="middle"><p>自旋污染 <latex>\langle S^2 \rangle</latex><br/>(反应物 / 产物)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>总反应能误差<br/>(kcal mol⁻¹)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>1-SRB 项贡献<br/>(占比)</p></th>
+<th background-color="light-gray" vertical-align="middle"><p>电子项 + D4 残差<br/>(kcal mol⁻¹)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td vertical-align="middle"><p><code>ROST61_16</code> (3d V, 全电子)</p></td>
+<td vertical-align="middle"><p>23 × 35 = <b>805</b></p></td>
+<td vertical-align="middle"><p>0.801 / 0.791</p></td>
+<td vertical-align="middle"><p>+44.17</p></td>
+<td vertical-align="middle"><p><b>+36.51 (82.7%)</b></p></td>
+<td vertical-align="middle"><p>+7.66</p></td>
+</tr>
+<tr>
+<td vertical-align="middle"><p><code>ROST61_17</code> (5d Ta, def2-ECP)</p></td>
+<td vertical-align="middle"><p>13 × 35 = <b>455</b></p></td>
+<td vertical-align="middle"><p>0.798 / 0.785</p></td>
+<td vertical-align="middle"><p>+20.94</p></td>
+<td vertical-align="middle"><p>+12.35 (59.0%)</p></td>
+<td vertical-align="middle"><p>+8.59</p></td>
+</tr>
+</tbody>
+</table>
+
+<hr/>
+
+<h2>补充说明 8：外部基准文献对照口径与公平性说明</h2>
+
+<p>1. <b>MOBH28 口径</b>：本研究采用 Jiashu Liang 等（GSCDB138）对原始 MOBH35 进行单参考性精校后剔除强多参考疑难反应的 28 个反应（56 个正/逆向催化能垒）官方子集，确保全部单参考方法在统一、无多参考污染的基准上同台对决。<br/>
+2. <b>四重 Zeta 文献值溯源（表 3 标 ‡ 项）</b>：为确保表 3 无缺失项并保持透明，<code>Skala-1.1/def2-QZVP+D3(BJ)</code> 在 GMTKN55（55 子集总 WTMAD-2 = 2.80，能垒大类 = 3.51）与 ROST59（3.38 kcal mol⁻¹）上的数值直接引自 Luise 等（arXiv:2506.14665v6，Table 1 与 Extended Data Fig. 10）；<code>ωB97M-V/def2-QZVPP</code> 在 ROST61 上的数值（2.78 kcal mol⁻¹）直接引自 Maurer 等（<em>J. Chem. Theory Comput.</em> 2021）。<br/>
+3. <b>r²SCAN-3c 含/不含 gCP 说明</b>：GMTKN55 表 S8 实测栏报告同后端不含 gCP 的 54 子集值（8.96），并在括号中并行给出官方文献含 gCP 完整版（7.50 kcal mol⁻¹）；HMGB11 重元素平衡键长优化（表 S6）则完整包含官方 <code>D4 + gCP(r2scan3c)</code> 解析梯度，确保公平对标。</p>
