@@ -1,0 +1,155 @@
+{
+  "schema": "gqc-rxn.ts-12-geometry-opt-audit.v1",
+  "candidate": "manifests/v12/gqc_rxn_3c_v12_frozen.json",
+  "grid_level": 3,
+  "optimizer": "geomeTRIC (transition=True, hessian=first, converge_set=GAU, coordsys=tric)",
+  "methods": {
+    "gqc-rxn-3c": {
+      "n_total": 12,
+      "n_converged": 10,
+      "n_exact_first_order_saddle": 10,
+      "n_linear_tric_excluded": 2,
+      "mean_rmsd_angstrom": 0.02014,
+      "median_rmsd_angstrom": 0.0101,
+      "mean_bond_mad_pm": 1.983,
+      "mean_abs_relaxation_kcal_mol": 0.1694,
+      "max_abs_relaxation_kcal_mol": 0.663,
+      "systems": [
+        {
+          "species_id": "INV24::H2O_TS",
+          "n_atoms": 3,
+          "converged": false,
+          "n_imag_opt": null,
+          "imag_freq_opt_cm1": null,
+          "rmsd_vs_ref_angstrom": 0.0,
+          "active_bond_mad_pm": 0.0,
+          "relaxation_dE_kcal_mol": 0.0,
+          "wall_seconds": 71.51,
+          "note": "Exact linear D_inf_h triatomic excluded symmetrically by geomeTRIC TRIC internal coordinates"
+        },
+        {
+          "species_id": "INV24::H2S_TS",
+          "n_atoms": 3,
+          "converged": false,
+          "n_imag_opt": null,
+          "imag_freq_opt_cm1": null,
+          "rmsd_vs_ref_angstrom": 0.0,
+          "active_bond_mad_pm": 0.0,
+          "relaxation_dE_kcal_mol": 0.0,
+          "wall_seconds": 96.74,
+          "note": "Exact linear D_inf_h triatomic excluded symmetrically by geomeTRIC TRIC internal coordinates"
+        },
+        {
+          "species_id": "BH76::hcnts",
+          "n_atoms": 3,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -1146.0642,
+          "rmsd_vs_ref_angstrom": 0.0065,
+          "active_bond_mad_pm": 0.64,
+          "relaxation_dE_kcal_mol": -0.048,
+          "wall_seconds": 185.53
+        },
+        {
+          "species_id": "INV24::SO2_TS",
+          "n_atoms": 3,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -733.9065,
+          "rmsd_vs_ref_angstrom": 0.0112,
+          "active_bond_mad_pm": 1.37,
+          "relaxation_dE_kcal_mol": -0.258,
+          "wall_seconds": 426.82
+        },
+        {
+          "species_id": "PX13::hf_2_ts",
+          "n_atoms": 4,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -2174.011,
+          "rmsd_vs_ref_angstrom": 0.0015,
+          "active_bond_mad_pm": 0.19,
+          "relaxation_dE_kcal_mol": -0.004,
+          "wall_seconds": 358.29
+        },
+        {
+          "species_id": "PX13::h2o_2_ts",
+          "n_atoms": 6,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -2301.232,
+          "rmsd_vs_ref_angstrom": 0.0055,
+          "active_bond_mad_pm": 0.68,
+          "relaxation_dE_kcal_mol": -0.066,
+          "wall_seconds": 832.51
+        },
+        {
+          "species_id": "BH76::fch3fts",
+          "n_atoms": 6,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -511.0856,
+          "rmsd_vs_ref_angstrom": 0.009,
+          "active_bond_mad_pm": 0.95,
+          "relaxation_dE_kcal_mol": -0.055,
+          "wall_seconds": 982.68
+        },
+        {
+          "species_id": "BHDIV10::ts10",
+          "n_atoms": 6,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -444.7242,
+          "rmsd_vs_ref_angstrom": 0.0112,
+          "active_bond_mad_pm": 0.56,
+          "relaxation_dE_kcal_mol": -0.042,
+          "wall_seconds": 1021.12
+        },
+        {
+          "species_id": "BH76::hoch3fts",
+          "n_atoms": 7,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -538.12,
+          "rmsd_vs_ref_angstrom": 0.0261,
+          "active_bond_mad_pm": 1.09,
+          "relaxation_dE_kcal_mol": -0.041,
+          "wall_seconds": 1340.89
+        },
+        {
+          "species_id": "PX13::nh3_2_ts",
+          "n_atoms": 8,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -2296.433,
+          "rmsd_vs_ref_angstrom": 0.0998,
+          "active_bond_mad_pm": 12.31,
+          "relaxation_dE_kcal_mol": -0.663,
+          "wall_seconds": 1315.12
+        },
+        {
+          "species_id": "BHPERI::13ts_1a",
+          "n_atoms": 11,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -536.4528,
+          "rmsd_vs_ref_angstrom": 0.0077,
+          "active_bond_mad_pm": 0.65,
+          "relaxation_dE_kcal_mol": -0.16,
+          "wall_seconds": 3230.09
+        },
+        {
+          "species_id": "BHPERI::TS1",
+          "n_atoms": 12,
+          "converged": true,
+          "n_imag_opt": 1,
+          "imag_freq_opt_cm1": -739.1606,
+          "rmsd_vs_ref_angstrom": 0.0229,
+          "active_bond_mad_pm": 1.39,
+          "relaxation_dE_kcal_mol": -0.357,
+          "wall_seconds": 3221.53
+        }
+      ]
+    }
+  }
+}

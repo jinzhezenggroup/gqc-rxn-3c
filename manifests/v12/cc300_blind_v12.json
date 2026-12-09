@@ -1,0 +1,118 @@
+{
+  "bh9_blind_barriers": {
+    "count": 0,
+    "mae": null,
+    "md": null,
+    "rmse": null
+  },
+  "bh9_blind_barriers_rks": {
+    "count": 0,
+    "mae": null,
+    "md": null,
+    "rmse": null
+  },
+  "bh9_blind_barriers_uks": {
+    "count": 0,
+    "mae": null,
+    "md": null,
+    "rmse": null
+  },
+  "bh9_blind_reaction_energies": {
+    "count": 0,
+    "mae": null,
+    "md": null,
+    "rmse": null
+  },
+  "blind_lock_sha256": "7a83abe3def8c19daa57d58ff74594829b28f291d4534cd4be032706d626d947",
+  "blind_species_total": 0,
+  "bundle_version": "2026-12-04-v1",
+  "by_dataset": {},
+  "by_dataset_and_spin": {},
+  "candidate": {
+    "basis": "ma-def2-svp-pol",
+    "c_os": [
+      "536/445",
+      "-1506/853",
+      "1382/413",
+      "860/677",
+      "137/115"
+    ],
+    "c_ss": [
+      "1913/902",
+      "1583/810",
+      "-5593/946",
+      "-107/34",
+      "-1133/558"
+    ],
+    "c_x": [
+      "9/10",
+      "237/383",
+      "-91/732",
+      "-5/219",
+      "15/47",
+      "179/61"
+    ],
+    "c_x_sr": "1/10",
+    "d4_a1": 0.45,
+    "d4_a2": 4.5,
+    "d4_s8": "837/902",
+    "omega": "3/10",
+    "srb_weights": [
+      [
+        4.5,
+        "1377/151454"
+      ]
+    ],
+    "srb_z_exp": 1.0,
+    "srb_z_mode": "z_val"
+  },
+  "cc300_blind": {
+    "by_role": {
+      "P": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.003005
+      },
+      "R": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.002806
+      },
+      "TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.005908
+      },
+      "post_TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.003202
+      },
+      "pre_TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.003128
+      }
+    },
+    "evaluated": true,
+    "force_mae_eh_bohr": 0.002296,
+    "force_rmse_eh_bohr": 0.003791,
+    "frames_converged": 415,
+    "frames_total": 415,
+    "path_barriers_kcal_mol": {
+      "count": 166,
+      "mae": 2.2615,
+      "md": 1.3016,
+      "rmse": 3.6766
+    }
+  },
+  "scf_convergence": {
+    "rks": {
+      "converged": 0,
+      "rate": 1.0,
+      "total": 0
+    },
+    "uks": {
+      "converged": 0,
+      "rate": 1.0,
+      "total": 0
+    }
+  },
+  "schema": "gqc-rxn.m4-single-shot-blind-eval.v1",
+  "total_species_cpu_seconds": 0.0
+}

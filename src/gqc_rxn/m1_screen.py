@@ -998,6 +998,7 @@ def evaluate_rxn3c_energy_and_forces(
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
     z_exp = float(candidate.get("srb_z_exp", 1.5))
+    z_mode = str(candidate.get("srb_z_mode", "z_eff"))
     e_srb = 0.0
     f_srb = np.zeros((len(z), 3), dtype=np.float64)
     for eta, s_str in candidate["srb_weights"]:
@@ -1005,7 +1006,7 @@ def evaluate_rxn3c_energy_and_forces(
         if s_val == 0.0:
             continue
         es, fs = srb_energy_and_forces(
-            z, coords_bohr, SRBParams(s_srb=s_val, eta=float(eta), z_exp=z_exp)
+            z, coords_bohr, SRBParams(s_srb=s_val, eta=float(eta), z_exp=z_exp, z_mode=z_mode)
         )
         e_srb += es
         f_srb += fs

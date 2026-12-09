@@ -117,7 +117,7 @@ def make_nat_fig1() -> None:
         (0.80, 5.05, 3.75, 1.82, COLORS["wb97mv"], "#F0F7FF", "1. Formulate", "Bounded $i+j \\leq 2$ RSH"),
         (5.45, 5.05, 3.75, 1.82, COLORS["teal"], "#F0FDFA", "2. Force-Fit", "CCSD(T) $\\mathbf{F}$ adjoint"),
         (5.45, 2.70, 3.75, 1.82, COLORS["m062x"], "#FFF7ED", "3. Diagnose", "Anion & SRB $Z^{3/2}$ surge"),
-        (0.80, 2.70, 3.75, 1.82, COLORS["gqc"], "#FEF2F2", "4. Simplify", "20 $\\rightarrow$ 17p (1-SRB)"),
+        (0.80, 2.70, 3.75, 1.82, COLORS["gqc"], "#FEF2F2", "4. Simplify", "20 $\\rightarrow$ 17p ($Z_{\\mathrm{val}}$ 1-SRB)"),
     ]
     for nx, ny, nw, nh, acc, fc, ntitle, nbody in nodes:
         card(nx, ny, nw, nh, acc=acc, fc=fc, lw=1.05, bar_h=0.16)
@@ -146,17 +146,18 @@ def make_nat_fig1() -> None:
     style_ax(ax_b, "both")
     panel_title(ax_b, "b", "Pareto frontier: accuracy vs. GPU wall time (45a)", pad=12)
 
-    # Exact verified single-RTX 5090 grid-2 wall times (45a BH9_02_68P) & BH9 blind barrier MAE (n=518)
+    # Exact verified single-RTX 5090 grid-2 wall times (45a BH9_02_68P, same-backend gpu4pyscf 1.8.1 + native CUDA GQC)
+    # & BH9 blind barrier MAE (n=518)
     pts = {
         "AIMNet2-rxn*": (0.013, 4.48, COLORS["aimnet"], "v", 68),
         "MACE-OMOL-0": (0.072, 2.18, COLORS["mace"], "o", 82),
         "g-xTB": (0.30, 3.95, COLORS["gxtb"], "^", 78),
-        "GQC-Rxn-3c": (21.22, 1.74, COLORS["gqc"], "*", 265),
-        "r2SCAN-3c": (33.89, 7.62, COLORS["r2scan3c"], "D", 68),
-        "M06-2X-D3/TZ": (49.36, 1.83, COLORS["m062x"], "h", 82),
-        "wB97X-3c": (50.49, 2.61, COLORS["wb97x3c"], "s", 74),
+        "r2SCAN-3c": (15.60, 7.62, COLORS["r2scan3c"], "D", 68),
+        "GQC-Rxn-3c": (21.22, 1.73, COLORS["gqc"], "*", 265),
+        "M06-2X-D3/TZ": (45.50, 1.83, COLORS["m062x"], "h", 82),
+        "wB97X-3c": (50.17, 2.61, COLORS["wb97x3c"], "s", 74),
+        "wB97M-V/TZD": (110.23, 1.55, COLORS["wb97mv"], "P", 92),
         "Skala-1.1/TZ": (161.22, 2.56, COLORS["skala"], "X", 88),
-        "wB97M-V/TZD": (224.06, 1.55, COLORS["wb97mv"], "P", 92),
     }
 
     ax_b.axhspan(0, 2.0, color="#E8F8F5", alpha=0.68, zorder=0)
@@ -164,8 +165,8 @@ def make_nat_fig1() -> None:
               fontsize=6.4, color=COLORS["teal"], style="italic", va="top")
 
     # Frontiers
-    ax_b.plot([0.072, 21.22, 224.06], [2.18, 1.74, 1.55], color=COLORS["gqc"], lw=1.6, alpha=0.85, zorder=2, label="Global Pareto frontier")
-    ax_b.plot([0.30, 21.22, 224.06], [3.95, 1.74, 1.55], color=COLORS["muted"], lw=1.2, ls="--", alpha=0.85, zorder=2, label="First-principles QM frontier")
+    ax_b.plot([0.072, 21.22, 110.23], [2.18, 1.73, 1.55], color=COLORS["gqc"], lw=1.6, alpha=0.85, zorder=2, label="Global Pareto frontier")
+    ax_b.plot([0.30, 21.22, 110.23], [3.95, 1.73, 1.55], color=COLORS["muted"], lw=1.2, ls="--", alpha=0.85, zorder=2, label="First-principles QM frontier")
 
     for name, (tx, my, col, mk, sz) in pts.items():
         ec = COLORS["dark"] if name == "GQC-Rxn-3c" else "white"
@@ -176,31 +177,31 @@ def make_nat_fig1() -> None:
     ax_b.annotate("AIMNet2-rxn*\n(4.48, 13 ms)", xy=(0.013, 4.48), xytext=(0.0075, 6.75),
                   fontsize=6.4, color=COLORS["aimnet"], fontweight="bold", ha="left",
                   arrowprops=dict(arrowstyle="->", color=COLORS["aimnet"], lw=0.8))
-    ax_b.annotate("MACE-OMOL-0\n(2.18, 72 ms;\nRMSE tail 5.46)", xy=(0.072, 2.30), xytext=(0.13, 5.20),
+    ax_b.annotate("MACE-OMOL-0\n(2.18, 72 ms;\nRMSE tail 5.46)", xy=(0.072, 2.30), xytext=(0.14, 5.20),
                   fontsize=6.3, color=COLORS["mace"], fontweight="bold", ha="center",
                   bbox=dict(boxstyle="round,pad=0.20", facecolor="#FAF5FF", edgecolor="#E9D5FF", lw=0.65),
                   arrowprops=dict(arrowstyle="->", color=COLORS["mace"], lw=0.85))
     ax_b.annotate("g-xTB (3.95)", xy=(0.30, 3.95), xytext=(1.10, 3.95),
                   fontsize=6.6, color=COLORS["dark"], va="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["gxtb"], lw=0.8))
-    ax_b.annotate("r$^2$SCAN-3c (7.62, 33.9 s)", xy=(33.89, 7.62), xytext=(42.0, 9.05),
-                  fontsize=6.5, color=COLORS["dark"], ha="center",
+    ax_b.annotate("r$^2$SCAN-3c\n(7.62, 15.6 s; pure mGGA)", xy=(15.60, 7.62), xytext=(48.0, 8.95),
+                  fontsize=6.3, color=COLORS["dark"], ha="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["r2scan3c"], lw=0.8))
-    ax_b.annotate("GQC-Rxn-3c (AI-designed)\n1.74 kcal mol$^{-1}$, 21.2 s\n2.4$\\times$ vs. $\\omega$B97X-3c | 7.6$\\times$ vs. Skala\n10.6$\\times$ vs. $\\omega$B97M-V/TZVPD",
-                  xy=(21.22, 1.92), xytext=(1.8, 6.75),
-                  fontsize=6.10, fontweight="bold", color=COLORS["gqc"], ha="center",
+    ax_b.annotate("GQC-Rxn-3c (AI-designed)\n1.73 kcal mol$^{-1}$, 21.2 s (26.2 s PySCF)\n2.4$\\times$ vs. $\\omega$B97X-3c | 5.2$\\times$ vs. $\\omega$B97M-V\n7.6$\\times$ vs. Skala-1.1/TZVP",
+                  xy=(21.22, 1.92), xytext=(0.95, 6.80),
+                  fontsize=5.95, fontweight="bold", color=COLORS["gqc"], ha="center",
                   bbox=dict(boxstyle="round,pad=0.24", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.75),
-                  arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=1.0))
-    ax_b.annotate("$\\omega$B97X-3c\n(2.61, 50.5 s)", xy=(50.49, 2.61), xytext=(34.0, 4.45),
+                  arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=1.0), zorder=7)
+    ax_b.annotate("$\\omega$B97X-3c\n(2.61, 50.2 s)", xy=(50.17, 2.61), xytext=(32.0, 4.70),
                   fontsize=6.4, color=COLORS["wb97x3c"], fontweight="bold", ha="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["wb97x3c"], lw=0.8))
-    ax_b.annotate("M06-2X-D3/TZ\n(1.83, 49.4 s)", xy=(49.36, 1.72), xytext=(14.0, 0.52),
+    ax_b.annotate("M06-2X-D3/TZ\n(1.83, 45.5 s)", xy=(45.50, 1.72), xytext=(12.0, 0.50),
                   fontsize=6.3, color=COLORS["m062x"], fontweight="bold", ha="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["m062x"], lw=0.8))
-    ax_b.annotate("Skala-1.1/TZ\n(2.56, 161 s)", xy=(161.22, 2.70), xytext=(190.0, 5.05),
+    ax_b.annotate("Skala-1.1/TZ\n(2.56, 161 s)", xy=(161.22, 2.70), xytext=(185.0, 5.15),
                   fontsize=6.4, color=COLORS["skala"], fontweight="bold", ha="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["skala"], lw=0.85))
-    ax_b.annotate("$\\omega$B97M-V/TZD\n(1.55, 224 s)", xy=(224.06, 1.44), xytext=(175.0, 0.42),
+    ax_b.annotate("$\\omega$B97M-V/TZD\n(1.55, 110 s*)", xy=(110.23, 1.44), xytext=(145.0, 0.42),
                   fontsize=6.4, color=COLORS["wb97mv"], fontweight="bold", ha="center",
                   arrowprops=dict(arrowstyle="->", color=COLORS["wb97mv"], lw=0.85))
 
@@ -218,26 +219,26 @@ def make_nat_fig1() -> None:
     panel_title(ax_c, "c", "Error ratio vs. GQC-Rxn-3c (>1.0 = AI functional wins)", pad=12)
 
     rows_lbl = [
-        "BH9 Blind MAE\n(1.74)",
-        "BH9 Tail RMSE\n(2.29)",
-        "GMTKN55-6\n(1.53)",
+        "BH9 Held-Out MAE\n(1.73)",
+        "BH9 Tail RMSE\n(2.26)",
+        "GMTKN55-6\n(1.54)",
         "CC300 Forces\n(2.30)",
-        "CYCLO70_BH\n(1.87)",
-        "MOBH28 TM\n(2.05)",
-        "Ni(III) 78–132a\n(1.10)",
+        "CYCLO70_BH\n(1.95)",
+        "MOBH28 TM\n(2.08)",
+        "Ni(III) 78–132a\n(0.90)",
     ]
     cols_lbl = ["r$^2$SCAN\n-3c", "$\\omega$B97X\n-3c", "M06-2X\n/TZ", "MACE-\nOMOL", "Skala-\n1.1/TZ", "$\\omega$B97M-V\n/TZD"]
 
-    gqc_base = np.array([1.74, 2.29, 1.53, 2.30, 1.87, 2.05, 1.10])
-    # Exact verified Table 1/2 values (np.nan where not evaluated/reference)
+    gqc_base = np.array([1.73, 2.26, 1.54, 2.30, 1.95, 2.08, 0.90])
+    # Exact verified Table 3/4 values (official r2SCAN-3c with gCP; np.nan where reference/non-comparable n)
     raw = np.array([
         [7.62, 2.61, 1.83, 2.18, 2.56, 1.55],  # BH9 MAE
         [8.92, 3.63, 2.49, 5.46, 4.04, 2.07],  # BH9 RMSE
         [4.94, 2.01, 2.44, 1.96, 1.14, 1.70],  # GMTKN55-6
-        [3.23, 3.55, 3.25, 2.76, 2.38, 2.92],  # CC300 Force MAE
-        [8.12, 4.88, 1.62, 2.39, 1.60, 1.22],  # CYCLO70_BH
-        [2.88, 3.05, 2.43, 3.19, 1.94, 1.65],  # MOBH28
-        [np.nan, 6.40, 7.45, 2.29, np.nan, np.nan],  # Ni(III) MAE vs r2SCAN-3c
+        [3.23, 3.55, 3.25, 2.76, 2.20, 2.92],  # CC300 Force MAE (Skala=2.20!)
+        [7.90, 4.88, 1.62, 2.39, 1.60, 1.22],  # CYCLO70_BH (r2SCAN-3c w/ official gCP)
+        [2.62, 3.05, 2.43, 3.19, 1.94, 1.65],  # MOBH28 (r2SCAN-3c w/ official gCP)
+        [np.nan, np.nan, np.nan, 2.07, np.nan, np.nan],  # Ni(III) MAE vs r2SCAN-3c (+gCP), n=8 comparable only
     ])
     ratios = raw / gqc_base[:, None]
 
@@ -251,8 +252,15 @@ def make_nat_fig1() -> None:
         for c in range(ratios.shape[1]):
             val = ratios[r, c]
             if not np.isfinite(val):
-                txt = "Ref" if (r == 6 and c == 0) else "—"
-                ax_c.text(c, r, txt, ha="center", va="center", fontsize=6.6, color="#64748B", style="italic")
+                if r == 6 and c == 0:
+                    txt = "Ref"
+                elif r == 6 and c == 1:
+                    txt = "NC/jump"
+                elif r == 6 and c == 2:
+                    txt = "n=2"
+                else:
+                    txt = "—"
+                ax_c.text(c, r, txt, ha="center", va="center", fontsize=6.0, color="#64748B", style="italic")
             else:
                 txt = f"{val:.2f}$\\times$"
                 is_strong = (val >= 1.95) or (val <= 0.72)
@@ -293,58 +301,60 @@ def make_nat_fig2() -> None:
     gs = fig.add_gridspec(1, 3, width_ratios=[1.18, 1.05, 1.05], wspace=0.31)
 
     # =========================================================================
-    # Panel (a): Unit-Clean Relative Error Reduction (v1.0 -> v1.1 Frozen)
+    # Panel (a): Unit-Clean Relative Error Reduction (v1.0 -> v1.1 -> v1.2 Z_val)
     # =========================================================================
     ax_a = fig.add_subplot(gs[0])
     style_ax(ax_a, "x")
-    panel_title(ax_a, "a", "Parsimonious redesign gains (v1.0 → v1.1)", pad=52)
+    panel_title(ax_a, "a", "Parsimonious redesign gains (v1.0 → v1.2)", pad=52)
 
     items = [
-        ("BH76 Anionic S$_N$2\n(kcal mol$^{-1}$)", 3.52, 0.90),
-        ("W4-17 Bond MAD\n(3rd-row → all, pm)", 3.11, 0.83),
-        ("CC300 Force RMSE\n(S1 → S2, mE$_h$/a$_0$)", 5.31, 3.18),
-        ("S66x8 Noncovalent\n(kcal mol$^{-1}$)", 0.66, 0.47),
-        ("BH9 Blind RMSE\n(tail, kcal mol$^{-1}$)", 3.03, 2.29),
-        ("BH9 Blind MAE\n(kcal mol$^{-1}$)", 2.11, 1.74),
+        ("HMGB11 P3–P6 Bonds\n(v1.1→v1.2 $Z_{\\mathrm{val}}$, pm)", 22.59, 2.17),
+        ("BH76-RKS Anionic S$_N$2\n(20 rxns, kcal mol$^{-1}$)", 6.70, 0.74),
+        ("W4-17 3rd-Row Bonds\n(40 bonds, pm)", 3.11, 1.65),
+        ("MOR41 3d–5d TM\n(v1.1→v1.2, kcal mol$^{-1}$)", 6.07, 3.42),
+        ("CC300-Val Force RMSE\n(S1 → S2, mE$_h$/a$_0$)", 5.31, 3.18),
+        ("BH9 Held-Out RMSE\n(tail, kcal mol$^{-1}$)", 3.03, 2.26),
         ("Free Continuous\nParameters (count)", 20.0, 17.0),
     ]
     y = np.arange(len(items))[::-1]
     pct_after = [100.0 * after / before for _, before, after in items]
     pct_drop = [100.0 * (before - after) / before for _, before, after in items]
 
-    # Background 100% v1.0 reference bar + foreground v1.1 crimson bar
-    ax_a.barh(y, [100.0] * len(items), height=0.58, color="#E2E8F0", edgecolor="#94A3B8", lw=0.6, label="Initial v1.0 baseline (100%)", zorder=2)
+    # Background 100% prior-stage reference bar + foreground v1.2 crimson bar
+    ax_a.barh(y, [100.0] * len(items), height=0.58, color="#E2E8F0", edgecolor="#94A3B8", lw=0.6, label="Prior prototype (100%)", zorder=2)
     bar_cols = [COLORS["teal"] if i == len(items) - 1 else COLORS["gqc"] for i in range(len(items))]
-    ax_a.barh(y, pct_after, height=0.58, color=bar_cols, edgecolor=COLORS["dark"], lw=0.7, label="Redesigned v1.1 GQC-Rxn-3c", zorder=3)
+    ax_a.barh(y, pct_after, height=0.58, color=bar_cols, edgecolor=COLORS["dark"], lw=0.7, label="Final 17p GQC-Rxn-3c (v1.2)", zorder=3)
     ax_a.axvline(100.0, color=COLORS["dark"], ls="--", lw=0.85, alpha=0.65, zorder=4)
 
     for yi, (_, bef, aft), pa, pd in zip(y, items, pct_after, pct_drop):
-        is_int = bef >= 15
+        is_int = bef == 20.0
         val_txt = f"{int(bef)}→{int(aft)} (−{pd:.0f}%)" if is_int else f"{bef:.2f}→{aft:.2f} (−{pd:.0f}%)"
-        ax_a.text(102.5, yi, val_txt, ha="left", va="center", fontsize=6.7, fontweight="bold",
+        ax_a.text(102.5, yi, val_txt, ha="left", va="center", fontsize=6.5, fontweight="bold",
                   color=COLORS["teal"] if is_int else COLORS["gqc"], zorder=5)
 
     ax_a.set_yticks(y)
-    ax_a.set_yticklabels([it[0] for it in items], fontsize=7.0)
-    ax_a.set_xlim(0, 152)
+    ax_a.set_yticklabels([it[0] for it in items], fontsize=6.8)
+    ax_a.set_xlim(0, 158)
     ax_a.set_xticks([0, 25, 50, 75, 100])
     ax_a.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
-    ax_a.set_xlabel("Relative Error / Parameter Count (% of v1.0)")
-    ax_a.legend(loc="lower center", bbox_to_anchor=(0.45, 1.01), ncol=2, fontsize=6.4, frameon=True)
+    ax_a.set_xlabel("Relative Error / Parameter Count (% of prior stage)")
+    ax_a.legend(loc="lower center", bbox_to_anchor=(0.45, 1.01), ncol=2, fontsize=6.3, frameon=True)
 
     # =========================================================================
-    # Panel (b): Exact Continuous Analytic Radial SRB Force Curves
+    # Panel (b): Exact Continuous Analytic Radial SRB Force Curves (v1.0 -> v1.1 -> v1.2)
     # =========================================================================
     ax_b = fig.add_subplot(gs[1])
     style_ax(ax_b, "both")
-    panel_title(ax_b, "b", "Radial SRB force: $Z^{3/2}$ surge vs. $Z_{\\mathrm{eff}}^{1.0}$ 1-SRB", pad=52)
+    panel_title(ax_b, "b", "Radial SRB force: $Z^{3/2}$ → $Z_{\\mathrm{eff}}$ → $Z_{\\mathrm{val}}$", pad=52)
 
     srb4_terms = [(2.0, -23.0 / 452000.0), (3.5, 27.0 / 26920.0), (4.5, -373.0 / 192250.0), (5.5, 47.0 / 49150.0)]
-    srb1_s = 306.0 / 75727.0
+    srb1_s_v11 = 306.0 / 75727.0
+    srb1_s_v12 = 1377.0 / 151454.0
     srb1_eta = 4.5
     bohr = 0.529177210903
-    r_cov = {"C": 0.75 / bohr, "Cl": 0.99 / bohr, "I": 1.33 / bohr}
-    z_eff = {"C": 6, "Cl": 17, "I": 25}
+    r_cov = {"C": 0.75 / bohr, "Cl": 0.99 / bohr, "Br": 1.14 / bohr, "I": 1.33 / bohr}
+    z_eff = {"C": 6, "Cl": 17, "Br": 35, "I": 25}
+    z_val = {"C": 4, "Cl": 7, "Br": 7, "I": 7}
     u = np.linspace(0.75, 1.45, 300)
 
     def force_z15(ea: str, eb: str) -> np.ndarray:
@@ -355,37 +365,49 @@ def make_nat_fig2() -> None:
             dE += sm * eta * 1.5 * np.sqrt(u) * np.exp(-eta * (u ** 1.5))
         return (pref / r0) * dE * 1000.0
 
-    def force_1srb(ea: str, eb: str) -> np.ndarray:
+    def force_1srb_zeff(ea: str, eb: str) -> np.ndarray:
         r0 = r_cov[ea] + r_cov[eb]
         pref = (z_eff[ea] * z_eff[eb]) ** 1.0
-        dE = srb1_s * srb1_eta * 1.5 * np.sqrt(u) * np.exp(-srb1_eta * (u ** 1.5))
+        dE = srb1_s_v11 * srb1_eta * 1.5 * np.sqrt(u) * np.exp(-srb1_eta * (u ** 1.5))
+        return (pref / r0) * dE * 1000.0
+
+    def force_1srb_zval(ea: str, eb: str) -> np.ndarray:
+        r0 = r_cov[ea] + r_cov[eb]
+        pref = (z_val[ea] * z_val[eb]) ** 1.0
+        dE = srb1_s_v12 * srb1_eta * 1.5 * np.sqrt(u) * np.exp(-srb1_eta * (u ** 1.5))
         return (pref / r0) * dE * 1000.0
 
     ax_b.axhline(0.0, color=COLORS["dark"], lw=0.75, ls=":", alpha=0.65)
     ax_b.axvspan(0.85, 1.08, color="#FEF9E7", alpha=0.70, zorder=0, label="Equilibrium window")
-    ax_b.plot(u, force_z15("Cl", "Cl"), color=COLORS["purple"], ls="--", lw=2.1, label="v1.0 $(Z_A Z_B)^{3/2}$ Cl–Cl", zorder=3)
-    ax_b.plot(u, force_1srb("I", "I"), color=COLORS["wb97x3c"], ls="-.", lw=1.9, label="1-SRB I–I ($Z_{\\mathrm{eff}}=25$)", zorder=4)
-    ax_b.plot(u, force_1srb("Cl", "Cl"), color=COLORS["gqc"], ls="-", lw=2.2, label="1-SRB Cl–Cl ($Z_{\\mathrm{eff}}^{1.0}$)", zorder=5)
-    ax_b.plot(u, force_1srb("C", "C"), color=COLORS["teal"], ls="-", lw=1.7, label="1-SRB C–C", zorder=4)
+    ax_b.plot(u, force_z15("Cl", "Cl"), color=COLORS["purple"], ls="--", lw=2.0, label="v1.0 $Z^{3/2}$ Cl–Cl", zorder=3)
+    ax_b.plot(u, force_1srb_zeff("Br", "Br"), color=COLORS["m062x"], ls="-.", lw=2.0, label="v1.1 $Z_{\\mathrm{eff}}$ Br–Br (35)", zorder=4)
+    ax_b.plot(u, force_1srb_zval("Br", "Br"), color=COLORS["gqc"], ls="-", lw=2.3, label="v1.2 $Z_{\\mathrm{val}}$ Br–Br (7)", zorder=5)
+    ax_b.plot(u, force_1srb_zval("Cl", "Cl"), color=COLORS["wb97x3c"], ls="-", lw=1.7, label="v1.2 $Z_{\\mathrm{val}}$ Cl–Cl (7)", zorder=4)
+    ax_b.plot(u, force_1srb_zval("C", "C"), color=COLORS["teal"], ls=":", lw=1.8, label="v1.1=v1.2 C–C (exact)", zorder=4)
 
     cl_old = float(force_z15("Cl", "Cl")[np.argmin(np.abs(u - 0.97))])
-    ax_b.annotate(f"v1.0 surge: {cl_old:.1f} m$E_\\mathrm{{h}}$/bohr\n(22.7$\\times$ vs. C–C)",
-                  xy=(0.97, cl_old), xytext=(1.22, 31.5),
-                  fontsize=6.45, fontweight="bold", color=COLORS["purple"], ha="center",
-                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FAF5FF", edgecolor="#D8B4FE", lw=0.7),
-                  arrowprops=dict(arrowstyle="->", color=COLORS["purple"], lw=0.9))
-    ax_b.annotate("v1.1 1-SRB: bounded\nacross H–Rn",
-                  xy=(1.01, float(force_1srb("Cl", "Cl")[np.argmin(np.abs(u - 1.01))])),
-                  xytext=(1.27, 15.0),
-                  fontsize=6.45, fontweight="bold", color=COLORS["gqc"], ha="center",
+    br_v11_eq = float(force_1srb_zeff("Br", "Br")[np.argmin(np.abs(u - 1.00))])
+    idx_br_vis = int(np.argmin(np.abs(u - 1.12)))
+    br_v11_vis = float(force_1srb_zeff("Br", "Br")[idx_br_vis])
+    br_v12 = float(force_1srb_zval("Br", "Br")[np.argmin(np.abs(u - 1.01))])
+    ax_b.annotate(f"v1.0 Cl–Cl: {cl_old:.1f}\nv1.1 Br–Br: {br_v11_eq:.1f} m$E_\\mathrm{{h}}$/a$_0$",
+                  xy=(1.12, br_v11_vis), xytext=(1.30, 36.5),
+                  fontsize=6.15, fontweight="bold", color=COLORS["m062x"], ha="center",
+                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.7),
+                  arrowprops=dict(arrowstyle="->", color=COLORS["m062x"], lw=0.9),
+                  annotation_clip=False, zorder=8)
+    ax_b.annotate(f"v1.2 $Z_{{\\mathrm{{val}}}}$: {br_v12:.1f} m$E_\\mathrm{{h}}$/a$_0$\nHMGB11 22.6→2.17 pm",
+                  xy=(1.01, br_v12),
+                  xytext=(0.98, 22.5),
+                  fontsize=6.15, fontweight="bold", color=COLORS["gqc"], ha="center", va="bottom",
                   bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),
-                  arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9))
+                  arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9), zorder=8)
 
     ax_b.set_xlim(0.75, 1.45)
-    ax_b.set_ylim(-5, 42)
+    ax_b.set_ylim(-4, 48)
     ax_b.set_xlabel("Reduced Pair Distance $R / (R_{0,A} + R_{0,B})$")
     ax_b.set_ylabel("Radial SRB Force (m$E_\\mathrm{h}$ bohr$^{-1}$)")
-    ax_b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.9, frameon=True, columnspacing=0.6)
+    ax_b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.6, frameon=True, columnspacing=0.55)
 
     # =========================================================================
     # Panel (c): Exact Force-Supervised Bounded Exchange Factor g_x(w, u)

@@ -67,13 +67,42 @@ def def2_ecp_core_electrons(z: int) -> int:
 
 
 def effective_srb_nuclear_charge(z: int) -> float:
-    """Return valence nuclear charge ``Z_eff = Z - n_ecp`` for 1-SRB scaling.
-
-    Identical to ``float(z)`` for all-electron elements ``Z <= 36`` (preserving Phase-1
-    energies and forces bit-for-bit) while preventing unphysical high-Z blowup on
-    ``def2-ECP`` heavy main-group (I, Sn, Pb) and 4d/5d transition-metal elements.
-    """
+    """Return legacy ECP-reduced nuclear charge ``Z_eff = Z - n_ecp`` (v1.1)."""
     return float(z - def2_ecp_core_electrons(z))
+
+
+def valence_electron_count(z: int) -> float:
+    """Return monotonic periodic-table valence electron count ``Z_val`` for H-Rn (Z = 1..86).
+
+    Eliminates the non-monotonic Karlsruhe def2-ECP boundary kink
+    (Cl: 17 -> Br: 35 -> I: 25) and unscreened 3d/semi-core charge in 1-SRB:
+    main-group elements take group valence 1..8 (e.g. C/Si/Ge/Sn/Pb = 4,
+    F/Cl/Br/I = 7), d-block transition metals take 3..12 (e.g. V/Nb/Ta = 5,
+    Ni/Pd/Pt = 10), and lanthanides take 3 (core-like 4f shells).
+    """
+    if z <= 2:
+        return float(z)
+    if z <= 10:
+        return float(z - 2)
+    if z <= 18:
+        return float(z - 10)
+    if z <= 30:
+        return float(z - 18)
+    if z <= 36:
+        return float(z - 28)
+    if z <= 48:
+        return float(z - 36)
+    if z <= 54:
+        return float(z - 46)
+    if z <= 56:
+        return float(z - 54)
+    if z <= 71:
+        return 3.0
+    if z <= 80:
+        return float(z - 68)
+    if z <= 86:
+        return float(z - 78)
+    raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
 
 
 def erf_attenuation(a: np.ndarray) -> np.ndarray:
@@ -622,6 +651,7 @@ class SRBParams:
     eta: float = 4.5
     gamma: float = 1.5
     z_exp: float = 1.5
+    z_mode: str = "z_eff"  # "z_eff" (legacy v1.1) or "z_val" (monotonic valence count, v1.2)
 
 
 def srb_energy_and_forces(
@@ -632,7 +662,9 @@ def srb_energy_and_forces(
     """Compute smooth pairwise SRB energy (Hartree) and analytical forces (Eh/bohr).
 
     Formula:
-        ``E_SRB = -s_srb * sum_{A < B} (Z_A * Z_B)^z_exp * exp(-eta * (R_AB / R0_AB)^gamma)``
+        ``E_SRB = -s_srb * sum_{A < B} (Q_A * Q_B)^z_exp * exp(-eta * (R_AB / R0_AB)^gamma)``
+    where ``Q_A`` is ``valence_electron_count(Z_A)`` when ``params.z_mode == "z_val"``
+    or ``effective_srb_nuclear_charge(Z_A)`` when ``params.z_mode == "z_eff"``.
     Forces are ``F_A = -dE_SRB / dR_A`` (exact analytical derivative).
     """
     z = np.asarray(atomic_numbers, dtype=np.int64)
@@ -643,7 +675,8 @@ def srb_energy_and_forces(
         return 0.0, forces
 
     rad = np.array([COVALENT_RADIUS_BOHR[int(zi)] for zi in z], dtype=np.float64)
-    z_eff = np.array([effective_srb_nuclear_charge(int(zi)) for zi in z], dtype=np.float64)
+    z_fn = valence_electron_count if params.z_mode == "z_val" else effective_srb_nuclear_charge
+    z_eff = np.array([z_fn(int(zi)) for zi in z], dtype=np.float64)
     energy = 0.0
     for i in range(n):
         for j in range(i + 1, n):

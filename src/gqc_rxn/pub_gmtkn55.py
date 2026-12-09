@@ -478,9 +478,13 @@ def _evaluate_species_energy(
             ok = bool(mf_cpu.converged) and bool(np.isfinite(e_elec))
         else:
             ok = bool(mf.converged) and bool(np.isfinite(e_elec))
+        from pyscf.dispersion import gcp as pyscf_gcp
+
         d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
         e_d4 = float(d4.get_dispersion()["energy"])
-        return (e_elec + e_d4 if ok else None), ok
+        # Official r2SCAN-3c includes gCP counterpoise correction alongside D4.
+        e_gcp = float(pyscf_gcp.GCP(mol, method="r2scan3c").get_counterpoise(grad=False)["energy"])
+        return (e_elec + e_d4 + e_gcp if ok else None), ok
 
     if method == "m062x-d3":
         from pyscf.dispersion import dftd3

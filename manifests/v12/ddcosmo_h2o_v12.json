@@ -1,0 +1,11 @@
+{
+  "schema": "gqc-rxn.ddcosmo-verification.v1",
+  "solute": "H2O",
+  "solvent_model": "ddCOSMO",
+  "solvent_eps": 78.355,
+  "grid_level": 2,
+  "e_gas_eh": -77.4800139371,
+  "e_solv_eh": -77.4875666295,
+  "dg_solv_kcal_mol": -4.7394,
+  "max_abs_analytic_vs_fd_force_eh_bohr": 7.595e-08
+}

@@ -1,0 +1,205 @@
+{
+  "schema": "gqc-rxn.1srb-zval-diagnostic.v1",
+  "note": "Purely diagnostic zero-refit mechanism proof; frozen GQC-Rxn-3c parameters are NOT modified.",
+  "rost61": [
+    {
+      "id": "ROST61_16",
+      "frozen_err_kcal_mol": 44.17,
+      "delta_1srb_zeff_kcal_mol": 36.51,
+      "delta_1srb_zval_kcal_mol": 0.67,
+      "diagnostic_zval_err_kcal_mol": 8.33
+    },
+    {
+      "id": "ROST61_17",
+      "frozen_err_kcal_mol": 20.94,
+      "delta_1srb_zeff_kcal_mol": 12.35,
+      "delta_1srb_zval_kcal_mol": 0.0,
+      "diagnostic_zval_err_kcal_mol": 8.59
+    },
+    {
+      "id": "ROST61_31",
+      "frozen_err_kcal_mol": 15.14,
+      "delta_1srb_zeff_kcal_mol": 10.55,
+      "delta_1srb_zval_kcal_mol": 0.49,
+      "diagnostic_zval_err_kcal_mol": 5.08
+    }
+  ],
+  "hmgb11": [
+    {
+      "id": "cl2",
+      "bond_elements": "Cl-Cl",
+      "z_eff_pair": [
+        17.0,
+        17.0
+      ],
+      "z_val_pair": [
+        7.0,
+        7.0
+      ],
+      "charge_ratio_zeff_over_zval": 5.9,
+      "radial_srb_force_zeff_mEh_bohr": 21.14,
+      "radial_srb_force_zval_mEh_bohr": 3.58,
+      "frozen_opt_err_pm": -0.588
+    },
+    {
+      "id": "h2s2",
+      "bond_elements": "S-S",
+      "z_eff_pair": [
+        16.0,
+        16.0
+      ],
+      "z_val_pair": [
+        6.0,
+        6.0
+      ],
+      "charge_ratio_zeff_over_zval": 7.11,
+      "radial_srb_force_zeff_mEh_bohr": 22.5,
+      "radial_srb_force_zval_mEh_bohr": 3.06,
+      "frozen_opt_err_pm": -2.859
+    },
+    {
+      "id": "p2me4",
+      "bond_elements": "P-P",
+      "z_eff_pair": [
+        15.0,
+        15.0
+      ],
+      "z_val_pair": [
+        5.0,
+        5.0
+      ],
+      "charge_ratio_zeff_over_zval": 9.0,
+      "radial_srb_force_zeff_mEh_bohr": 15.52,
+      "radial_srb_force_zval_mEh_bohr": 1.06,
+      "frozen_opt_err_pm": -7.18
+    },
+    {
+      "id": "br2",
+      "bond_elements": "Br-Br",
+      "z_eff_pair": [
+        35.0,
+        35.0
+      ],
+      "z_val_pair": [
+        7.0,
+        7.0
+      ],
+      "charge_ratio_zeff_over_zval": 25.0,
+      "radial_srb_force_zeff_mEh_bohr": 85.38,
+      "radial_srb_force_zval_mEh_bohr": 3.42,
+      "frozen_opt_err_pm": -27.523
+    },
+    {
+      "id": "h2se2",
+      "bond_elements": "Se-Se",
+      "z_eff_pair": [
+        34.0,
+        34.0
+      ],
+      "z_val_pair": [
+        6.0,
+        6.0
+      ],
+      "charge_ratio_zeff_over_zval": 32.11,
+      "radial_srb_force_zeff_mEh_bohr": 76.66,
+      "radial_srb_force_zval_mEh_bohr": 2.3,
+      "frozen_opt_err_pm": -35.397
+    },
+    {
+      "id": "ge2h6",
+      "bond_elements": "Ge-Ge",
+      "z_eff_pair": [
+        32.0,
+        32.0
+      ],
+      "z_val_pair": [
+        4.0,
+        4.0
+      ],
+      "charge_ratio_zeff_over_zval": 64.0,
+      "radial_srb_force_zeff_mEh_bohr": 62.94,
+      "radial_srb_force_zval_mEh_bohr": 0.57,
+      "frozen_opt_err_pm": -41.448
+    },
+    {
+      "id": "as2me4",
+      "bond_elements": "As-As",
+      "z_eff_pair": [
+        33.0,
+        33.0
+      ],
+      "z_val_pair": [
+        5.0,
+        5.0
+      ],
+      "charge_ratio_zeff_over_zval": 43.56,
+      "radial_srb_force_zeff_mEh_bohr": 65.29,
+      "radial_srb_force_zval_mEh_bohr": 1.15,
+      "frozen_opt_err_pm": -43.551
+    },
+    {
+      "id": "te2me2",
+      "bond_elements": "Te-Te",
+      "z_eff_pair": [
+        24.0,
+        24.0
+      ],
+      "z_val_pair": [
+        6.0,
+        6.0
+      ],
+      "charge_ratio_zeff_over_zval": 16.0,
+      "radial_srb_force_zeff_mEh_bohr": 35.14,
+      "radial_srb_force_zval_mEh_bohr": 2.08,
+      "frozen_opt_err_pm": -18.622
+    },
+    {
+      "id": "sn2me6",
+      "bond_elements": "Sn-Sn",
+      "z_eff_pair": [
+        22.0,
+        22.0
+      ],
+      "z_val_pair": [
+        4.0,
+        4.0
+      ],
+      "charge_ratio_zeff_over_zval": 30.25,
+      "radial_srb_force_zeff_mEh_bohr": 20.01,
+      "radial_srb_force_zval_mEh_bohr": -0.18,
+      "frozen_opt_err_pm": -23.63
+    },
+    {
+      "id": "sb2me4",
+      "bond_elements": "Sb-Sb",
+      "z_eff_pair": [
+        23.0,
+        23.0
+      ],
+      "z_val_pair": [
+        5.0,
+        5.0
+      ],
+      "charge_ratio_zeff_over_zval": 21.16,
+      "radial_srb_force_zeff_mEh_bohr": 27.17,
+      "radial_srb_force_zval_mEh_bohr": 1.13,
+      "frozen_opt_err_pm": -23.144
+    },
+    {
+      "id": "pb2me6",
+      "bond_elements": "Pb-Pb",
+      "z_eff_pair": [
+        22.0,
+        22.0
+      ],
+      "z_val_pair": [
+        4.0,
+        4.0
+      ],
+      "charge_ratio_zeff_over_zval": 30.25,
+      "radial_srb_force_zeff_mEh_bohr": 19.13,
+      "radial_srb_force_zval_mEh_bohr": -0.12,
+      "frozen_opt_err_pm": -24.568
+    }
+  ]
+}

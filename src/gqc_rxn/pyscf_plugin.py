@@ -16,7 +16,7 @@ import numpy as np
 
 from gqc_rxn.datasets import SYMBOL_TO_Z
 from gqc_rxn.m1_screen import build_pyscf_rxn3c_calculator, resolve_pyscf_basis
-from gqc_rxn.rxn3c_model import SRBParams, srb_energy_and_forces
+from gqc_rxn.rxn3c_model import SRBParams, resolve_pyscf_ecp, srb_energy_and_forces
 
 # Exact frozen rational definition of GQC-Rxn-3c (17 continuous fitted parameters
 # paired with 5 discrete simple-fraction physical hyperparameters).
@@ -28,10 +28,11 @@ GQC_RXN_3C_FROZEN_SPEC: dict[str, Any] = {
     "c_ss": ["1913/902", "1583/810", "-5593/946", "-107/34", "-1133/558"],
     "c_os": ["536/445", "-1506/853", "1382/413", "860/677", "137/115"],
     "d4_s8": "837/902",
-    "d4_a1": 0.45,
-    "d4_a2": 4.5,
-    "srb_weights": [[4.5, "306/75727"]],
+    "d4_a1": "9/20",
+    "d4_a2": "9/2",
+    "srb_weights": [["9/2", "1377/151454"]],
     "srb_z_exp": 1.0,
+    "srb_z_mode": "z_val",
 }
 
 
@@ -59,7 +60,7 @@ def build_gqc_rxn3c_mol(
 
     unique_syms = sorted(set(symbols))
     basis = resolve_pyscf_basis("ma-def2-svp-pol", unique_syms)
-    ecp = {sym: "def2-ecp" for sym in unique_syms if SYMBOL_TO_Z[sym] >= 37}
+    ecp = resolve_pyscf_ecp("ma-def2-svp-pol", unique_syms)
     atoms = [
         (sym, (float(c[0]), float(c[1]), float(c[2])))
         for sym, c in zip(symbols, coords_angstrom, strict=True)
@@ -117,8 +118,8 @@ def evaluate_gqc_rxn3c(
     converged = bool(mf.converged) and bool(np.isfinite(e_elec))
 
     s8_val = float(Fraction(GQC_RXN_3C_FROZEN_SPEC["d4_s8"]))
-    a1_val = float(GQC_RXN_3C_FROZEN_SPEC["d4_a1"])
-    a2_val = float(GQC_RXN_3C_FROZEN_SPEC["d4_a2"])
+    a1_val = float(Fraction(str(GQC_RXN_3C_FROZEN_SPEC["d4_a1"])))
+    a2_val = float(Fraction(str(GQC_RXN_3C_FROZEN_SPEC["d4_a2"])))
     z_arr = np.asarray([SYMBOL_TO_Z[s] for s in symbols], dtype=np.int64)
     coords_bohr = np.asarray(mol.atom_coords(unit="Bohr"), dtype=np.float64)
 
@@ -146,8 +147,9 @@ def evaluate_gqc_rxn3c(
 
     srb = SRBParams(
         s_srb=float(Fraction(GQC_RXN_3C_FROZEN_SPEC["srb_weights"][0][1])),
-        eta=4.5,
+        eta=float(Fraction(str(GQC_RXN_3C_FROZEN_SPEC["srb_weights"][0][0]))),
         z_exp=1.0,
+        z_mode=str(GQC_RXN_3C_FROZEN_SPEC.get("srb_z_mode", "z_val")),
     )
     e_srb, f_srb = srb_energy_and_forces(z_arr, coords_bohr, srb)
 

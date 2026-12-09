@@ -239,11 +239,11 @@ def parse_gmtkn55_res(
 ) -> list[tuple[str, tuple[tuple[str, float], ...], float]]:
     """Parse a Grimme-lab GMTKN55 ``.res`` file into stoichiometry and reference energy."""
     entries: list[tuple[str, tuple[tuple[str, float], ...], float]] = []
-    subset = res_path.parent.name
+    subset = "BH76RC" if res_path.name == ".resRC" else res_path.parent.name
     rxn_idx = 0
     for line in res_path.read_text(encoding="utf-8", errors="replace").splitlines():
         stripped = line.strip()
-        if not stripped.startswith("$tmer"):
+        if not (stripped.startswith("$tmer") or stripped.startswith("tmer")):
             continue
         tokens = stripped.split()
         if "x" not in tokens:

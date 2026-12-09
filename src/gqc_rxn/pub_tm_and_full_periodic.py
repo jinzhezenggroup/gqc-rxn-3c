@@ -305,8 +305,12 @@ def _eval_species_dft(
         d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
         e_tot = e_scf + float(d4.get_dispersion(grad=False)["energy"])
     elif method == "r2scan-3c":
+        from pyscf.dispersion import gcp as pyscf_gcp
+
         d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
-        e_tot = e_scf + float(d4.get_dispersion(grad=False)["energy"])
+        # Official r2SCAN-3c includes gCP counterpoise correction alongside D4.
+        e_gcp = float(pyscf_gcp.GCP(mol, method="r2scan3c").get_counterpoise(grad=False)["energy"])
+        e_tot = e_scf + float(d4.get_dispersion(grad=False)["energy"]) + e_gcp
     elif method == "m062x-d3":
         from pyscf.dispersion import dftd3
 

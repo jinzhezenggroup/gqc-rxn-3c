@@ -1,0 +1,80 @@
+{
+  "schema": "gqc-rxn.autonomous-discovery-ledger.v1",
+  "method_name": "GQC-Rxn-3c",
+  "final_version": "v1.2 (frozen 17 exact rational parameters + 5 fixed physical hyperparameters)",
+  "agent_environment": {
+    "cli": "Antigravity (agy v1.5.27)",
+    "reasoning_models": [
+      "Gemini 4 Carbon (High, prerelease) — initial architecture scoping alongside Gemini 4 Neon",
+      "Gemini 4 Neon (High, prerelease) — architecture scoping, parametrization, adjoint fitting, failure diagnosis, physical redesign, and full periodic-table verification"
+    ],
+    "tools_available": [
+      "code editing and automated pytest verification",
+      "Slurm GPU/CPU quantum-chemistry execution (PySCF, GPU4PySCF, geomeTRIC, DFT-D4, gCP)",
+      "structured component-wise error decomposition",
+      "automated visual figure QA subagent"
+    ]
+  },
+  "split_provenance": {
+    "bundle_file": "datasets/frozen/benchmark_bundle_2026-12-04-v1.json",
+    "bundle_version": "2026-12-04-v1",
+    "blind_lock_sha256": "7a83abe3def8c19daa57d58ff74594829b28f291d4534cd4be032706d626d947"
+  },
+  "scientific_invariants": [
+    "Pre-specified external constraint: no black-box neural network layers inside the Kohn-Sham SCF cycle",
+    "Pre-specified external constraint: all functional parameters serialized as deterministic exact rational fractions (p/q) for cross-backend reproducibility",
+    "Pre-specified external constraint: atom-mapped reaction-family train/validation/out-of-sample grouping (60% BH9 families and 100% GMTKN55-6 barriers held out from fitting)",
+    "Pre-specified external constraint: separate RKS (closed-shell) and UKS (open-shell/radical) convergence and accuracy reporting",
+    "Pre-specified external constraint: all heavy-element (Z >= 19) and transition-metal benchmarks evaluated with zero heavy-element or metal training data"
+  ],
+  "evolution_stages": [
+    {
+      "stage": "Stage I",
+      "title": "Open framing and neural-free analytical architecture",
+      "milestone_prompt": "Open-ended objective: develop an electronic-structure method tailored for chemical reactivity, leaving technical route design to the agent.",
+      "autonomous_reasoning": [
+        "Analyzed delocalization error in pure GGA/meta-GGA composites (B97-3c, r2SCAN-3c) and grid oscillation noise in high-order meta-GGAs (M06-2X).",
+        "Proposed a bounded i+j <= 2 range-separated hybrid meta-GGA (omega=3/10, cx_sr=1/10, cx_lr=1, UEG cx_00=9/10) paired with DFT-D4 and pairwise SRB.",
+        "Partitioned 2,997 main-group species (2,291 reactions) by reaction-center bond-change topology and substrate scaffold prior to any fitting."
+      ],
+      "outcome": "Exact-rational analytical functional architecture and zero-leakage train/val/out-of-sample partition."
+    },
+    {
+      "stage": "Stage II",
+      "title": "Coupled-cluster force supervision and Cholesky Hessian whitening (v1.0, 20 parameters)",
+      "milestone_prompt": "Verify CBS reference reliability; add wB97X-3c baseline; check whether S66 error warrants gCP (decision left to agent).",
+      "autonomous_reasoning": [
+        "Built GQC-Rxn-CC300 (300 Transition1x paths, 1,500 frames, DF-CCSD(T)/CBS(D,T) energies and analytic Cartesian forces).",
+        "Analyzed dispersion-BSSE coupling and avoided redundant gCP parameters on the 11-element prototype.",
+        "Diagnosed raw Hessian condition number ~1e6 in envelope implicit adjoint optimization; introduced Cholesky Hessian-whitening coordinate transform reducing conditioning to ~1."
+      ],
+      "rejected_or_superseded": [
+        "Energy-only Step-1 Ridge fit (left validation path-force RMSE > 5.31 mEh/bohr; subsequent ma-def2-svp-pol linear-SRB Step-1 Ridge still left W4-17 all-bond MAD 1.07 pm / 3rd-row 3.06 pm prior to zero-force adjoint refinement).",
+        "Unwhitened L-BFGS-B in raw polynomial coordinates (stalled under 1e6 conditioning)."
+      ],
+      "outcome": "20-parameter prototype v1.0 (def2-SVP + 4-SRB (Z_A Z_B)^{3/2}); BH9 held-out MAE 2.11 kcal/mol, anionic BH76-RKS 6.70 kcal/mol (all-BH76 3.52), W4-17 all-bond MAD 1.12 pm (3rd-row 3.11 pm)."
+    },
+    {
+      "stage": "Stage III",
+      "title": "Parameter-reducing physical redesign (v1.0 -> v1.1, 20 -> 17 parameters)",
+      "milestone_prompt": "Noted restriction to 11 main-group elements, lack of transition metals, and 3.11 pm third-row bond contraction; asked whether a single unified functional is preferable.",
+      "autonomous_reasoning": [
+        "Traced anionic BH76-RKS SN2 barrier error (6.70 kcal/mol; all-BH76 3.52) to missing diffuse valence tails on heavy atoms, while avoiding hydrogen diffuse shells that induce linear dependence in large hydrocarbons -> formulated ma-def2-svp-pol.",
+        "Analytically differentiated the radial 4-SRB (Z_A Z_B)^{3/2} force profile and discovered a 22.7x radial force surge from C-C to Cl-Cl (34.5 mEh/bohr) -> eliminated 3 free parameters (20 -> 17) via single-scale linear 1-SRB (eta=9/2).",
+        "Coupled CC300 path forces with W4-17-train equilibrium zero-force anchors in adjoint refinement, softening exchange kinetic curvature (c_x,20: 0.58 -> 0.32)."
+      ],
+      "outcome": "17-parameter v1.1: anionic BH76-RKS 6.70 -> 0.90 kcal/mol (-87%, all-BH76 3.52 -> 1.81), W4-17 all-bond MAD 1.12 -> 0.83 pm (3rd-row 3.11 -> 2.36 pm), BH9 held-out MAE 2.11 -> 1.74 kcal/mol, H-Rn & 3d-5d coverage unlocked."
+    },
+    {
+      "stage": "Stage IV",
+      "title": "Periodic-table stress testing and analytical Z_eff -> Z_val closure (v1.1 -> v1.2, 17 parameters)",
+      "milestone_prompt": "Requested cross-paradigm comparisons against MLIPs/neural XC, benchmark completeness audit (electron density, heavy-element geometries), and resolution of diagnosed heavy-element 1-SRB flaw.",
+      "autonomous_reasoning": [
+        "Executed full 55/55 H-Rn GMTKN55 (including BH76RC), 3d-5d organometallics (MOBH28, MOR41, ROST61), 9 open-shell Ni(III) asymmetric catalysts, Dip146/Pol130 density/response benchmarks, and HMGB11 Period 3-6 heavy bonds.",
+        "Decomposed ROST61_16 (+44.17 kcal/mol) and HMGB11 Period 4 contraction (-37.0 pm) to a single unified physical artifact: Z_eff = Z - n_ecp jumps non-monotonically across the Karlsruhe def2-ECP boundary (Cl: 17 -> Br: 35 -> I: 25), injecting unscreened 3d/semi-core charge.",
+        "Replaced Z_eff with monotonic periodic-table valence electron count Z_val and propagated s_1 analytically via exact C-C equivalence (9/4 * 306/75727 = 1377/151454) — zero extra parameters, zero XC refitting, zero training on heavy elements or transition metals."
+      ],
+      "outcome": "17-parameter v1.2: HMGB11 Period 3-6 bond MAD plunges 10.4x (22.59 -> 2.17 pm, Br2 -0.14 pm, Pb2Me6 -4.12 pm); HEAVYSB11 plunges 4.3x (13.46 -> 3.16 kcal/mol); W4-17-val all-bond MAD improves 0.83 -> 0.72 pm (3rd-row 2.36 -> 1.65 pm); MOR41 drops 44% (6.07 -> 3.42 kcal/mol, max 8.0); ROST61 drops (6.61 -> 5.37 kcal/mol, beating wB97X-3c); MOBH28 max tightens (7.3 -> 6.1 kcal/mol); Ni(III) stays 9/9 with MAE 0.90 kcal/mol vs r2SCAN-3c (+gCP)."
+    }
+  ]
+}
