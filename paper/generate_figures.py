@@ -1382,8 +1382,8 @@ def make_fig7() -> None:
         "ROST61": float(lit_tm["skala_rost59_published"]["mae_kcal_mol"]),
     }
 
-    # Panel (b) & (c) data: Asymmetric Ni(III) enantioselectivity (9 catalysts, 18 UKS TSs)
-    ca_gqc_raw = load_json("v12/case_a_gqc_v12.json")
+    # Panel (b) & (c) data: Asymmetric Ni(III) enantioselectivity (9 catalysts, 18 UKS TSs; complete v1.3)
+    ca_gqc_raw = load_json("v13/case_a_gqc_v13.json")
     ca_r2s_raw = load_json("pub/cases/case_a_r2scan-3c.json")
     ca_w97x_raw = load_json("pub/cases/case_a_wb97x-3c_hrn.json")
     ca_m06_raw = load_json("pub/cases/case_a_m062x-d3.json")
@@ -1504,7 +1504,7 @@ def make_fig7() -> None:
         ax_b.plot([min(pts), max(pts)], [yb[i], yb[i]], color="#CBD5E1", linewidth=1.1, zorder=2)
 
     ax_b.scatter(ref_vals, yb, s=56, marker="D", color=COLORS["r2scan3c"], edgecolor=COLORS["dark"], linewidth=0.55, label="DFT Ref. (r$^2$SCAN-3c+gCP / †$\\omega$B97X-3c)", zorder=4)
-    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (v1.2*)", zorder=6)
+    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c", zorder=6)
     ax_b.scatter(mace_vals, yb, s=52, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0", zorder=5)
     gx_y = [yb[i] for i, v in enumerate(gxtb_vals) if np.isfinite(v)]
     gx_v = [v for v in gxtb_vals if np.isfinite(v)]
@@ -1621,9 +1621,9 @@ def make_fig7() -> None:
 
     audit_box = (
         "9 Ni(III) Catalysts (78–132 atoms, UKS)\n"
-        "• GQC-Rxn-3c (v1.2*): 18/18 SCF, 9/9 sign\n"
-        "• MAE: 0.90 vs. MACE 2.07 / g-xTB 2.48\n"
-        "• Max |err|: 1.90 vs. 4.82 / 4.78 (kcal mol$^{-1}$)"
+        "• GQC-Rxn-3c: 18/18 SCF, 9/9 sign\n"
+        "• MAE: 0.79 vs. MACE 2.07 / g-xTB 2.48\n"
+        "• Max |err|: 1.65 vs. 4.82 / 4.78 (kcal mol$^{-1}$)"
     )
     ax_c.text(
         0.50,
@@ -1645,6 +1645,7 @@ def make_fig7() -> None:
     ax_c.set_ylabel("Reliability across 9 Catalysts (%)")
     ax_c.legend(ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.2, frameon=True)
 
+    fig.subplots_adjust(top=0.79, bottom=0.14, left=0.055, right=0.985)
     save_figure(fig, "fig7_tm_and_mechanistic_cases")
 
 

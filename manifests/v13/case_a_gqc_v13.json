@@ -1,0 +1,87 @@
+{
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "method": "gqc-rxn-3c",
+  "species_converged": 18,
+  "species_total": 18,
+  "total_wall_seconds": 26079.27,
+  "systems": [
+    {
+      "system": "Doyle_JACS_2021",
+      "n_atoms": 78,
+      "all_converged": true,
+      "wall_seconds_ts_r": 419.917,
+      "ddE_ts_R_minus_S_kcal_mol": 3.4992,
+      "favored_enantiomer": "S"
+    },
+    {
+      "system": "Huo_NatCommun_2021",
+      "n_atoms": 98,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1038.075,
+      "ddE_ts_R_minus_S_kcal_mol": 1.0167,
+      "favored_enantiomer": "S"
+    },
+    {
+      "system": "Liu_JACS_2024",
+      "n_atoms": 132,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1824.384,
+      "ddE_ts_R_minus_S_kcal_mol": -2.1252,
+      "favored_enantiomer": "R"
+    },
+    {
+      "system": "Lu_ACSCatal_2021",
+      "n_atoms": 90,
+      "all_converged": true,
+      "wall_seconds_ts_r": 623.674,
+      "ddE_ts_R_minus_S_kcal_mol": -6.1685,
+      "favored_enantiomer": "R"
+    },
+    {
+      "system": "Lu_NatCommun_2019",
+      "n_atoms": 96,
+      "all_converged": true,
+      "wall_seconds_ts_r": 885.194,
+      "ddE_ts_R_minus_S_kcal_mol": -1.7769,
+      "favored_enantiomer": "R"
+    },
+    {
+      "system": "Milo_NatCommun_2023",
+      "n_atoms": 131,
+      "all_converged": true,
+      "wall_seconds_ts_r": 2260.401,
+      "ddE_ts_R_minus_S_kcal_mol": 3.2345,
+      "favored_enantiomer": "S"
+    },
+    {
+      "system": "Nevado_JACS_2023",
+      "n_atoms": 93,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1452.333,
+      "ddE_ts_R_minus_S_kcal_mol": 9.088,
+      "favored_enantiomer": "S"
+    },
+    {
+      "system": "Reisman_JACS_2014",
+      "n_atoms": 82,
+      "all_converged": true,
+      "wall_seconds_ts_r": 532.669,
+      "ddE_ts_R_minus_S_kcal_mol": 1.9964,
+      "favored_enantiomer": "S"
+    },
+    {
+      "system": "Reisman_JACS_2017",
+      "n_atoms": 118,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1324.469,
+      "ddE_ts_R_minus_S_kcal_mol": -7.998,
+      "favored_enantiomer": "R"
+    }
+  ],
+  "version": "v1.3_frozen",
+  "sign_fidelity": "9/9",
+  "mae_vs_r2scan3c_gcp_8pairs": 0.7864,
+  "max_vs_r2scan3c_gcp_8pairs": 1.6483,
+  "mae_vs_wb97x3c_5clean": 0.6843,
+  "n_wb97x3c_clean": 5
+}
