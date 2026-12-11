@@ -511,7 +511,7 @@ def make_fig1() -> None:
 # ---------------------------------------------------------------------------
 def make_fig2() -> None:
     """Build Fig. 2: Sealed BH9/GMTKN55 barriers (7 methods) & CYCLO70 distributions."""
-    v11 = load_json("v12/v12_blind_eval_final.json")
+    v11 = load_json("v13/v13_blind_eval_final.json")
     b_gxtb = load_json("m0_baselines/gxtb_summary.json")
     b_r2s = load_json("m0_baselines/r2scan3c_summary.json")
     b_w97x = load_json("m0_baselines/wb97x3c_summary.json")
@@ -520,7 +520,7 @@ def make_fig2() -> None:
     b_skala = load_json("pub/ai_tb/skala_tzvp_blind.json")
     b_mace = load_json("pub/ai_tb/mace_omol_blind.json")
 
-    cy_gqc = load_json("v12/CYCLO70_BH_v12.json")
+    cy_gqc = load_json("v13/CYCLO70_BH_v13.json")
     cy_w97x = load_json("pub/large/CYCLO70_BH_wb97x-3c.json")
     cy_w97m = load_json("pub/large/CYCLO70_BH_wb97m-v.json")
     cy_mace = load_json("pub/backfill/CYCLO70_BH_matched130_mace-omol.json")["matched_dft"]
@@ -586,15 +586,17 @@ def make_fig2() -> None:
                     f"{val:.2f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.2,
+                    fontsize=6.6,
                     fontweight="bold",
                     color=COLORS["gqc"],
                     rotation=90,
+                    bbox=dict(boxstyle="square,pad=0.04", facecolor="white", edgecolor="none", alpha=0.82),
+                    zorder=6,
                 )
 
     ax_a.axvline(3.5, color="#95A5A6", linestyle=":", linewidth=1.1)
     ax_a.text(1.5, 18.6, "Held-Out 60% BH9 Families", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
-    ax_a.text(7.0, 18.6, "External GMTKN55 Barrier Subsets (6-Subset Mean: GQC 1.54 vs. $\\omega$B97M-V 1.70)", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
+    ax_a.text(7.0, 18.6, "External GMTKN55 Barrier Subsets (6-Subset Mean: GQC 1.84 vs. $\\omega$B97X-3c 2.01)", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([b[0] for b in benchmarks], fontsize=8.1)
     ax_a.set_ylim(0, 20.0)
@@ -639,7 +641,7 @@ def make_fig2() -> None:
     ]:
         ax_b.text(
             pos,
-            -5.9,
+            -6.5,
             f"MAE {stats['mae']:.2f}\nMD {stats['md']:+.2f} | Max {stats['max_abs']:.1f}",
             ha="center",
             va="top",
@@ -650,20 +652,20 @@ def make_fig2() -> None:
 
     ax_b.set_xticks([1, 2, 3])
     ax_b.set_xticklabels(labels_b, fontsize=8.5)
-    ax_b.set_ylim(-8.5, 10.8)
+    ax_b.set_ylim(-9.3, 10.8)
     ax_b.set_ylabel("Signed Error, $\\Delta E^\\ddagger_{\\mathrm{pred}} - \\Delta E^\\ddagger_{\\mathrm{ref}}$ (kcal/mol)")
 
     # --- Panel (c): CYCLO70_BH Parity Scatter + MLIP/TB Outlier Comparison Box ---
     ax_c = fig.add_subplot(gs[1, 1])
     style_axes(ax_c, grid_axis="both")
-    set_panel_title(ax_c, "c", "CYCLO70 parity (2.5$\\times$ vs. $\\omega$B97X-3c, outlier-free)", pad=9)
+    set_panel_title(ax_c, "c", "CYCLO70 parity (3.0$\\times$ vs. $\\omega$B97X-3c, outlier-free)", pad=9)
 
     ref_gqc = np.array([r["ref_kcal_mol"] for r in cy_gqc["reactions"]])
     pred_gqc = np.array([r["pred_kcal_mol"] for r in cy_gqc["reactions"]])
     ref_w97x = np.array([r["ref_kcal_mol"] for r in cy_w97x["reactions"]])
     pred_w97x = np.array([r["pred_kcal_mol"] for r in cy_w97x["reactions"]])
 
-    lo, hi = -2.5, 72.0
+    lo, hi = -2.5, 76.0
     grid_line = np.linspace(lo, hi, 200)
     ax_c.fill_between(grid_line, grid_line - 2.0, grid_line + 2.0, color="#E8F8F5", alpha=0.65, label="$\\pm 2$ kcal/mol band")
     ax_c.plot(grid_line, grid_line, linestyle="--", color=COLORS["dark"], linewidth=1.0)
@@ -705,7 +707,7 @@ def make_fig2() -> None:
 # ---------------------------------------------------------------------------
 def make_fig3() -> None:
     """Build Fig. 3: CC300 blind force fidelity across 8 methods & BH9 MAE vs RMSE."""
-    v11 = load_json("v12/v12_blind_eval_final.json")
+    v11 = load_json("v13/v13_blind_eval_final.json")
     cc_gxtb = load_json("pub/ai_tb/gxtb_cc300.json")
     cc_r2s = load_json("pub/backfill/cc300_blind_r2scan3c.json")
     cc_w97x = load_json("pub/cc300/cc300_blind_wb97x3c.json")
@@ -863,7 +865,7 @@ def make_fig3() -> None:
         arrowprops=dict(arrowstyle="->", color=COLORS["mace"], lw=1.0),
     )
     ax_b.annotate(
-        "2.4$\\times$ lower RMSE vs. MACE\n1.8$\\times$ lower vs. Skala-1.1",
+        f"{rmses[3] / rmses[7]:.1f}$\\times$ lower RMSE vs. MACE\n{rmses[4] / rmses[7]:.1f}$\\times$ lower vs. Skala-1.1",
         xy=(7 + wt / 2, rmses[7] + 1.15),
         xytext=(6.65, 6.45),
         fontsize=6.6,
@@ -1039,7 +1041,7 @@ def make_fig4() -> None:
 # ---------------------------------------------------------------------------
 def make_fig5() -> None:
     """Build Fig. 5: GMTKN55 WTMAD-2 categories (complete 55/55 H-Rn) & subset wins."""
-    g_v11 = load_json("v12/gmtkn55_hrn_55set_v12.json")
+    g_v11 = load_json("v13/gmtkn55_hrn_55set_v13.json")
     g_w97x = load_json("pub/gmtkn55/gmtkn55_wb97x3c.json")
 
     fig = plt.figure(figsize=(12.6, 6.2))
@@ -1083,7 +1085,7 @@ def make_fig5() -> None:
     # --- Panel (b): Diverging Subset-Level Win/Loss Map ---
     ax_b = fig.add_subplot(gs[1])
     style_axes(ax_b, grid_axis="x")
-    set_panel_title(ax_b, "b", "GQC-Rxn-3c wins across barriers, NCI & heavy elements vs. IP/EA boundary", pad=9)
+    set_panel_title(ax_b, "b", "GQC-Rxn-3c wins 25/49 subsets vs. $\\omega$B97X-3c (incl. IP/EA/DIPCS10)", pad=9)
 
     s1 = g_v11["by_subset"]
     s2 = g_w97x["by_subset"]
@@ -1093,7 +1095,7 @@ def make_fig5() -> None:
         key=lambda k: s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"],
     )
     top_wins = win_keys[:15]
-    outliers = ["IL16", "G21IP", "G21EA", "DIPCS10"]
+    outliers = ["SIE4x4", "BSR36", "YBDE18", "PCONF21"]
     selected = top_wins + [k for k in outliers if k in s1 and k in s2]
 
     ratios = [math.log2(s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"]) for k in selected]
@@ -1115,32 +1117,32 @@ def make_fig5() -> None:
     ax_b.axhline(len(top_wins) - 0.5, color="#95A5A6", linestyle="--", linewidth=1.0)
 
     ax_b.text(
-        0.25,
+        0.16,
         4.2,
-        "GQC-Rxn-3c Highlights (55/55 H–Rn zero-refit)\nBarriers (4.31 vs 5.22), AHB21 (3.9$\\times$),\nWATER27 (2.5$\\times$), HAL59 (0.37 vs 0.39),\nHEAVYSB11 (3.16 vs 5.27), HEAVY28 (0.27)",
-        fontsize=7.3,
+        "GQC-Rxn-3c v1.3 (25/49 wins, 0 GMTKN55 fit)\nBarriers (4.40 vs 5.22), AHB21 (5.4$\\times$),\nDARC (4.1$\\times$), HEAVYSB11 (3.7$\\times$),\nG21IP, G21EA & DIPCS10 all beat $\\omega$B97X-3c",
+        fontsize=6.55,
         fontweight="bold",
         color=COLORS["teal"],
         ha="left",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.38", facecolor="#E8F8F5", edgecolor=COLORS["teal"], linewidth=0.8),
+        bbox=dict(boxstyle="round,pad=0.34", facecolor="#E8F8F5", edgecolor=COLORS["teal"], linewidth=0.8),
     )
     ax_b.text(
-        -0.20,
+        -0.18,
         16.8,
-        "Compact H-basis boundary\n(H$^-$ in G21EA, IP/DIPCS10)",
-        fontsize=7.1,
+        "Double-zeta & 10% SR-HF boundary\n(no gCP; SIE4x4 delocalization)",
+        fontsize=6.7,
         fontweight="bold",
         color=COLORS["gqc"],
         ha="right",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.34", facecolor="#FDEDEC", edgecolor=COLORS["gqc"], linewidth=0.8),
+        bbox=dict(boxstyle="round,pad=0.32", facecolor="#FDEDEC", edgecolor=COLORS["gqc"], linewidth=0.8),
     )
 
     ax_b.set_yticks(y2)
     ax_b.set_yticklabels(selected, fontsize=7.8)
     ax_b.invert_yaxis()
-    ax_b.set_xlim(-3.7, 5.2)
+    ax_b.set_xlim(-3.9, 4.45)
     ax_b.set_xlabel("$\\log_2\\!\\left(\\mathrm{MAE}_{\\mathrm{GQC-Rxn-3c}} / \\mathrm{MAE}_{\\omega\\mathrm{B97X-3c}}\\right)$  (negative = GQC-Rxn-3c better)")
 
     save_figure(fig, "fig5_gmtkn55_applicability")
@@ -1336,9 +1338,9 @@ def make_fig7() -> None:
     # Panel (a) data: Zero-refit TM benchmarks (v1.2 Z_val + official r2SCAN-3c with gCP)
     r2s_gcp = load_json("pub/reviewer_audits/r2scan3c_gcp_backfill.json")["benchmarks"]
     tm_gqc = {
-        "MOBH28": load_json("v12/MOBH28_gqc_v12.json")["overall"]["mae"],
-        "MOR41": load_json("v12/MOR41_gqc_v12.json")["overall"]["mae"],
-        "ROST61": load_json("v12/ROST61_gqc_v12.json")["overall"]["mae"],
+        "MOBH28": load_json("v13/MOBH28_v13.json")["overall"]["mae"],
+        "MOR41": load_json("v13/MOR41_v13.json")["overall"]["mae"],
+        "ROST61": load_json("v13/ROST61_v13.json")["overall"]["mae"],
     }
     tm_gxtb = {
         "MOBH28": load_json("pub/tm/MOBH28_gxtb.json")["overall"]["mae"],
@@ -1448,10 +1450,10 @@ def make_fig7() -> None:
             )
 
     ax_a.annotate(
-        "#1 DZ / MLIP on TM barriers\n(2.08; MOR41 3.42, 0 TM train)",
+        "#1 overall on MOBH28 (1.54)\nMOR41 1.98 | ROST61 4.44 (0 TM train)",
         xy=(xa[0] + offs_a[-1], tm_gqc["MOBH28"] + 1.15),
-        xytext=(0.45, 7.95),
-        fontsize=6.4,
+        xytext=(0.55, 7.95),
+        fontsize=6.3,
         fontweight="bold",
         color=COLORS["gqc"],
         ha="center",
@@ -1499,7 +1501,7 @@ def make_fig7() -> None:
         ax_b.plot([min(pts), max(pts)], [yb[i], yb[i]], color="#CBD5E1", linewidth=1.1, zorder=2)
 
     ax_b.scatter(ref_vals, yb, s=56, marker="D", color=COLORS["r2scan3c"], edgecolor=COLORS["dark"], linewidth=0.55, label="DFT Ref (r$^2$SCAN-3c+gCP / †$\\omega$B97X-3c)", zorder=4)
-    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (9/9, MAE 0.90)", zorder=6)
+    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (v1.2*, 9/9, MAE 0.90)", zorder=6)
     ax_b.scatter(mace_vals, yb, s=52, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0 (7/9, MAE 2.07)", zorder=5)
     gx_y = [yb[i] for i, v in enumerate(gxtb_vals) if np.isfinite(v)]
     gx_v = [v for v in gxtb_vals if np.isfinite(v)]

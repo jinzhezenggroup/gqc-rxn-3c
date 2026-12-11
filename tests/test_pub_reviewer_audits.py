@@ -80,19 +80,21 @@ def test_srb_z_val_analytic_forces_match_finite_difference() -> None:
     assert float(np.max(np.abs(f_an - f_fd))) < 1.0e-8
 
 
-def test_frozen_spec_v12_exact_rational_contract() -> None:
-    """Frozen GQC-Rxn-3c v1.2 spec must preserve exact C-C equivalence and 17 fitted params."""
+def test_frozen_spec_v13_exact_rational_contract() -> None:
+    """Frozen GQC-Rxn-3c v1.3 spec must enforce exact UEG c_x[0]=9/10, c_os[0]=1, and 16 fitted params."""
     assert GQC_RXN_3C_FROZEN_SPEC["srb_z_mode"] == "z_val"
     assert GQC_RXN_3C_FROZEN_SPEC["srb_z_exp"] == 1.0
-    s1_v12 = Fraction(GQC_RXN_3C_FROZEN_SPEC["srb_weights"][0][1])
-    s1_v11 = Fraction(306, 75727)
-    # Exact analytical C-C equivalence: (Z_eff(C) / Z_val(C))^2 = (6/4)^2 = 9/4
-    assert s1_v12 == s1_v11 * Fraction(9, 4)
-    # 5 free exchange (c_x[0]=9/10 fixed UEG) + 5 ss + 5 os + 1 D4 s8 + 1 SRB s1 = 17
-    n_free = (len(GQC_RXN_3C_FROZEN_SPEC["c_x"]) - 1) + len(GQC_RXN_3C_FROZEN_SPEC["c_ss"]) + len(
-        GQC_RXN_3C_FROZEN_SPEC["c_os"]
-    ) + 1 + len(GQC_RXN_3C_FROZEN_SPEC["srb_weights"])
-    assert n_free == 17
+    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x"][0]) + Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x_sr"]) == Fraction(1, 1)
+    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_os"][0]) == Fraction(1, 1)
+    # 5 free exchange (c_x[0]=9/10 fixed UEG) + 5 ss + 4 os (c_os[0]=1 fixed UEG) + 1 D4 s8 + 1 SRB s1 = 16
+    n_free = (
+        (len(GQC_RXN_3C_FROZEN_SPEC["c_x"]) - 1)
+        + len(GQC_RXN_3C_FROZEN_SPEC["c_ss"])
+        + (len(GQC_RXN_3C_FROZEN_SPEC["c_os"]) - 1)
+        + 1
+        + len(GQC_RXN_3C_FROZEN_SPEC["srb_weights"])
+    )
+    assert n_free == 16
 
 
 def test_parse_gmtkn55_res_supports_bh76rc_tmer2pp(tmp_path: Path) -> None:

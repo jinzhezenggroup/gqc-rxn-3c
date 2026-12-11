@@ -1,0 +1,1944 @@
+{
+  "dataset": "Dip146",
+  "entries": [
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.127727,
+      "geom_id": "Dip146_AlF2",
+      "id": "Dip146_1",
+      "predicted_debye": -1.60072,
+      "reference_debye": -1.472993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.231292,
+      "geom_id": "Dip146_AlH22",
+      "id": "Dip146_2",
+      "predicted_debye": -0.632418,
+      "reference_debye": -0.401126,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.054334,
+      "geom_id": "Dip146_BeH2",
+      "id": "Dip146_3",
+      "predicted_debye": 0.286249,
+      "reference_debye": 0.231915,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.106631,
+      "geom_id": "Dip146_BF2",
+      "id": "Dip146_4",
+      "predicted_debye": 0.926085,
+      "reference_debye": 0.819454,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.102656,
+      "geom_id": "Dip146_BH2",
+      "id": "Dip146_5",
+      "predicted_debye": 1.513045,
+      "reference_debye": 1.410389,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.102964,
+      "geom_id": "Dip146_BH22",
+      "id": "Dip146_6",
+      "predicted_debye": 0.603397,
+      "reference_debye": 0.500433,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.001068,
+      "geom_id": "Dip146_BH2Cl2",
+      "id": "Dip146_7",
+      "predicted_debye": -0.684912,
+      "reference_debye": -0.683844,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.080354,
+      "geom_id": "Dip146_BH2F2",
+      "id": "Dip146_8",
+      "predicted_debye": -0.746601,
+      "reference_debye": -0.826955,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.021233,
+      "geom_id": "Dip146_BHCl22",
+      "id": "Dip146_9",
+      "predicted_debye": 0.689677,
+      "reference_debye": 0.668444,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.087976,
+      "geom_id": "Dip146_BHF22",
+      "id": "Dip146_10",
+      "predicted_debye": 0.869886,
+      "reference_debye": 0.957862,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.143741,
+      "geom_id": "Dip146_BN2",
+      "id": "Dip146_11",
+      "predicted_debye": -2.180467,
+      "reference_debye": -2.036726,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.096114,
+      "geom_id": "Dip146_BO2",
+      "id": "Dip146_12",
+      "predicted_debye": -2.41336,
+      "reference_debye": -2.317246,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.226162,
+      "geom_id": "Dip146_BS2",
+      "id": "Dip146_13",
+      "predicted_debye": -1.009613,
+      "reference_debye": -0.783451,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.02114,
+      "geom_id": "Dip146_C2H2",
+      "id": "Dip146_14",
+      "predicted_debye": 0.73901,
+      "reference_debye": 0.76015,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.095959,
+      "geom_id": "Dip146_C2H30",
+      "id": "Dip146_15",
+      "predicted_debye": -0.701871,
+      "reference_debye": -0.605912,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.009609,
+      "geom_id": "Dip146_C2H30",
+      "id": "Dip146_16",
+      "predicted_debye": -0.333678,
+      "reference_debye": -0.324069,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.037047,
+      "geom_id": "Dip146_C2H50",
+      "id": "Dip146_17",
+      "predicted_debye": 0.187405,
+      "reference_debye": 0.150358,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.058404,
+      "geom_id": "Dip146_C2H50",
+      "id": "Dip146_18",
+      "predicted_debye": -0.333854,
+      "reference_debye": -0.27545,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.103321,
+      "geom_id": "Dip146_CF2",
+      "id": "Dip146_19",
+      "predicted_debye": 0.782665,
+      "reference_debye": 0.679344,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.059608,
+      "geom_id": "Dip146_CF22",
+      "id": "Dip146_20",
+      "predicted_debye": -0.599843,
+      "reference_debye": -0.540235,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.147379,
+      "geom_id": "Dip146_CH2",
+      "id": "Dip146_21",
+      "predicted_debye": 1.580276,
+      "reference_debye": 1.432897,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.038323,
+      "geom_id": "Dip146_CH2BH2",
+      "id": "Dip146_22",
+      "predicted_debye": -0.662164,
+      "reference_debye": -0.623841,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.01648,
+      "geom_id": "Dip146_CH2BOH0",
+      "id": "Dip146_23",
+      "predicted_debye": -0.941912,
+      "reference_debye": -0.925432,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.129954,
+      "geom_id": "Dip146_CH2BOH0",
+      "id": "Dip146_24",
+      "predicted_debye": 2.187103,
+      "reference_debye": 2.057149,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.050813,
+      "geom_id": "Dip146_CH2F0",
+      "id": "Dip146_25",
+      "predicted_debye": 0.476975,
+      "reference_debye": 0.426162,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.009696,
+      "geom_id": "Dip146_CH2F0",
+      "id": "Dip146_26",
+      "predicted_debye": 1.302874,
+      "reference_debye": 1.31257,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.155241,
+      "geom_id": "Dip146_CH2NH0",
+      "id": "Dip146_27",
+      "predicted_debye": -1.515558,
+      "reference_debye": -1.360317,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.039905,
+      "geom_id": "Dip146_CH2NH0",
+      "id": "Dip146_28",
+      "predicted_debye": 1.516559,
+      "reference_debye": 1.556464,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.048424,
+      "geom_id": "Dip146_CH2PH0",
+      "id": "Dip146_29",
+      "predicted_debye": 0.739555,
+      "reference_debye": 0.787979,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.063969,
+      "geom_id": "Dip146_CH2PH0",
+      "id": "Dip146_30",
+      "predicted_debye": 0.444472,
+      "reference_debye": 0.380503,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.064159,
+      "geom_id": "Dip146_CH3BH21",
+      "id": "Dip146_31",
+      "predicted_debye": -0.634864,
+      "reference_debye": -0.570705,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.010498,
+      "geom_id": "Dip146_CH3BO2",
+      "id": "Dip146_32",
+      "predicted_debye": -3.667637,
+      "reference_debye": -3.678135,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.04781,
+      "geom_id": "Dip146_CH3Cl2",
+      "id": "Dip146_33",
+      "predicted_debye": -1.946037,
+      "reference_debye": -1.898227,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.104749,
+      "geom_id": "Dip146_CH3F2",
+      "id": "Dip146_34",
+      "predicted_debye": -1.913163,
+      "reference_debye": -1.808414,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.01912,
+      "geom_id": "Dip146_CH3Li2",
+      "id": "Dip146_35",
+      "predicted_debye": -5.811658,
+      "reference_debye": -5.830778,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.012341,
+      "geom_id": "Dip146_CH3NH20",
+      "id": "Dip146_36",
+      "predicted_debye": -0.335056,
+      "reference_debye": -0.322715,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.128463,
+      "geom_id": "Dip146_CH3NH20",
+      "id": "Dip146_37",
+      "predicted_debye": 1.477825,
+      "reference_debye": 1.349362,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.206611,
+      "geom_id": "Dip146_CH3O2",
+      "id": "Dip146_38",
+      "predicted_debye": -2.243541,
+      "reference_debye": -2.03693,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.149364,
+      "geom_id": "Dip146_CH3OH0",
+      "id": "Dip146_39",
+      "predicted_debye": 1.513328,
+      "reference_debye": 1.363964,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.106104,
+      "geom_id": "Dip146_CH3OH0",
+      "id": "Dip146_40",
+      "predicted_debye": 1.142501,
+      "reference_debye": 1.036397,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.028411,
+      "geom_id": "Dip146_CH3SH0",
+      "id": "Dip146_41",
+      "predicted_debye": -1.159038,
+      "reference_debye": -1.187449,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.171199,
+      "geom_id": "Dip146_CH3SH0",
+      "id": "Dip146_42",
+      "predicted_debye": 1.200421,
+      "reference_debye": 1.029222,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.077262,
+      "geom_id": "Dip146_CH3SH0",
+      "id": "Dip146_43",
+      "predicted_debye": 0.325003,
+      "reference_debye": 0.247741,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.038126,
+      "geom_id": "Dip146_ClCN2",
+      "id": "Dip146_44",
+      "predicted_debye": 2.811654,
+      "reference_debye": 2.84978,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.242096,
+      "geom_id": "Dip146_ClF2",
+      "id": "Dip146_45",
+      "predicted_debye": 1.122353,
+      "reference_debye": 0.880257,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.396003,
+      "geom_id": "Dip146_ClO22",
+      "id": "Dip146_46",
+      "predicted_debye": 2.258823,
+      "reference_debye": 1.86282,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.092978,
+      "geom_id": "Dip146_CN2",
+      "id": "Dip146_47",
+      "predicted_debye": 1.338915,
+      "reference_debye": 1.431893,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.143012,
+      "geom_id": "Dip146_CS2",
+      "id": "Dip146_48",
+      "predicted_debye": 1.82632,
+      "reference_debye": 1.969332,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.047654,
+      "geom_id": "Dip146_CSO2",
+      "id": "Dip146_49",
+      "predicted_debye": -0.685093,
+      "reference_debye": -0.732747,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.027331,
+      "geom_id": "Dip146_FCN2",
+      "id": "Dip146_50",
+      "predicted_debye": -2.148416,
+      "reference_debye": -2.175747,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.022568,
+      "geom_id": "Dip146_FCO0",
+      "id": "Dip146_51",
+      "predicted_debye": -0.690282,
+      "reference_debye": -0.71285,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.123697,
+      "geom_id": "Dip146_FCO0",
+      "id": "Dip146_52",
+      "predicted_debye": 0.158275,
+      "reference_debye": 0.281972,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.11944,
+      "geom_id": "Dip146_FH-BH22",
+      "id": "Dip146_53",
+      "predicted_debye": -3.093334,
+      "reference_debye": -2.973894,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.195204,
+      "geom_id": "Dip146_FH-NH22",
+      "id": "Dip146_54",
+      "predicted_debye": -4.821512,
+      "reference_debye": -4.626308,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.110854,
+      "geom_id": "Dip146_FH-OH0",
+      "id": "Dip146_55",
+      "predicted_debye": 1.810316,
+      "reference_debye": 1.699462,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.039939,
+      "geom_id": "Dip146_FH-OH0",
+      "id": "Dip146_56",
+      "predicted_debye": -2.962731,
+      "reference_debye": -2.922792,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.027968,
+      "geom_id": "Dip146_FNO0",
+      "id": "Dip146_57",
+      "predicted_debye": 1.312371,
+      "reference_debye": 1.340339,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.037135,
+      "geom_id": "Dip146_FNO0",
+      "id": "Dip146_58",
+      "predicted_debye": 1.08057,
+      "reference_debye": 1.043435,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.010747,
+      "geom_id": "Dip146_H2CN2",
+      "id": "Dip146_59",
+      "predicted_debye": -2.483316,
+      "reference_debye": -2.494063,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.264724,
+      "geom_id": "Dip146_H2O2",
+      "id": "Dip146_60",
+      "predicted_debye": -2.124952,
+      "reference_debye": -1.860228,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.033322,
+      "geom_id": "Dip146_H2O-Al0",
+      "id": "Dip146_61",
+      "predicted_debye": 0.213649,
+      "reference_debye": 0.180327,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.117966,
+      "geom_id": "Dip146_H2O-Al0",
+      "id": "Dip146_62",
+      "predicted_debye": 0.755787,
+      "reference_debye": 0.637821,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.169764,
+      "geom_id": "Dip146_H2O-Al0",
+      "id": "Dip146_63",
+      "predicted_debye": 4.47538,
+      "reference_debye": 4.305616,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.169435,
+      "geom_id": "Dip146_H2O-Cl0",
+      "id": "Dip146_64",
+      "predicted_debye": 1.234293,
+      "reference_debye": 1.064858,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.22449,
+      "geom_id": "Dip146_H2O-Cl0",
+      "id": "Dip146_65",
+      "predicted_debye": 1.630889,
+      "reference_debye": 1.406399,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.611195,
+      "geom_id": "Dip146_H2O-Cl0",
+      "id": "Dip146_66",
+      "predicted_debye": 1.98755,
+      "reference_debye": 1.376355,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.153678,
+      "geom_id": "Dip146_H2O-F0",
+      "id": "Dip146_67",
+      "predicted_debye": 1.302458,
+      "reference_debye": 1.14878,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.201033,
+      "geom_id": "Dip146_H2O-F0",
+      "id": "Dip146_68",
+      "predicted_debye": 1.702633,
+      "reference_debye": 1.5016,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.987896,
+      "geom_id": "Dip146_H2O-F0",
+      "id": "Dip146_69",
+      "predicted_debye": 2.088609,
+      "reference_debye": 1.100713,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.177718,
+      "geom_id": "Dip146_H2O-H2O0",
+      "id": "Dip146_70",
+      "predicted_debye": -2.900792,
+      "reference_debye": -2.723074,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.080032,
+      "geom_id": "Dip146_H2O-H2O0",
+      "id": "Dip146_71",
+      "predicted_debye": 0.278165,
+      "reference_debye": 0.198133,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.050063,
+      "geom_id": "Dip146_H2O-Li1",
+      "id": "Dip146_72",
+      "predicted_debye": 0.308775,
+      "reference_debye": 0.258712,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -1.182768,
+      "geom_id": "Dip146_H2O-Li1",
+      "id": "Dip146_73",
+      "predicted_debye": 2.424135,
+      "reference_debye": 3.606903,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.208223,
+      "geom_id": "Dip146_H2O-NH30",
+      "id": "Dip146_74",
+      "predicted_debye": -3.441934,
+      "reference_debye": -3.233711,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.190896,
+      "geom_id": "Dip146_H2O-NH30",
+      "id": "Dip146_75",
+      "predicted_debye": -1.530536,
+      "reference_debye": -1.33964,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.085778,
+      "geom_id": "Dip146_H2S-H2S0",
+      "id": "Dip146_76",
+      "predicted_debye": -0.989276,
+      "reference_debye": -0.903498,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.029217,
+      "geom_id": "Dip146_H2S-H2S0",
+      "id": "Dip146_77",
+      "predicted_debye": -0.194338,
+      "reference_debye": -0.165121,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.185522,
+      "geom_id": "Dip146_H2S-HCl0",
+      "id": "Dip146_78",
+      "predicted_debye": 2.107972,
+      "reference_debye": 1.92245,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.253066,
+      "geom_id": "Dip146_H2S-HCl0",
+      "id": "Dip146_79",
+      "predicted_debye": 1.177197,
+      "reference_debye": 0.924131,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.130497,
+      "geom_id": "Dip146_HBH2BH2",
+      "id": "Dip146_80",
+      "predicted_debye": 0.973452,
+      "reference_debye": 0.842955,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.024895,
+      "geom_id": "Dip146_HBO2",
+      "id": "Dip146_81",
+      "predicted_debye": -2.707482,
+      "reference_debye": -2.732377,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.132271,
+      "geom_id": "Dip146_HBS2",
+      "id": "Dip146_82",
+      "predicted_debye": 1.507661,
+      "reference_debye": 1.37539,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.041888,
+      "geom_id": "Dip146_HCCCl2",
+      "id": "Dip146_83",
+      "predicted_debye": -0.459044,
+      "reference_debye": -0.500932,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.01243,
+      "geom_id": "Dip146_HCCF2",
+      "id": "Dip146_84",
+      "predicted_debye": -0.732819,
+      "reference_debye": -0.745249,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.021163,
+      "geom_id": "Dip146_HCHO2",
+      "id": "Dip146_85",
+      "predicted_debye": -2.414014,
+      "reference_debye": -2.392851,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.035767,
+      "geom_id": "Dip146_HCHS2",
+      "id": "Dip146_86",
+      "predicted_debye": -1.723147,
+      "reference_debye": -1.758914,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.260397,
+      "geom_id": "Dip146_HCl2",
+      "id": "Dip146_87",
+      "predicted_debye": 1.365969,
+      "reference_debye": 1.105572,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.17482,
+      "geom_id": "Dip146_HCl-HCl0",
+      "id": "Dip146_88",
+      "predicted_debye": 1.675098,
+      "reference_debye": 1.500278,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.201229,
+      "geom_id": "Dip146_HCl-HCl0",
+      "id": "Dip146_89",
+      "predicted_debye": 1.153831,
+      "reference_debye": 0.952602,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.041541,
+      "geom_id": "Dip146_HCN2",
+      "id": "Dip146_90",
+      "predicted_debye": 2.965154,
+      "reference_debye": 3.006695,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.070992,
+      "geom_id": "Dip146_HCNO0",
+      "id": "Dip146_91",
+      "predicted_debye": 2.417161,
+      "reference_debye": 2.488153,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.080406,
+      "geom_id": "Dip146_HCNO0",
+      "id": "Dip146_92",
+      "predicted_debye": 1.676508,
+      "reference_debye": 1.596102,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.080177,
+      "geom_id": "Dip146_HCO0",
+      "id": "Dip146_93",
+      "predicted_debye": 1.634874,
+      "reference_debye": 1.554697,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.085557,
+      "geom_id": "Dip146_HCO0",
+      "id": "Dip146_94",
+      "predicted_debye": -0.580968,
+      "reference_debye": -0.666525,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.015192,
+      "geom_id": "Dip146_HCOF0",
+      "id": "Dip146_95",
+      "predicted_debye": -1.279789,
+      "reference_debye": -1.264597,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.006785,
+      "geom_id": "Dip146_HCOF0",
+      "id": "Dip146_96",
+      "predicted_debye": 1.70462,
+      "reference_debye": 1.697835,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.103679,
+      "geom_id": "Dip146_HCONH20",
+      "id": "Dip146_97",
+      "predicted_debye": -3.979867,
+      "reference_debye": -3.876188,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.032366,
+      "geom_id": "Dip146_HCONH20",
+      "id": "Dip146_98",
+      "predicted_debye": -0.583296,
+      "reference_debye": -0.55093,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.000516,
+      "geom_id": "Dip146_HCOOH0",
+      "id": "Dip146_99",
+      "predicted_debye": -1.378346,
+      "reference_debye": -1.37783,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.027572,
+      "geom_id": "Dip146_HCP2",
+      "id": "Dip146_100",
+      "predicted_debye": 0.326651,
+      "reference_debye": 0.354223,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.099727,
+      "geom_id": "Dip146_HF2",
+      "id": "Dip146_101",
+      "predicted_debye": 1.905739,
+      "reference_debye": 1.806012,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.067732,
+      "geom_id": "Dip146_HF-HF0",
+      "id": "Dip146_102",
+      "predicted_debye": 3.15561,
+      "reference_debye": 3.087878,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.071776,
+      "geom_id": "Dip146_HF-HF0",
+      "id": "Dip146_103",
+      "predicted_debye": 1.492612,
+      "reference_debye": 1.420836,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.077357,
+      "geom_id": "Dip146_HN30",
+      "id": "Dip146_104",
+      "predicted_debye": -0.741672,
+      "reference_debye": -0.819029,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.19363,
+      "geom_id": "Dip146_HN30",
+      "id": "Dip146_105",
+      "predicted_debye": 1.637189,
+      "reference_debye": 1.443559,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.091459,
+      "geom_id": "Dip146_HNC2",
+      "id": "Dip146_106",
+      "predicted_debye": 2.990548,
+      "reference_debye": 3.082007,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.151355,
+      "geom_id": "Dip146_HNCO0",
+      "id": "Dip146_107",
+      "predicted_debye": 2.044765,
+      "reference_debye": 1.89341,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.096829,
+      "geom_id": "Dip146_HNCO0",
+      "id": "Dip146_108",
+      "predicted_debye": -0.723736,
+      "reference_debye": -0.820565,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.106957,
+      "geom_id": "Dip146_HNO0",
+      "id": "Dip146_109",
+      "predicted_debye": -1.496491,
+      "reference_debye": -1.389534,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.037916,
+      "geom_id": "Dip146_HNO0",
+      "id": "Dip146_110",
+      "predicted_debye": 0.934002,
+      "reference_debye": 0.896086,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.095483,
+      "geom_id": "Dip146_HNO20",
+      "id": "Dip146_111",
+      "predicted_debye": 1.910862,
+      "reference_debye": 1.815379,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.077709,
+      "geom_id": "Dip146_HNO20",
+      "id": "Dip146_112",
+      "predicted_debye": 0.746107,
+      "reference_debye": 0.668398,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.217787,
+      "geom_id": "Dip146_HNS1",
+      "id": "Dip146_113",
+      "predicted_debye": -1.621797,
+      "reference_debye": -1.40401,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.144555,
+      "geom_id": "Dip146_HO20",
+      "id": "Dip146_114",
+      "predicted_debye": -1.819464,
+      "reference_debye": -1.674909,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.141537,
+      "geom_id": "Dip146_HO20",
+      "id": "Dip146_115",
+      "predicted_debye": -1.514601,
+      "reference_debye": -1.373064,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.206265,
+      "geom_id": "Dip146_HOCl0",
+      "id": "Dip146_116",
+      "predicted_debye": -1.700481,
+      "reference_debye": -1.494216,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.19349,
+      "geom_id": "Dip146_HOCl0",
+      "id": "Dip146_117",
+      "predicted_debye": 0.106089,
+      "reference_debye": 0.299579,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.119857,
+      "geom_id": "Dip146_HOCN0",
+      "id": "Dip146_118",
+      "predicted_debye": 1.46106,
+      "reference_debye": 1.341203,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.035479,
+      "geom_id": "Dip146_HOCN0",
+      "id": "Dip146_119",
+      "predicted_debye": -3.520106,
+      "reference_debye": -3.555585,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.138247,
+      "geom_id": "Dip146_HOF0",
+      "id": "Dip146_120",
+      "predicted_debye": -1.821035,
+      "reference_debye": -1.682788,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.021147,
+      "geom_id": "Dip146_HOF0",
+      "id": "Dip146_121",
+      "predicted_debye": 0.938665,
+      "reference_debye": 0.917518,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.128396,
+      "geom_id": "Dip146_HOOH2",
+      "id": "Dip146_122",
+      "predicted_debye": 1.701699,
+      "reference_debye": 1.573303,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.048021,
+      "geom_id": "Dip146_HPO0",
+      "id": "Dip146_123",
+      "predicted_debye": -0.472765,
+      "reference_debye": -0.520786,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.012106,
+      "geom_id": "Dip146_HPO0",
+      "id": "Dip146_124",
+      "predicted_debye": -2.588839,
+      "reference_debye": -2.576733,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.057563,
+      "geom_id": "Dip146_LiBH42",
+      "id": "Dip146_125",
+      "predicted_debye": -6.186068,
+      "reference_debye": -6.128505,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.233317,
+      "geom_id": "Dip146_LiCl2",
+      "id": "Dip146_126",
+      "predicted_debye": -7.329783,
+      "reference_debye": -7.096466,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.077819,
+      "geom_id": "Dip146_LiCN0",
+      "id": "Dip146_127",
+      "predicted_debye": 6.588184,
+      "reference_debye": 6.510365,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.126349,
+      "geom_id": "Dip146_LiCN0",
+      "id": "Dip146_128",
+      "predicted_debye": -2.657903,
+      "reference_debye": -2.531554,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.116416,
+      "geom_id": "Dip146_LiF2",
+      "id": "Dip146_129",
+      "predicted_debye": 6.404721,
+      "reference_debye": 6.288305,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.107073,
+      "geom_id": "Dip146_LiH2",
+      "id": "Dip146_130",
+      "predicted_debye": -5.721913,
+      "reference_debye": -5.828986,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.077989,
+      "geom_id": "Dip146_LiN2",
+      "id": "Dip146_131",
+      "predicted_debye": -7.134244,
+      "reference_debye": -7.056255,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.045261,
+      "geom_id": "Dip146_LiOH2",
+      "id": "Dip146_132",
+      "predicted_debye": -4.52143,
+      "reference_debye": -4.566691,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.272656,
+      "geom_id": "Dip146_N2H22",
+      "id": "Dip146_133",
+      "predicted_debye": 3.149722,
+      "reference_debye": 2.877066,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.285408,
+      "geom_id": "Dip146_N2H42",
+      "id": "Dip146_134",
+      "predicted_debye": 3.003488,
+      "reference_debye": 2.71808,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.23345,
+      "geom_id": "Dip146_NaCl2",
+      "id": "Dip146_135",
+      "predicted_debye": -9.240635,
+      "reference_debye": -9.007185,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.026703,
+      "geom_id": "Dip146_NaCN0",
+      "id": "Dip146_136",
+      "predicted_debye": -4.677793,
+      "reference_debye": -4.65109,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.1818,
+      "geom_id": "Dip146_NaCN0",
+      "id": "Dip146_137",
+      "predicted_debye": -7.765722,
+      "reference_debye": -7.583922,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.221304,
+      "geom_id": "Dip146_NaF2",
+      "id": "Dip146_138",
+      "predicted_debye": -8.35573,
+      "reference_debye": -8.134426,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.073452,
+      "geom_id": "Dip146_NaH2",
+      "id": "Dip146_139",
+      "predicted_debye": -6.470467,
+      "reference_debye": -6.397015,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.098326,
+      "geom_id": "Dip146_NaLi2",
+      "id": "Dip146_140",
+      "predicted_debye": 0.385405,
+      "reference_debye": 0.483731,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.062329,
+      "geom_id": "Dip146_NaOH2",
+      "id": "Dip146_141",
+      "predicted_debye": 6.831774,
+      "reference_debye": 6.769445,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.185154,
+      "geom_id": "Dip146_NCl2",
+      "id": "Dip146_142",
+      "predicted_debye": 1.313127,
+      "reference_debye": 1.127973,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.038172,
+      "geom_id": "Dip146_NCO2",
+      "id": "Dip146_143",
+      "predicted_debye": 0.75538,
+      "reference_debye": 0.793552,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.032538,
+      "geom_id": "Dip146_NF22",
+      "id": "Dip146_144",
+      "predicted_debye": 0.157874,
+      "reference_debye": 0.190412,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.138725,
+      "geom_id": "Dip146_NH2",
+      "id": "Dip146_145",
+      "predicted_debye": 1.682124,
+      "reference_debye": 1.543399,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.285656,
+      "geom_id": "Dip146_NH22",
+      "id": "Dip146_146",
+      "predicted_debye": 2.071067,
+      "reference_debye": 1.785411,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.228998,
+      "geom_id": "Dip146_NH2Cl0",
+      "id": "Dip146_147",
+      "predicted_debye": 1.797916,
+      "reference_debye": 1.568918,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.090699,
+      "geom_id": "Dip146_NH2Cl0",
+      "id": "Dip146_148",
+      "predicted_debye": 1.062299,
+      "reference_debye": 1.152998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.182483,
+      "geom_id": "Dip146_NH2F0",
+      "id": "Dip146_149",
+      "predicted_debye": 1.956825,
+      "reference_debye": 1.774342,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.078255,
+      "geom_id": "Dip146_NH2F0",
+      "id": "Dip146_150",
+      "predicted_debye": 1.498506,
+      "reference_debye": 1.420251,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": 0.039608,
+      "geom_id": "Dip146_NH2OH1",
+      "id": "Dip146_151",
+      "predicted_debye": 0.736833,
+      "reference_debye": 0.697225,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.239314,
+      "geom_id": "Dip146_NH32",
+      "id": "Dip146_152",
+      "predicted_debye": -1.768314,
+      "reference_debye": -1.529,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.205411,
+      "geom_id": "Dip146_NH3-BH32",
+      "id": "Dip146_153",
+      "predicted_debye": 5.486753,
+      "reference_debye": 5.281342,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.140545,
+      "geom_id": "Dip146_NH3-NH30",
+      "id": "Dip146_154",
+      "predicted_debye": 2.102849,
+      "reference_debye": 1.962304,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.117901,
+      "geom_id": "Dip146_NH3-NH30",
+      "id": "Dip146_155",
+      "predicted_debye": -0.956639,
+      "reference_debye": -0.838738,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.295431,
+      "geom_id": "Dip146_NH3O2",
+      "id": "Dip146_156",
+      "predicted_debye": -5.689982,
+      "reference_debye": -5.394551,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.00988,
+      "geom_id": "Dip146_NO2",
+      "id": "Dip146_157",
+      "predicted_debye": 0.136989,
+      "reference_debye": 0.127109,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.003961,
+      "geom_id": "Dip146_NO22",
+      "id": "Dip146_158",
+      "predicted_debye": -0.338983,
+      "reference_debye": -0.335022,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": -0.051099,
+      "geom_id": "Dip146_NOCl0",
+      "id": "Dip146_159",
+      "predicted_debye": 0.932543,
+      "reference_debye": 0.983642,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_debye": -0.013903,
+      "geom_id": "Dip146_NOCl0",
+      "id": "Dip146_160",
+      "predicted_debye": 1.815836,
+      "reference_debye": 1.829739,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.005827,
+      "geom_id": "Dip146_NP2",
+      "id": "Dip146_161",
+      "predicted_debye": -2.86566,
+      "reference_debye": -2.871487,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.124439,
+      "geom_id": "Dip146_NS2",
+      "id": "Dip146_162",
+      "predicted_debye": -1.948256,
+      "reference_debye": -1.823817,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.178785,
+      "geom_id": "Dip146_O32",
+      "id": "Dip146_163",
+      "predicted_debye": -0.745371,
+      "reference_debye": -0.566586,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.336493,
+      "geom_id": "Dip146_OCl2",
+      "id": "Dip146_164",
+      "predicted_debye": 1.615576,
+      "reference_debye": 1.279083,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.264319,
+      "geom_id": "Dip146_OCl22",
+      "id": "Dip146_165",
+      "predicted_debye": -0.826856,
+      "reference_debye": -0.562537,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.028425,
+      "geom_id": "Dip146_OF22",
+      "id": "Dip146_166",
+      "predicted_debye": 0.353456,
+      "reference_debye": 0.325031,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.138406,
+      "geom_id": "Dip146_OH2",
+      "id": "Dip146_167",
+      "predicted_debye": -1.793515,
+      "reference_debye": -1.655109,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.215655,
+      "geom_id": "Dip146_P2H42",
+      "id": "Dip146_168",
+      "predicted_debye": 1.213619,
+      "reference_debye": 0.997964,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.091766,
+      "geom_id": "Dip146_PCl2",
+      "id": "Dip146_169",
+      "predicted_debye": -0.657503,
+      "reference_debye": -0.565737,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.144125,
+      "geom_id": "Dip146_PF2",
+      "id": "Dip146_170",
+      "predicted_debye": -0.954577,
+      "reference_debye": -0.810452,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.186538,
+      "geom_id": "Dip146_PH2",
+      "id": "Dip146_171",
+      "predicted_debye": -0.624067,
+      "reference_debye": -0.437529,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.204217,
+      "geom_id": "Dip146_PH22",
+      "id": "Dip146_172",
+      "predicted_debye": 0.751452,
+      "reference_debye": 0.547235,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_debye": 0.106708,
+      "geom_id": "Dip146_PH2OH0",
+      "id": "Dip146_173",
+      "predicted_debye": 0.787168,
+      "reference_debye": 0.68046,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.156441,
+      "geom_id": "Dip146_PH32",
+      "id": "Dip146_174",
+      "predicted_debye": -0.763381,
+      "reference_debye": -0.60694,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.173544,
+      "geom_id": "Dip146_PH3O2",
+      "id": "Dip146_175",
+      "predicted_debye": 3.944186,
+      "reference_debye": 3.770642,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.193561,
+      "geom_id": "Dip146_PO2",
+      "id": "Dip146_176",
+      "predicted_debye": 2.155395,
+      "reference_debye": 1.961834,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.009866,
+      "geom_id": "Dip146_PO22",
+      "id": "Dip146_177",
+      "predicted_debye": 1.432829,
+      "reference_debye": 1.442695,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.052224,
+      "geom_id": "Dip146_PPO2",
+      "id": "Dip146_178",
+      "predicted_debye": 1.933548,
+      "reference_debye": 1.881324,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.10655,
+      "geom_id": "Dip146_PS2",
+      "id": "Dip146_179",
+      "predicted_debye": 0.789094,
+      "reference_debye": 0.682544,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.274918,
+      "geom_id": "Dip146_S2H22",
+      "id": "Dip146_180",
+      "predicted_debye": 1.417493,
+      "reference_debye": 1.142575,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.162447,
+      "geom_id": "Dip146_SCl22",
+      "id": "Dip146_181",
+      "predicted_debye": 0.551572,
+      "reference_debye": 0.389125,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.1624,
+      "geom_id": "Dip146_SF2",
+      "id": "Dip146_182",
+      "predicted_debye": -0.976353,
+      "reference_debye": -0.813953,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.295696,
+      "geom_id": "Dip146_SF22",
+      "id": "Dip146_183",
+      "predicted_debye": 1.351265,
+      "reference_debye": 1.055569,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.239605,
+      "geom_id": "Dip146_SH2",
+      "id": "Dip146_184",
+      "predicted_debye": 1.012356,
+      "reference_debye": 0.772751,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.316778,
+      "geom_id": "Dip146_SH22",
+      "id": "Dip146_185",
+      "predicted_debye": -1.310743,
+      "reference_debye": -0.993965,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.21527,
+      "geom_id": "Dip146_SiH3Cl2",
+      "id": "Dip146_186",
+      "predicted_debye": -1.579857,
+      "reference_debye": -1.364587,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": 0.123371,
+      "geom_id": "Dip146_SiH3F2",
+      "id": "Dip146_187",
+      "predicted_debye": 1.435751,
+      "reference_debye": 1.31238,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.092137,
+      "geom_id": "Dip146_SiO2",
+      "id": "Dip146_188",
+      "predicted_debye": -3.204645,
+      "reference_debye": -3.112508,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.238396,
+      "geom_id": "Dip146_SO22",
+      "id": "Dip146_189",
+      "predicted_debye": -1.867096,
+      "reference_debye": -1.6287,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_debye": -0.145761,
+      "geom_id": "Dip146_SO-trip2",
+      "id": "Dip146_190",
+      "predicted_debye": -1.706457,
+      "reference_debye": -1.560696,
+      "spin_policy": "uks"
+    }
+  ],
+  "method": "gqc-rxn-3c",
+  "overall": {
+    "count": 190,
+    "mae_debye": 0.1287,
+    "max_abs_debye": 1.1828,
+    "md_debye": 0.0122,
+    "rmse_debye": 0.1852,
+    "rre_pct": 8.75
+  },
+  "rks": {
+    "count": 129,
+    "mae_debye": 0.1127,
+    "max_abs_debye": 0.3168,
+    "md_debye": 0.0078,
+    "rmse_debye": 0.1388,
+    "rre_pct": 7.47
+  },
+  "scf_convergence": {
+    "rks": {
+      "converged": 98,
+      "rate": 1.0,
+      "total": 98
+    },
+    "uks": {
+      "converged": 47,
+      "rate": 1.0,
+      "total": 47
+    }
+  },
+  "schema": "gqc-rxn.pub-dip146.v1",
+  "total_wall_seconds": 655.11,
+  "uks": {
+    "count": 61,
+    "mae_debye": 0.1625,
+    "max_abs_debye": 1.1828,
+    "md_debye": 0.0217,
+    "rmse_debye": 0.2571,
+    "rre_pct": 11.45
+  }
+}

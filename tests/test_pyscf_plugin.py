@@ -9,8 +9,12 @@ from gqc_rxn.pyscf_plugin import GQC_RXN_3C_FROZEN_SPEC, evaluate_gqc_rxn3c
 
 
 def test_pyscf_plugin_spec_exact_rationals() -> None:
-    """Verify frozen GQC-Rxn-3c specification counts (17 continuous + 5 discrete)."""
+    """Verify frozen GQC-Rxn-3c v1.3 specification counts (16 continuous + exact UEG limits)."""
+    from fractions import Fraction
+
     assert GQC_RXN_3C_FROZEN_SPEC["basis"] == "ma-def2-svp-pol"
+    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x"][0]) == Fraction(9, 10)
+    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_os"][0]) == Fraction(1, 1)
     assert len(GQC_RXN_3C_FROZEN_SPEC["c_x"]) == 6
     assert len(GQC_RXN_3C_FROZEN_SPEC["c_ss"]) == 5
     assert len(GQC_RXN_3C_FROZEN_SPEC["c_os"]) == 5

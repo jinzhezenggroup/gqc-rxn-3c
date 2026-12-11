@@ -91,13 +91,13 @@ def build_standalone_si_pyscf_energy_forces_dipole(
         "basis": "ma-def2-svp-pol",
         "omega": "3/10",
         "c_x_sr": "1/10",
-        "c_x": ["9/10", "237/383", "-91/732", "-5/219", "15/47", "179/61"],
-        "c_ss": ["1913/902", "1583/810", "-5593/946", "-107/34", "-1133/558"],
-        "c_os": ["536/445", "-1506/853", "1382/413", "860/677", "137/115"],
-        "d4_s8": "837/902",
+        "c_x": ["9/10", "1944/961", "-3/19", "1114/695", "210/649", "57/23"],
+        "c_ss": ["57/839", "157/53", "-1057/209", "-4009/673", "-1748/401"],
+        "c_os": ["1/1", "-1037/492", "2792/951", "491/132", "386/645"],
+        "d4_s8": "217/771",
         "d4_a1": 0.45,
         "d4_a2": 4.5,
-        "srb_weights": [[4.5, "1377/151454"]],
+        "srb_weights": [[4.5, "5171/523000"]],
         "srb_z_exp": 1.0,
         "srb_z_mode": "z_val",
     }
@@ -840,6 +840,7 @@ def run_timing_breakdown_rtx5090(
                     s_srb=float(Fraction(candidate["srb_weights"][0][1])),
                     eta=float(candidate["srb_weights"][0][0]),
                     z_exp=float(candidate.get("srb_z_exp", 1.0)),
+                    z_mode=str(candidate.get("srb_z_mode", "z_val")),
                 ),
             )
         elif meth == "r2scan-3c":
