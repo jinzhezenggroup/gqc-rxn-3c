@@ -1,4 +1,4 @@
-"""Drop-in PySCF and GPU4PySCF calculator interface for GQC-Rxn-3c (H-Rn, RKS/UKS + implicit solvent).
+"""Drop-in PySCF/GPU4PySCF calculator interface for GQC-Rxn-3c (H-Rn, RKS/UKS + implicit solvent).
 
 Provides a minimal, reproducible public entry point so any user can evaluate
 GQC-Rxn-3c single-point energies and analytic nuclear forces directly inside

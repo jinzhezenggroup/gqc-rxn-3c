@@ -623,7 +623,10 @@ def run_step_a_screening(
     resolved_z_exp = float(
         srb_z_exp if srb_z_exp is not None else feature_payload.get("srb_z_exp", 1.5)
     )
-    if srb_z_exp is not None and abs(resolved_z_exp - float(feature_payload.get("srb_z_exp", 1.5))) > 1.0e-12:
+    if (
+        srb_z_exp is not None
+        and abs(resolved_z_exp - float(feature_payload.get("srb_z_exp", 1.5))) > 1.0e-12
+    ):
         # Recompute analytic SRB basis columns on the fly without re-running SCF.
         sp_map = bundle["species"]
         features = {}
@@ -916,9 +919,7 @@ def build_pyscf_rxn3c_calculator(
             if spin is None:
                 spin = 1 if (rho.ndim >= 2 and rho.shape[0] == 2) else 0
             rho_np = rho.get() if hasattr(rho, "get") else np.asarray(rho)
-            exc, vxc_raw, _, _ = _eval_xc(
-                xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega
-            )
+            exc, vxc_raw, _, _ = _eval_xc(xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega)
             vxc_eff = xc_deriv.transform_vxc(rho_np, vxc_raw, "MGGA", int(spin))
             return cp.asarray(exc), cp.asarray(vxc_eff), None, None
 
@@ -1261,9 +1262,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "screen":
         bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
         feat_payload = json.loads(args.features.read_text(encoding="utf-8"))
-        out = run_step_a_screening(
-            bundle, feat_payload, top_k=args.top_k, srb_z_exp=args.srb_z_exp
-        )
+        out = run_step_a_screening(bundle, feat_payload, top_k=args.top_k, srb_z_exp=args.srb_z_exp)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
         for cand in out["top_candidates"]:
@@ -1284,9 +1283,9 @@ def main(argv: list[str] | None = None) -> int:
         bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
         screen = json.loads(args.screen_json.read_text(encoding="utf-8"))
         replays = []
-        candidates = (
-            screen.get("top_candidates") or screen.get("overall_best_all_grid", [])
-        )[: args.max_candidates]
+        candidates = (screen.get("top_candidates") or screen.get("overall_best_all_grid", []))[
+            : args.max_candidates
+        ]
         for cand in candidates:
             rep = replay_candidate_scf(
                 bundle,

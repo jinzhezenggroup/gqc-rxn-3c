@@ -81,12 +81,14 @@ def test_srb_z_val_analytic_forces_match_finite_difference() -> None:
 
 
 def test_frozen_spec_v13_exact_rational_contract() -> None:
-    """Frozen GQC-Rxn-3c v1.3 spec must enforce exact UEG c_x[0]=9/10, c_os[0]=1, and 16 fitted params."""
+    """Frozen GQC-Rxn-3c v1.3 spec must enforce UEG c_x[0]=9/10, c_os[0]=1, and 16 fitted params."""
     assert GQC_RXN_3C_FROZEN_SPEC["srb_z_mode"] == "z_val"
     assert GQC_RXN_3C_FROZEN_SPEC["srb_z_exp"] == 1.0
-    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x"][0]) + Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x_sr"]) == Fraction(1, 1)
+    assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_x"][0]) + Fraction(
+        GQC_RXN_3C_FROZEN_SPEC["c_x_sr"]
+    ) == Fraction(1, 1)
     assert Fraction(GQC_RXN_3C_FROZEN_SPEC["c_os"][0]) == Fraction(1, 1)
-    # 5 free exchange (c_x[0]=9/10 fixed UEG) + 5 ss + 4 os (c_os[0]=1 fixed UEG) + 1 D4 s8 + 1 SRB s1 = 16
+    # 5 free exchange (c_x[0]=9/10 UEG) + 5 ss + 4 os (c_os[0]=1 UEG) + 1 D4 s8 + 1 SRB s1 = 16
     n_free = (
         (len(GQC_RXN_3C_FROZEN_SPEC["c_x"]) - 1)
         + len(GQC_RXN_3C_FROZEN_SPEC["c_ss"])
@@ -128,7 +130,9 @@ def test_archived_v12_and_reviewer_audit_manifests() -> None:
     mor41 = json.loads((REPO_ROOT / "manifests/v12/MOR41_gqc_v12.json").read_text())
     assert mor41["overall"]["mae"] < 3.60
 
-    parity = json.loads((REPO_ROOT / "manifests/pub/reviewer_audits/pyscf_cross_engine_parity_v12.json").read_text())
+    parity = json.loads(
+        (REPO_ROOT / "manifests/pub/reviewer_audits/pyscf_cross_engine_parity_v12.json").read_text()
+    )
     assert parity["n_molecules"] == 6
     assert parity["max_abs_dE_cpu_uEh"] < 1.0
     assert parity["max_fd_force_err_mEh_bohr"] < 1.0e-3

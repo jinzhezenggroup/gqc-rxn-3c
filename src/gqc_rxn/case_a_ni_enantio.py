@@ -16,8 +16,6 @@ import time
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
 from gqc_rxn.constants import HARTREE_TO_KCAL_MOL
 from gqc_rxn.datasets import SYMBOL_TO_Z
 
@@ -35,10 +33,14 @@ def _parse_xyz(path: Path) -> tuple[list[str], list[list[float]]]:
 
 
 def load_ht_tss_ni_bundle(templates_root: Path, *, ts_only: bool = False) -> dict[str, Any]:
-    """Load all 9 asymmetric Ni(III) reductive-elimination systems (18 TS or 36 full UKS structures)."""
+    """Load all 9 asymmetric Ni(III) reductive-elimination systems (18 TS or 36 UKS structures)."""
     species: dict[str, dict[str, Any]] = {}
     systems: list[dict[str, Any]] = []
-    req = ("TSRE_R.xyz", "TSRE_S.xyz") if ts_only else ("IntC_R.xyz", "IntC_S.xyz", "TSRE_R.xyz", "TSRE_S.xyz")
+    req = (
+        ("TSRE_R.xyz", "TSRE_S.xyz")
+        if ts_only
+        else ("IntC_R.xyz", "IntC_S.xyz", "TSRE_R.xyz", "TSRE_S.xyz")
+    )
     for sys_dir in sorted(p for p in templates_root.iterdir() if p.is_dir()):
         if not all((sys_dir / fn).exists() for fn in req):
             continue
@@ -76,9 +78,7 @@ def summarize_ni_enantio(
         row: dict[str, Any] = {
             "system": sys_rec["system"],
             "n_atoms": sys_rec["n_atoms"],
-            "all_converged": all(
-                s in sp_res and sp_res[s]["converged"] for s in sids.values()
-            ),
+            "all_converged": all(s in sp_res and sp_res[s]["converged"] for s in sids.values()),
             "wall_seconds_ts_r": (
                 sp_res[sids["TSRE_R"]]["wall_seconds"] if sids["TSRE_R"] in sp_res else None
             ),
@@ -113,11 +113,23 @@ def summarize_ni_enantio(
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Case A: 78-132 atom Asymmetric Ni(III) Enantioselectivity")
+    p = argparse.ArgumentParser(
+        description="Case A: 78-132 atom Asymmetric Ni(III) Enantioselectivity"
+    )
     p.add_argument("--templates-root", type=Path, required=True)
     p.add_argument(
         "--method",
-        choices=("gqc-rxn-3c", "wb97x-3c", "r2scan-3c", "wb97m-v", "m062x", "m062x-d3", "mace-omol", "atb", "gxtb"),
+        choices=(
+            "gqc-rxn-3c",
+            "wb97x-3c",
+            "r2scan-3c",
+            "wb97m-v",
+            "m062x",
+            "m062x-d3",
+            "mace-omol",
+            "atb",
+            "gxtb",
+        ),
         required=True,
     )
     p.add_argument("--candidate", type=Path, default=None)
@@ -125,7 +137,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mace-model", type=str, default=None)
     p.add_argument("--amesp-bin-dir", type=Path, default=None)
     p.add_argument("--use-gpu", action="store_true")
-    p.add_argument("--ts-only", action="store_true", help="Evaluate only diastereomeric TSRE_R/S pairs (18 species)")
+    p.add_argument(
+        "--ts-only",
+        action="store_true",
+        help="Evaluate only diastereomeric TSRE_R/S pairs (18 species)",
+    )
     p.add_argument("--grid-level", type=int, default=2)
     p.add_argument("--shard-idx", type=int, default=0)
     p.add_argument("--n-shards", type=int, default=1)
@@ -164,7 +180,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.sp_out is not None and args.sp_out.exists():
             try:
                 sp_res = json.loads(args.sp_out.read_text(encoding="utf-8"))
-                print(f"[case_a/{args.method} s{args.shard_idx}] Resumed {len(sp_res)} cached species", flush=True)
+                print(
+                    f"[case_a/{args.method} s{args.shard_idx}] "
+                    f"Resumed {len(sp_res)} cached species",
+                    flush=True,
+                )
             except Exception:
                 sp_res = {}
         for idx, sid in enumerate(mine, 1):

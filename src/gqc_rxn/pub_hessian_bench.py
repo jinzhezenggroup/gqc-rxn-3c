@@ -62,7 +62,8 @@ GRID_AUDIT_TS_PANEL: tuple[str, ...] = CCSDT_TS_PANEL + (
 
 def atomic_masses_amu(symbols: list[str]) -> np.ndarray:
     """Return standard atomic weights (amu) for element symbols via PySCF data."""
-    from pyscf.data.elements import MASSES, charge as elem_charge
+    from pyscf.data.elements import MASSES
+    from pyscf.data.elements import charge as elem_charge
 
     return np.asarray([float(MASSES[elem_charge(s)]) for s in symbols], dtype=np.float64)
 
@@ -144,9 +145,7 @@ def hessian_to_frequencies_cm1(
     int_tr_ov = np.sum((tr_basis.T @ int_vecs) ** 2, axis=0)
     drop_idx = set(np.argsort(int_tr_ov)[::-1][:n_tr].tolist())
     vib_vals = [float(int_vals[i]) for i in range(len(int_vals)) if i not in drop_idx]
-    vib_freqs = sorted(
-        math.copysign(math.sqrt(abs(v)) * FREQ_AU_TO_CM1, v) for v in vib_vals
-    )
+    vib_freqs = sorted(math.copysign(math.sqrt(abs(v)) * FREQ_AU_TO_CM1, v) for v in vib_vals)
 
     imag_modes = [f for f in vib_freqs if f < -10.0]
     real_modes = [f for f in vib_freqs if f >= -10.0]
@@ -218,13 +217,37 @@ def _eval_dft_forces(
         )
         xc = "HYB_GGA_XC_WB97X_V"
     elif method == "r2scan-3c":
-        mol = gto.M(atom=atoms, basis="def2-mtzvpp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-mtzvpp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "r2scan"
     elif method == "m062x-d3":
-        mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "m062x"
     elif method == "wb97m-v":
-        mol = gto.M(atom=atoms, basis="def2-tzvpd", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvpd",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "wb97m_v"
     else:
         raise ValueError(f"Unsupported DFT method {method!r}")
@@ -357,7 +380,9 @@ def _ccsdt_energy_worker(
     if not mf.converged:
         raise RuntimeError("RHF did not converge during CCSD(T) Hessian evaluation")
     mycc = cc.CCSD(mf).set(frozen=0)
-    mycc.frozen = None  # Use standard frozen-core (PySCF default when frozen=None? No, compute explicitly)
+    mycc.frozen = (
+        None  # Use standard frozen-core (PySCF default when frozen=None? No, compute explicitly)
+    )
     # Standard chemical frozen-core: 1s for Z=3-10, 1s2s2p for Z=11-18
     n_core = 0
     for z in sp["atomic_numbers"]:
@@ -532,7 +557,9 @@ def summarize_grid_smoothness(
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Hessian frequency fidelity and grid-smoothness benchmark")
+    p = argparse.ArgumentParser(
+        description="Hessian frequency fidelity and grid-smoothness benchmark"
+    )
     p.add_argument("--bundle", type=Path, required=True)
     p.add_argument("--candidate", type=Path, default=None)
     p.add_argument("--vdzp-nwchem", type=Path, default=None)
@@ -585,7 +612,8 @@ def main(argv: list[str] | None = None) -> int:
                 bucket[sid] = res
                 print(
                     f"[ccsdt/def2-tzvp] {sid:18s}: imag={res['imag_freq_cm1']:8.2f} cm^-1 "
-                    f"(n_imag={res['n_imag']}, trans={res['max_abs_trans_cm1']:.3f}, {res['wall_seconds']}s)",
+                    f"(n_imag={res['n_imag']}, trans={res['max_abs_trans_cm1']:.3f}, "
+                    f"{res['wall_seconds']}s)",
                     flush=True,
                 )
                 _save()
@@ -614,7 +642,8 @@ def main(argv: list[str] | None = None) -> int:
                 bucket[sid] = res
                 print(
                     f"[{method} g{gl}] {sid:18s}: imag={res['imag_freq_cm1']:8.2f} cm^-1 "
-                    f"(n_imag={res['n_imag']}, trans={res['max_abs_trans_cm1']:.3f}, {res['wall_seconds']}s)",
+                    f"(n_imag={res['n_imag']}, trans={res['max_abs_trans_cm1']:.3f}, "
+                    f"{res['wall_seconds']}s)",
                     flush=True,
                 )
                 _save()
@@ -655,8 +684,10 @@ def main(argv: list[str] | None = None) -> int:
     print("\n=== SUMMARY: GRID SMOOTHNESS (grid 2 vs grid 4) ===", flush=True)
     for k, v in summary_grid.items():
         print(
-            f"  {k:16s}: all_MAE={v['all_modes_grid_mae_cm1']:6.3f} all_Max={v['all_modes_grid_max_cm1']:6.3f} "
-            f"| imag_Max={v['imag_grid_max_cm1']:6.3f} | worst_trans_g2={v['trans_g2_worst_cm1']:6.3f} cm^-1",
+            f"  {k:16s}: all_MAE={v['all_modes_grid_mae_cm1']:6.3f} "
+            f"all_Max={v['all_modes_grid_max_cm1']:6.3f} "
+            f"| imag_Max={v['imag_grid_max_cm1']:6.3f} "
+            f"| worst_trans_g2={v['trans_g2_worst_cm1']:6.3f} cm^-1",
             flush=True,
         )
     return 0

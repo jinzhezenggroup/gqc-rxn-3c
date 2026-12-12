@@ -312,6 +312,7 @@ def _build_skala_evaluator(basis: str, device: str, xc_version: str = "skala-1.1
     use_gpu = device.startswith("cuda")
     if use_gpu:
         import inspect
+
         import gpu4pyscf.dft.numint as _gni
 
         # gpu4pyscf >= 1.9 unconditionally preserves strict grid order without exposing
@@ -319,6 +320,7 @@ def _build_skala_evaluator(basis: str, device: str, xc_version: str = "skala-1.1
         if "strict_grid_order" not in inspect.signature(_gni._block_loop).parameters:
             _orig_bl = _gni.NumInt.block_loop
             if not getattr(_orig_bl, "_gqc_rxn_compat", False):
+
                 def _compat_bl(self: Any, *args: Any, **kwargs: Any) -> Any:
                     kwargs.pop("strict_grid_order", None)
                     return _orig_bl(self, *args, **kwargs)
@@ -382,7 +384,9 @@ def _build_skala_evaluator(basis: str, device: str, xc_version: str = "skala-1.1
     return _eval
 
 
-def _eval_m062x_d3_zero(sp: dict[str, Any], *, compute_forces: bool) -> tuple[float, np.ndarray | None]:
+def _eval_m062x_d3_zero(
+    sp: dict[str, Any], *, compute_forces: bool
+) -> tuple[float, np.ndarray | None]:
     """Evaluate Grimme zero-damping D3(0) energy (Eh) and optional forces (Eh/bohr) for M06-2X."""
     from pyscf import gto
     from pyscf.dispersion import dftd3
@@ -418,7 +422,7 @@ def apply_m062x_d3_zero_to_sp_results(
     *,
     include_forces: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Return a copy of ``sp_res`` with post-SCF M06-2X-D3(0) energies (and optional forces) added."""
+    """Return a copy of ``sp_res`` with post-SCF M06-2X-D3(0) energies (and optional forces)."""
     out: dict[str, dict[str, Any]] = {}
     for sid, rec in sp_res.items():
         new_rec = dict(rec)
@@ -434,7 +438,7 @@ def apply_m062x_d3_zero_to_sp_results(
 
 
 def _build_m062x_evaluator(basis: str, device: str, *, with_d3: bool = False) -> Any:
-    """Build GPU4PySCF/PySCF DF-M06-2X[-D3(0)] evaluator (energy + analytic forces, RKS/UKS, def2-ECP)."""
+    """Build GPU4PySCF/PySCF DF-M06-2X[-D3(0)] evaluator (E + forces, RKS/UKS, def2-ECP)."""
     from pyscf import dft, gto
     from pyscf.dispersion import dftd3
 
@@ -442,7 +446,9 @@ def _build_m062x_evaluator(basis: str, device: str, *, with_d3: bool = False) ->
 
     use_gpu = device.startswith("cuda")
 
-    def _eval(sp: dict[str, Any], compute_forces: bool) -> tuple[float | None, np.ndarray | None, bool, str | None]:
+    def _eval(
+        sp: dict[str, Any], compute_forces: bool
+    ) -> tuple[float | None, np.ndarray | None, bool, str | None]:
         try:
             atoms = [
                 (sym, (float(x), float(y), float(z)))
@@ -462,13 +468,13 @@ def _build_m062x_evaluator(basis: str, device: str, *, with_d3: bool = False) ->
             if use_gpu:
                 from gpu4pyscf import dft as gdft
 
-                mf = (gdft.RKS(mol, xc="m062x") if spin == 0 else gdft.UKS(mol, xc="m062x")).density_fit(
-                    auxbasis="def2-universal-jkfit"
-                )
+                mf = (
+                    gdft.RKS(mol, xc="m062x") if spin == 0 else gdft.UKS(mol, xc="m062x")
+                ).density_fit(auxbasis="def2-universal-jkfit")
             else:
-                mf = (dft.RKS(mol, xc="m062x") if spin == 0 else dft.UKS(mol, xc="m062x")).density_fit(
-                    auxbasis="def2-universal-jkfit"
-                )
+                mf = (
+                    dft.RKS(mol, xc="m062x") if spin == 0 else dft.UKS(mol, xc="m062x")
+                ).density_fit(auxbasis="def2-universal-jkfit")
             mf.grids.level = 3
             mf.conv_tol = 1.0e-9
             mf.max_cycle = 150
@@ -637,7 +643,10 @@ def summarize_blind_reactions(
             for sid, _c in r["stoichiometry"]
         ):
             pred = (
-                sum(float(c) * float(sp_results[str(sid)]["energy_eh"]) for sid, c in r["stoichiometry"])
+                sum(
+                    float(c) * float(sp_results[str(sid)]["energy_eh"])
+                    for sid, c in r["stoichiometry"]
+                )
                 * HARTREE_TO_KCAL_MOL
             )
             kept.append(r)
@@ -650,8 +659,16 @@ def summarize_blind_reactions(
         "schema": "gqc-rxn.pub-ai-tb-blind.v1",
         "method": method,
         "scf_convergence": {
-            "rks": {"converged": rks_ok, "total": rks_tot, "rate": round(rks_ok / max(rks_tot, 1), 6)},
-            "uks": {"converged": uks_ok, "total": uks_tot, "rate": round(uks_ok / max(uks_tot, 1), 6)},
+            "rks": {
+                "converged": rks_ok,
+                "total": rks_tot,
+                "rate": round(rks_ok / max(rks_tot, 1), 6),
+            },
+            "uks": {
+                "converged": uks_ok,
+                "total": uks_tot,
+                "rate": round(uks_ok / max(uks_tot, 1), 6),
+            },
         },
         "n_reactions_evaluated": len(kept),
         "n_reactions_total": len(blind_rxns),
@@ -700,7 +717,9 @@ def summarize_cc300_blind(
             all_abs.append(np.abs(diff))
             all_sq.append(diff * diff)
             by_role_sq[fr["role"]].append(diff * diff)
-            e_ref = float(lbl_map[fid].get("energy_hartree", lbl_map[fid].get("cbs_energy_hartree")))
+            e_ref = float(
+                lbl_map[fid].get("energy_hartree", lbl_map[fid].get("cbs_energy_hartree"))
+            )
             role_e[fr["role"]] = (float(res["energy_eh"]), e_ref)
 
         if "TS" in role_e:
@@ -737,9 +756,7 @@ def summarize_cc300_blind(
             if b_arr.size
             else None
         ),
-        "total_wall_seconds": round(
-            sum(float(v["wall_seconds"]) for v in sp_results.values()), 2
-        ),
+        "total_wall_seconds": round(sum(float(v["wall_seconds"]) for v in sp_results.values()), 2),
     }
 
 
@@ -757,7 +774,10 @@ def summarize_refdata_eval(
             for sid, _c in r["stoichiometry"]
         ):
             pred = (
-                sum(float(c) * float(sp_results[str(sid)]["energy_eh"]) for sid, c in r["stoichiometry"])
+                sum(
+                    float(c) * float(sp_results[str(sid)]["energy_eh"])
+                    for sid, c in r["stoichiometry"]
+                )
                 * HARTREE_TO_KCAL_MOL
             )
             errs.append(pred - float(r["reference_kcal_mol"]))
@@ -781,17 +801,21 @@ def summarize_refdata_eval(
             if arr.size
             else None
         ),
-        "total_wall_seconds": round(
-            sum(float(v["wall_seconds"]) for v in sp_results.values()), 2
-        ),
+        "total_wall_seconds": round(sum(float(v["wall_seconds"]) for v in sp_results.values()), 2),
     }
 
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Run matched aTB and AI/ML baselines")
     p.add_argument("--task", choices=("blind", "cc300", "refdata"), required=True)
-    p.add_argument("--method", choices=("atb", "gxtb", "mace-omol", "aimnet2", "skala", "m062x", "m062x-d3"), required=True)
-    p.add_argument("--add-d3-zero", action="store_true", help="Add post-SCF M06-2X-D3(0) when merging shards")
+    p.add_argument(
+        "--method",
+        choices=("atb", "gxtb", "mace-omol", "aimnet2", "skala", "m062x", "m062x-d3"),
+        required=True,
+    )
+    p.add_argument(
+        "--add-d3-zero", action="store_true", help="Add post-SCF M06-2X-D3(0) when merging shards"
+    )
     p.add_argument("--bundle", type=Path, default=None)
     p.add_argument("--cc300-geoms", type=Path, default=None)
     p.add_argument("--cc300-labels", type=Path, default=None)
@@ -799,7 +823,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--xyz-dir", type=Path, default=None)
     p.add_argument("--dataset-name", type=str, default=None)
     p.add_argument("--amesp-bin-dir", type=Path, default=None)
-    p.add_argument("--gxtb-bin", type=Path, default=Path("/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb"))
+    p.add_argument(
+        "--gxtb-bin", type=Path, default=Path("/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb")
+    )
     p.add_argument("--mace-model", type=str, default=None)
     p.add_argument("--aimnet2-model", type=str, default="aimnet2")
     p.add_argument("--skala-basis", type=str, default="def2-tzvp")
@@ -813,7 +839,9 @@ def _build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def _select_shard(species: dict[str, dict[str, Any]], shard_idx: int, n_shards: int) -> dict[str, dict[str, Any]]:
+def _select_shard(
+    species: dict[str, dict[str, Any]], shard_idx: int, n_shards: int
+) -> dict[str, dict[str, Any]]:
     if n_shards <= 1:
         return species
     # Sort by atom count descending then sid for balanced round-robin load across GPUs.
@@ -917,7 +945,9 @@ def main(argv: list[str] | None = None) -> int:
             for p_sh in args.merge_sp_shards:
                 sp_res.update(json.loads(p_sh.read_text(encoding="utf-8")))
             if args.add_d3_zero:
-                sp_res = apply_m062x_d3_zero_to_sp_results(ref_bundle["species"], sp_res, include_forces=False)
+                sp_res = apply_m062x_d3_zero_to_sp_results(
+                    ref_bundle["species"], sp_res, include_forces=False
+                )
         else:
             shard_sp = _select_shard(ref_bundle["species"], args.shard_idx, args.n_shards)
             sp_res = evaluate_species_map(

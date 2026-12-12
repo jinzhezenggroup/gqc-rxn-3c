@@ -14,10 +14,18 @@ def test_geometry_error_metrics_and_aggregation() -> None:
     r0 = 0.958
     r1 = 0.978
     ref = np.array(
-        [[0.0, 0.0, 0.0], [r0 * np.sin(theta), r0 * np.cos(theta), 0.0], [-r0 * np.sin(theta), r0 * np.cos(theta), 0.0]]
+        [
+            [0.0, 0.0, 0.0],
+            [r0 * np.sin(theta), r0 * np.cos(theta), 0.0],
+            [-r0 * np.sin(theta), r0 * np.cos(theta), 0.0],
+        ]
     )
     opt = np.array(
-        [[0.0, 0.0, 0.0], [r1 * np.sin(theta), r1 * np.cos(theta), 0.0], [-r1 * np.sin(theta), r1 * np.cos(theta), 0.0]]
+        [
+            [0.0, 0.0, 0.0],
+            [r1 * np.sin(theta), r1 * np.cos(theta), 0.0],
+            [-r1 * np.sin(theta), r1 * np.cos(theta), 0.0],
+        ]
     )
     m = geometry_error_metrics(syms, ref, opt)
     assert m["n_bonds"] == 2

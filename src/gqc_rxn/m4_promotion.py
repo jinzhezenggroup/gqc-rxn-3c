@@ -69,7 +69,9 @@ def _def2_universal_jkfit_basis(elements: tuple[int, ...] = PHASE1_ELEMENTS) -> 
     )
 
 
-def _to_atoms_bohr(symbols: list[str], coords_bohr: np.ndarray) -> list[tuple[int, tuple[float, float, float]]]:
+def _to_atoms_bohr(
+    symbols: list[str], coords_bohr: np.ndarray
+) -> list[tuple[int, tuple[float, float, float]]]:
     return [
         (int(SYMBOL_TO_Z[sym]), (float(p[0]), float(p[1]), float(p[2])))
         for sym, p in zip(symbols, coords_bohr, strict=True)
@@ -82,7 +84,6 @@ def _alkane_geometry(n_carbons: int) -> tuple[list[str], np.ndarray]:
     coords: list[list[float]] = []
     cc_x = 1.257
     cc_y = 0.889
-    ch = 1.09
     for i in range(n_carbons):
         x = i * cc_x
         y = cc_y if (i % 2 == 1) else 0.0
@@ -192,7 +193,10 @@ def verify_gate2_cpu_cuda_and_fd_parity(
             auxiliary_basis=aux_jkfit,
         )
         res_cpu = calc_cpu.singlepoint(
-            atoms, charge=tc["charge"], multiplicity=tc["multiplicity"], properties=("energy", "forces")
+            atoms,
+            charge=tc["charge"],
+            multiplicity=tc["multiplicity"],
+            properties=("energy", "forces"),
         )
         e_cpu = float(res_cpu.energy)
         f_cpu = np.asarray(res_cpu.forces, dtype=np.float64)
@@ -341,7 +345,9 @@ def verify_gate4_and_5_memory_and_timing(
         dt = time.perf_counter() - t0
         e_val = float(res.energy)
         f_arr = np.asarray(res.forces, dtype=np.float64)
-        ok = bool(np.isfinite(e_val) and np.all(np.isfinite(f_arr)) and f_arr.shape == (len(syms), 3))
+        ok = bool(
+            np.isfinite(e_val) and np.all(np.isfinite(f_arr)) and f_arr.shape == (len(syms), 3)
+        )
         all_ok = all_ok and ok
         records.append(
             {

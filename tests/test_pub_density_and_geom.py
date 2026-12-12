@@ -71,13 +71,37 @@ def test_load_hmgb11_bundle() -> None:
 def test_summarize_dip146_rre_and_spin_split() -> None:
     bundle = {
         "entries": [
-            {"id": "d1", "geom_id": "g1", "axis": 2, "axis_label": "Z", "reference_debye": -2.0, "spin_policy": "rks"},
-            {"id": "d2", "geom_id": "g2", "axis": 0, "axis_label": "X", "reference_debye": 0.5, "spin_policy": "uks"},
+            {
+                "id": "d1",
+                "geom_id": "g1",
+                "axis": 2,
+                "axis_label": "Z",
+                "reference_debye": -2.0,
+                "spin_policy": "rks",
+            },
+            {
+                "id": "d2",
+                "geom_id": "g2",
+                "axis": 0,
+                "axis_label": "X",
+                "reference_debye": 0.5,
+                "spin_policy": "uks",
+            },
         ]
     }
     geom_res = {
-        "g1": {"dipole_debye": [0.0, 0.0, -2.2], "converged": True, "spin_policy": "rks", "wall_seconds": 0.5},
-        "g2": {"dipole_debye": [0.6, 0.0, 0.0], "converged": True, "spin_policy": "uks", "wall_seconds": 0.4},
+        "g1": {
+            "dipole_debye": [0.0, 0.0, -2.2],
+            "converged": True,
+            "spin_policy": "rks",
+            "wall_seconds": 0.5,
+        },
+        "g2": {
+            "dipole_debye": [0.6, 0.0, 0.0],
+            "converged": True,
+            "spin_policy": "uks",
+            "wall_seconds": 0.4,
+        },
     }
     out = summarize_dip146(bundle, geom_res, method="test")
     # Errors: -0.2 (denom 2.0 -> 10%), +0.1 (denom max(0.5,1.0)=1.0 -> 10%) => RRE = 10.0%

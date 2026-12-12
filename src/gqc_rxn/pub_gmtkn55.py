@@ -550,6 +550,7 @@ def _evaluate_species_energy(
             if "strict_grid_order" not in inspect.signature(_gni._block_loop).parameters:
                 _orig_bl = _gni.NumInt.block_loop
                 if not getattr(_orig_bl, "_gqc_rxn_compat", False):
+
                     def _compat_bl(self: Any, *args: Any, **kwargs: Any) -> Any:
                         kwargs.pop("strict_grid_order", None)
                         return _orig_bl(self, *args, **kwargs)
@@ -703,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
             skip_sids.update(sh.get("energies", {}).keys())
 
     all_sids = sorted(
-        (s for s in bundle["species"].keys() if s not in skip_sids),
+        (s for s in bundle["species"] if s not in skip_sids),
         key=lambda s: (-len(bundle["species"][s]["symbols"]), s),
     )
     target_sids = (
@@ -744,7 +745,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.sp_out is not None and (idx % 20 == 0 or idx == len(target_sids)):
             args.sp_out.parent.mkdir(parents=True, exist_ok=True)
             tmp_p = args.sp_out.with_suffix(".tmp")
-            tmp_p.write_text(json.dumps({"energies": energies, "conv_counts": conv_counts}) + "\n", encoding="utf-8")
+            tmp_p.write_text(
+                json.dumps({"energies": energies, "conv_counts": conv_counts}) + "\n",
+                encoding="utf-8",
+            )
             tmp_p.replace(args.sp_out)
         if idx % 40 == 0 or idx == len(target_sids):
             print(

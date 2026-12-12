@@ -4,7 +4,7 @@ Implements the conditional Stage-2 symbolic XC functional specified in Design RF
 Section 4.2:
 
     F_x^Rxn(s, alpha) = 1 + kappa_0 * ((c1 * x + c2 * x^2) / (1 + d1 * x + c2 * x^2))
-                            * ((1 + beta1 * alpha_tilde) / (1 + beta2 * alpha_tilde + alpha_tilde^2))
+                          * ((1 + beta1 * alpha_tilde) / (1 + beta2 * alpha_tilde + alpha_tilde^2))
 
 with exact embedded physical invariants:
 1. UEG limit: ``F_x(0, 1) = 1`` (and ``(1 - c_x_sr)`` SR scaling matches ``c_x_sr`` HF).
@@ -300,7 +300,9 @@ def eval_stage2_xc_spin(
                 vsig_b[mask] += dex_ds + decss_ds
                 vtau_b[mask] += dex_dt + decss_dt
 
-        spin_cache.append((x_full, a_full, da_dr_full, da_ds_full, da_dt_full, dx_dr_full, dx_ds_full))
+        spin_cache.append(
+            (x_full, a_full, da_dr_full, da_ds_full, da_dt_full, dx_dr_full, dx_ds_full)
+        )
 
     # Opposite-spin correlation: e_c_os = e_os_all * F_c_os
     mask_os = (ra > dens_tol) & (rb > dens_tol)
@@ -373,11 +375,15 @@ def export_generativeqc_pade_formula(params: Stage2RxnXCParams) -> str:
         x_expr = f"({c_s2} * {s} / (xp.pow({r} + {eps}, 8/3)))"
         t_ueg = f"({c_ueg} * xp.pow({r} + {eps}, 5/3))"
         a_expr = f"({t} / ({t_ueg} + {eps}))"
-        h_expr = f"(({c1} * {x_expr} + {c2} * {x_expr} * {x_expr}) / (1 + {d1} * {x_expr} + {c2} * {x_expr} * {x_expr}))"
+        h_num = f"({c1} * {x_expr} + {c2} * {x_expr} * {x_expr})"
+        h_den = f"(1 + {d1} * {x_expr} + {c2} * {x_expr} * {x_expr})"
+        h_expr = f"({h_num} / {h_den})"
         g_expr = f"((1 + {b1} * {a_expr}) / (1 + {b2} * {a_expr} + {a_expr} * {a_expr}))"
         return f"(-{c_x} * xp.pow({r} + {eps}, 4/3) * (1 + {k0} * {h_expr} * {g_expr}))"
 
-    return f"{_spin_term('rho_a', 'sigma_aa', 'tau_a')} + {_spin_term('rho_b', 'sigma_bb', 'tau_b')}"
+    return (
+        f"{_spin_term('rho_a', 'sigma_aa', 'tau_a')} + {_spin_term('rho_b', 'sigma_bb', 'tau_b')}"
+    )
 
 
 def build_stage2_generativeqc_graph(params: Stage2RxnXCParams) -> dict[str, Any]:
@@ -541,9 +547,7 @@ def build_pyscf_stage2_calculator(
             if spin is None:
                 spin = 1 if (rho.ndim >= 2 and rho.shape[0] == 2) else 0
             rho_np = rho.get() if hasattr(rho, "get") else np.asarray(rho)
-            exc, vxc_s, _, _ = _eval_xc(
-                xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega
-            )
+            exc, vxc_s, _, _ = _eval_xc(xc_code, rho_np, spin=int(spin), deriv=deriv, omega=omega)
             vxc_eff = xc_deriv.transform_vxc(rho_np, vxc_s, "MGGA", int(spin))
             return cp.asarray(exc), cp.asarray(vxc_eff), None, None
 
@@ -566,11 +570,13 @@ def build_pyscf_stage2_calculator(
 
 
 def _integrate_stage2_corr_basis(mf: Any, dm: Any, *, dens_tol: float = 1.0e-13) -> np.ndarray:
-    """Integrate the 5 linear Stage-2 correlation basis terms on ``mf.grids`` at converged ``dm``."""
+    """Integrate the 5 linear Stage-2 correlation basis terms on ``mf.grids`` at converged dm."""
     from pyscf.dft import numint
 
     mol = mf.mol
-    coords = mf.grids.coords.get() if hasattr(mf.grids.coords, "get") else np.asarray(mf.grids.coords)
+    coords = (
+        mf.grids.coords.get() if hasattr(mf.grids.coords, "get") else np.asarray(mf.grids.coords)
+    )
     weights = (
         mf.grids.weights.get() if hasattr(mf.grids.weights, "get") else np.asarray(mf.grids.weights)
     )
@@ -727,7 +733,7 @@ def fit_stage2_corr_on_train(
         if idx % 25 == 0 or idx == len(sp_ids):
             print(f"[m3_stage2_fit] train {idx}/{len(sp_ids)} (conv={n_conv})", flush=True)
 
-    # Assemble weighted linear least-squares system over train reactions (emphasizing BH9 + SIE + RSE)
+    # Assemble weighted linear least-squares over train reactions (emphasizing BH9 + SIE + RSE)
     ds_weights = {"BH9": 2.5, "SIE4x4": 2.0, "RSE43": 2.0, "S66x8": 1.0, "W4-17": 0.4}
     rows_a: list[np.ndarray] = []
     rows_b: list[float] = []
@@ -737,9 +743,13 @@ def fit_stage2_corr_on_train(
         w = math.sqrt(ds_weights.get(rxn["dataset"], 1.0))
         if rxn["dataset"] == "BH9" and rxn["observable"] in ("barrier_fwd", "barrier_rev"):
             w *= 1.5
-        e0 = sum(float(c) * sp_e_nocorr[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+        e0 = (
+            sum(float(c) * sp_e_nocorr[str(sid)] for sid, c in rxn["stoichiometry"])
+            * HARTREE_TO_KCAL_MOL
+        )
         f_rxn = (
-            sum(float(c) * sp_feats[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+            sum(float(c) * sp_feats[str(sid)] for sid, c in rxn["stoichiometry"])
+            * HARTREE_TO_KCAL_MOL
         )
         rows_a.append(w * f_rxn)
         rows_b.append(w * (float(rxn["reference_kcal_mol"]) - e0))
@@ -881,11 +891,18 @@ def run_stage2_val_evaluation(
         for rxn in rxns_list:
             if any(str(sid) not in sp_e for sid, _c in rxn["stoichiometry"]):
                 continue
-            pred = sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"]) * HARTREE_TO_KCAL_MOL
+            pred = (
+                sum(float(c) * sp_e[str(sid)] for sid, c in rxn["stoichiometry"])
+                * HARTREE_TO_KCAL_MOL
+            )
             errs.append(abs(pred - float(rxn["reference_kcal_mol"])))
         return round(float(np.mean(errs)), 4) if errs else float("nan")
 
-    bh9_bar_all = [r for r in sub_rxns if r["dataset"] == "BH9" and r["observable"] in ("barrier_fwd", "barrier_rev")]
+    bh9_bar_all = [
+        r
+        for r in sub_rxns
+        if r["dataset"] == "BH9" and r["observable"] in ("barrier_fwd", "barrier_rev")
+    ]
     bh9_bar_rks = [r for r in bh9_bar_all if r["spin_policy"] == "rks"]
     bh9_bar_uks = [r for r in bh9_bar_all if r["spin_policy"] == "uks"]
     rse_rxns = [r for r in sub_rxns if r["dataset"] == "RSE43"]
@@ -914,7 +931,9 @@ def run_stage2_val_evaluation(
         m2_bh9_uks, s2_bh9_uks, min_relative_reduction=0.15
     )
     no_bh9_regression = s2_bh9 <= m2_bh9_all + 0.10
-    final_keep = bool(gate_open_shell["keep_stage2"] and gate_bh9_uks["keep_stage2"] and no_bh9_regression)
+    final_keep = bool(
+        gate_open_shell["keep_stage2"] and gate_bh9_uks["keep_stage2"] and no_bh9_regression
+    )
 
     return {
         "schema": "gqc-rxn.m3-stage2-eval.v1",
@@ -943,7 +962,9 @@ def run_stage2_val_evaluation(
         "gate_bh9_uks": gate_bh9_uks,
         "no_bh9_regression": no_bh9_regression,
         "final_keep_stage2": final_keep,
-        "final_decision": "PROMOTE_STAGE2_GQC_RXN_XC" if final_keep else "FREEZE_STAGE1_GQC_RXN_3C_FOR_M4",
+        "final_decision": "PROMOTE_STAGE2_GQC_RXN_XC"
+        if final_keep
+        else "FREEZE_STAGE1_GQC_RXN_3C_FOR_M4",
         "wall_seconds": round(time.perf_counter() - t0, 2),
     }
 
@@ -953,7 +974,9 @@ def main(argv: list[str] | None = None) -> int:
     import json
     from pathlib import Path
 
-    p = argparse.ArgumentParser(description="M3-2 Stage-2 GQC-Rxn-XC self-consistent Val evaluation")
+    p = argparse.ArgumentParser(
+        description="M3-2 Stage-2 GQC-Rxn-XC self-consistent Val evaluation"
+    )
     p.add_argument("--bundle", type=Path, required=True)
     p.add_argument("--m2-candidate", type=Path, required=True)
     p.add_argument("--m2-replay", type=Path, required=True)
@@ -975,7 +998,9 @@ def main(argv: list[str] | None = None) -> int:
     cand_raw = json.loads(args.m2_candidate.read_text(encoding="utf-8"))
     cand = cand_raw.get("final_candidate", cand_raw)
     rep_raw = json.loads(args.m2_replay.read_text(encoding="utf-8"))
-    m2_metrics = rep_raw["replays"][0]["val_metrics"] if "replays" in rep_raw else rep_raw["val_metrics"]
+    m2_metrics = (
+        rep_raw["replays"][0]["val_metrics"] if "replays" in rep_raw else rep_raw["val_metrics"]
+    )
 
     base_params = Stage2RxnXCParams(c_x_sr=Fraction(args.c_x_sr))
     fit_info: dict[str, Any] | None = None
@@ -995,7 +1020,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         if args.fit_only_out is not None:
             payload = {
-                "stage2_params": {k: str(getattr(eval_params, k)) for k in eval_params.__dataclass_fields__},
+                "stage2_params": {
+                    k: str(getattr(eval_params, k)) for k in eval_params.__dataclass_fields__
+                },
                 "train_fit_summary": fit_info,
             }
             args.fit_only_out.parent.mkdir(parents=True, exist_ok=True)

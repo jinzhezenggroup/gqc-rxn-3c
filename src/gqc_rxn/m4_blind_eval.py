@@ -200,9 +200,7 @@ def merge_blind_eval_shards(
                 f"Shard blind_lock_sha256 mismatch: {sh.get('blind_lock_sha256')} != {blind_sha}"
             )
         if int(sh["shard_count"]) != expected_count:
-            raise ValueError(
-                f"Inconsistent shard_count: {sh['shard_count']} != {expected_count}"
-            )
+            raise ValueError(f"Inconsistent shard_count: {sh['shard_count']} != {expected_count}")
         idx = int(sh["shard_index"])
         if idx in seen_indices:
             raise ValueError(f"Duplicate shard_index {idx}")

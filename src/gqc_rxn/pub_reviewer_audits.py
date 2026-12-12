@@ -50,15 +50,77 @@ DEBYE_PER_AU = 2.541746473
 
 # Pure main-group / transition-metal valence electron counts (for diagnostic 1-SRB audit only).
 VALENCE_ELECTRONS: dict[int, int] = {
-    1: 1, 2: 2,
-    3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, 10: 8,
-    11: 1, 12: 2, 13: 3, 14: 4, 15: 5, 16: 6, 17: 7, 18: 8,
-    19: 1, 20: 2, 21: 3, 22: 4, 23: 5, 24: 6, 25: 7, 26: 8, 27: 9, 28: 10, 29: 11, 30: 12,
-    31: 3, 32: 4, 33: 5, 34: 6, 35: 7, 36: 8,
-    37: 1, 38: 2, 39: 3, 40: 4, 41: 5, 42: 6, 43: 7, 44: 8, 45: 9, 46: 10, 47: 11, 48: 12,
-    49: 3, 50: 4, 51: 5, 52: 6, 53: 7, 54: 8,
-    55: 1, 56: 2, 72: 4, 73: 5, 74: 6, 75: 7, 76: 8, 77: 9, 78: 10, 79: 11, 80: 12,
-    81: 3, 82: 4, 83: 5, 84: 6, 85: 7, 86: 8,
+    1: 1,
+    2: 2,
+    3: 1,
+    4: 2,
+    5: 3,
+    6: 4,
+    7: 5,
+    8: 6,
+    9: 7,
+    10: 8,
+    11: 1,
+    12: 2,
+    13: 3,
+    14: 4,
+    15: 5,
+    16: 6,
+    17: 7,
+    18: 8,
+    19: 1,
+    20: 2,
+    21: 3,
+    22: 4,
+    23: 5,
+    24: 6,
+    25: 7,
+    26: 8,
+    27: 9,
+    28: 10,
+    29: 11,
+    30: 12,
+    31: 3,
+    32: 4,
+    33: 5,
+    34: 6,
+    35: 7,
+    36: 8,
+    37: 1,
+    38: 2,
+    39: 3,
+    40: 4,
+    41: 5,
+    42: 6,
+    43: 7,
+    44: 8,
+    45: 9,
+    46: 10,
+    47: 11,
+    48: 12,
+    49: 3,
+    50: 4,
+    51: 5,
+    52: 6,
+    53: 7,
+    54: 8,
+    55: 1,
+    56: 2,
+    72: 4,
+    73: 5,
+    74: 6,
+    75: 7,
+    76: 8,
+    77: 9,
+    78: 10,
+    79: 11,
+    80: 12,
+    81: 3,
+    82: 4,
+    83: 5,
+    84: 6,
+    85: 7,
+    86: 8,
 }
 
 
@@ -105,10 +167,22 @@ def build_standalone_si_pyscf_energy_forces_dipole(
     unique_syms = sorted(set(symbols))
     basis_dict = resolve_pyscf_basis("ma-def2-svp-pol", unique_syms)
     ecp_dict = resolve_pyscf_ecp("ma-def2-svp-pol", unique_syms) or None
-    atoms = [(s, tuple(float(c) for c in xyz)) for s, xyz in zip(symbols, coords_angstrom, strict=True)]
-    mol = gto.M(atom=atoms, basis=basis_dict, ecp=ecp_dict, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+    atoms = [
+        (s, tuple(float(c) for c in xyz)) for s, xyz in zip(symbols, coords_angstrom, strict=True)
+    ]
+    mol = gto.M(
+        atom=atoms,
+        basis=basis_dict,
+        ecp=ecp_dict,
+        charge=charge,
+        spin=spin,
+        unit="Angstrom",
+        verbose=0,
+    )
 
-    mf = build_pyscf_rxn3c_calculator(mol, spec, auxbasis="def2-universal-jkfit", grid_level=grid_level, use_gpu=False)
+    mf = build_pyscf_rxn3c_calculator(
+        mol, spec, auxbasis="def2-universal-jkfit", grid_level=grid_level, use_gpu=False
+    )
     mf.conv_tol = 1.0e-11
     mf.max_cycle = 150
     e_elec = float(mf.kernel())
@@ -135,7 +209,9 @@ def build_standalone_si_pyscf_energy_forces_dipole(
     e_srb, f_srb = srb_energy_and_forces(
         z_arr,
         coords_bohr,
-        SRBParams(s_srb=float(Fraction(spec["srb_weights"][0][1])), eta=4.5, z_exp=1.0, z_mode="z_val"),
+        SRBParams(
+            s_srb=float(Fraction(spec["srb_weights"][0][1])), eta=4.5, z_exp=1.0, z_mode="z_val"
+        ),
     )
 
     e_tot = e_elec + e_d4 + float(e_srb)
@@ -182,7 +258,11 @@ def run_pyscf_cross_engine_parity(
             "id": "H2O_RKS",
             "category": "Closed-shell RKS organic",
             "symbols": ["O", "H", "H"],
-            "coords_angstrom": [[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]],
+            "coords_angstrom": [
+                [0.0, 0.0, 0.1173],
+                [0.0, 0.7572, -0.4692],
+                [0.0, -0.7572, -0.4692],
+            ],
             "charge": 0,
             "multiplicity": 1,
         },
@@ -322,12 +402,20 @@ def run_pyscf_cross_engine_parity(
                 cp[a_idx, c_idx] += step_ang
                 cm[a_idx, c_idx] -= step_ang
                 ep = build_standalone_si_pyscf_energy_forces_dipole(
-                    rec["symbols"], cp.tolist(), charge=rec["charge"], spin=rec["multiplicity"] - 1,
-                    grid_level=grid_level, compute_forces=False,
+                    rec["symbols"],
+                    cp.tolist(),
+                    charge=rec["charge"],
+                    spin=rec["multiplicity"] - 1,
+                    grid_level=grid_level,
+                    compute_forces=False,
                 )["energy_eh"]
                 em = build_standalone_si_pyscf_energy_forces_dipole(
-                    rec["symbols"], cm.tolist(), charge=rec["charge"], spin=rec["multiplicity"] - 1,
-                    grid_level=grid_level, compute_forces=False,
+                    rec["symbols"],
+                    cm.tolist(),
+                    charge=rec["charge"],
+                    spin=rec["multiplicity"] - 1,
+                    grid_level=grid_level,
+                    compute_forces=False,
                 )["energy_eh"]
                 f_fd = -(ep - em) / (2.0 * fd_step_bohr)
                 fd_errs.append(abs(float(f_si[a_idx, c_idx]) - f_fd))
@@ -343,20 +431,29 @@ def run_pyscf_cross_engine_parity(
             "prod_cpu_converged": bool(ok_prod),
             "energy_si_eh": round(si_res["energy_eh"], 10),
             "abs_dE_si_vs_prod_cpu_uEh": round(abs(si_res["energy_eh"] - float(e_prod)) * 1e6, 4),
-            "force_rmsd_si_vs_prod_cpu_mEh_bohr": round(float(np.sqrt(np.mean((f_si - f_pr) ** 2))) * 1e3, 6),
+            "force_rmsd_si_vs_prod_cpu_mEh_bohr": round(
+                float(np.sqrt(np.mean((f_si - f_pr) ** 2))) * 1e3, 6
+            ),
             "force_max_si_vs_fd_mEh_bohr": round(max(fd_errs) * 1e3, 5),
             "dipole_norm_debye": round(si_res["dipole_norm_debye"], 5),
         }
         if ok_gpu and e_gpu is not None and f_gpu is not None:
             fg = np.asarray(f_gpu, dtype=np.float64)
             row["prod_gpu_converged"] = True
-            row["abs_dE_si_vs_gpu4pyscf_uEh"] = round(abs(si_res["energy_eh"] - float(e_gpu)) * 1e6, 4)
-            row["force_rmsd_si_vs_gpu4pyscf_mEh_bohr"] = round(float(np.sqrt(np.mean((f_si - fg) ** 2))) * 1e3, 6)
+            row["abs_dE_si_vs_gpu4pyscf_uEh"] = round(
+                abs(si_res["energy_eh"] - float(e_gpu)) * 1e6, 4
+            )
+            row["force_rmsd_si_vs_gpu4pyscf_mEh_bohr"] = round(
+                float(np.sqrt(np.mean((f_si - fg) ** 2))) * 1e3, 6
+            )
         rows.append(row)
-        print(f"[pyscf_parity] {row['id']}: dE_cpu={row['abs_dE_si_vs_prod_cpu_uEh']} uEh "
-              f"dF_cpu={row['force_rmsd_si_vs_prod_cpu_mEh_bohr']} mEh/b "
-              f"dF_fd={row['force_max_si_vs_fd_mEh_bohr']} mEh/b "
-              f"dE_gpu={row.get('abs_dE_si_vs_gpu4pyscf_uEh')}", flush=True)
+        print(
+            f"[pyscf_parity] {row['id']}: dE_cpu={row['abs_dE_si_vs_prod_cpu_uEh']} uEh "
+            f"dF_cpu={row['force_rmsd_si_vs_prod_cpu_mEh_bohr']} mEh/b "
+            f"dF_fd={row['force_max_si_vs_fd_mEh_bohr']} mEh/b "
+            f"dE_gpu={row.get('abs_dE_si_vs_gpu4pyscf_uEh')}",
+            flush=True,
+        )
 
     result = {
         "schema": "gqc-rxn.pyscf-cross-engine-parity.v1",
@@ -364,7 +461,10 @@ def run_pyscf_cross_engine_parity(
         "fd_step_bohr": fd_step_bohr,
         "n_molecules": len(rows),
         "max_abs_dE_cpu_uEh": max(r["abs_dE_si_vs_prod_cpu_uEh"] for r in rows),
-        "max_abs_dE_gpu_uEh": max((r["abs_dE_si_vs_gpu4pyscf_uEh"] for r in rows if "abs_dE_si_vs_gpu4pyscf_uEh" in r), default=None),
+        "max_abs_dE_gpu_uEh": max(
+            (r["abs_dE_si_vs_gpu4pyscf_uEh"] for r in rows if "abs_dE_si_vs_gpu4pyscf_uEh" in r),
+            default=None,
+        ),
         "max_fd_force_err_mEh_bohr": max(r["force_max_si_vs_fd_mEh_bohr"] for r in rows),
         "molecules": rows,
     }
@@ -410,7 +510,9 @@ def run_bh76rc_and_merge_gmtkn55(
         subsets_filter=["BH76RC"],
         all_elements=True,
     )
-    assert len(bundle["reactions"]) == 30, f"Expected 30 BH76RC reactions, got {len(bundle['reactions'])}"
+    assert len(bundle["reactions"]) == 30, (
+        f"Expected 30 BH76RC reactions, got {len(bundle['reactions'])}"
+    )
     bh76rc_meta = bundle["subset_meta"]["BH76RC"]
 
     method_manifest_map = {
@@ -446,16 +548,18 @@ def run_bh76rc_and_merge_gmtkn55(
             ref = float(rxn["reference_kcal_mol"])
             err = pred - ref
             errs.append(err)
-            rxn_rows.append({
-                "reaction_id": rxn["reaction_id"],
-                "ref_kcal_mol": round(ref, 4),
-                "pred_kcal_mol": round(pred, 4),
-                "err_kcal_mol": round(err, 4),
-            })
+            rxn_rows.append(
+                {
+                    "reaction_id": rxn["reaction_id"],
+                    "ref_kcal_mol": round(ref, 4),
+                    "pred_kcal_mol": round(pred, 4),
+                    "err_kcal_mol": round(err, 4),
+                }
+            )
 
         arr = np.asarray(errs, dtype=np.float64)
         bh76rc_mae = float(np.mean(np.abs(arr)))
-        bh76rc_rmse = float(np.sqrt(np.mean(arr ** 2)))
+        bh76rc_rmse = float(np.sqrt(np.mean(arr**2)))
         bh76rc_md = float(np.mean(arr))
         bh76rc_max = float(np.max(np.abs(arr)))
 
@@ -475,8 +579,10 @@ def run_bh76rc_and_merge_gmtkn55(
 
         # Exact Goerigk-Grimme WTMAD-2 formula:
         # WTMAD-2 = (1 / N_tot) * sum_i N_i * (AVG / |dE|_i) * MAD_i
-        # Compute both pub_gmtkn55.py constant (57.8167) and canonical Goerigk 2017 constant (56.84).
-        def _calc_wtmad2(sub_dict: dict[str, Any], avg_const: float) -> tuple[float, dict[str, float]]:
+        # Compute both pub_gmtkn55.py constant (57.8167) and canonical Goerigk 2017 (56.84).
+        def _calc_wtmad2(
+            sub_dict: dict[str, Any], avg_const: float
+        ) -> tuple[float, dict[str, float]]:
             tot_n = 0
             tot_num = 0.0
             cat_out: dict[str, float] = {}
@@ -509,7 +615,9 @@ def run_bh76rc_and_merge_gmtkn55(
             "bh76rc_md_kcal_mol": round(bh76rc_md, 4),
             "bh76rc_max_abs_kcal_mol": round(bh76rc_max, 4),
             "n_subsets_merged": len(by_sub),
-            "n_reactions_merged": sum(int(v.get("n_eval", v.get("n_reactions", 0))) for v in by_sub.values()),
+            "n_reactions_merged": sum(
+                int(v.get("n_eval", v.get("n_reactions", 0))) for v in by_sub.values()
+            ),
             "wtmad2_54set_prev": base_m["wtmad2_overall"],
             "wtmad2_55set_avg5782": wt55_5782,
             "wtmad2_55set_by_category_avg5782": cat55_5782,
@@ -539,7 +647,9 @@ def run_bh76rc_and_merge_gmtkn55(
 # ---------------------------------------------------------------------------
 # 3. Exact r2SCAN-3c gCP backfill across external & TM benchmarks + Ni(III)
 # ---------------------------------------------------------------------------
-def _compute_gcp_r2scan3c_eh(symbols: list[str], coords_angstrom: list[list[float]], charge: int, mult: int) -> float:
+def _compute_gcp_r2scan3c_eh(
+    symbols: list[str], coords_angstrom: list[list[float]], charge: int, mult: int
+) -> float:
     from pyscf import gto
     from pyscf.dispersion import gcp as pyscf_gcp
 
@@ -547,11 +657,21 @@ def _compute_gcp_r2scan3c_eh(symbols: list[str], coords_angstrom: list[list[floa
     from gqc_rxn.rxn3c_model import resolve_pyscf_ecp
 
     del charge, mult
-    atoms = [(s, tuple(float(c) for c in xyz)) for s, xyz in zip(symbols, coords_angstrom, strict=True)]
+    atoms = [
+        (s, tuple(float(c) for c in xyz)) for s, xyz in zip(symbols, coords_angstrom, strict=True)
+    ]
     ecp = resolve_pyscf_ecp("def2-svp", symbols) or None
-    # gCP depends solely on nuclear species and Cartesian coordinates; def2-ECP removes an even core count.
+    # gCP depends solely on nuclear species and Cartesian coords; def2-ECP removes even cores.
     spin_parity = sum(SYMBOL_TO_Z[s] for s in symbols) % 2
-    mol = gto.M(atom=atoms, basis="def2-svp", ecp=ecp, charge=0, spin=spin_parity, unit="Angstrom", verbose=0)
+    mol = gto.M(
+        atom=atoms,
+        basis="def2-svp",
+        ecp=ecp,
+        charge=0,
+        spin=spin_parity,
+        unit="Angstrom",
+        verbose=0,
+    )
     return float(pyscf_gcp.GCP(mol, method="r2scan3c").get_counterpoise(grad=False)["energy"])
 
 
@@ -573,38 +693,48 @@ def run_r2scan3c_gcp_backfill(
 
     benchmarks: list[tuple[str, dict[str, Any], Path, str]] = []
     if (ref_root / "10_din/cyclo70_bh.din").exists() and (ref_root / "20_cyclo70").exists():
-        benchmarks.append((
-            "CYCLO70_BH",
-            load_refdata_din_bundle(ref_root / "10_din/cyclo70_bh.din", ref_root / "20_cyclo70", dataset_name="CYCLO70_BH"),
-            manifests_root / "pub/backfill/CYCLO70_BH_r2scan-3c.json",
-            "reaction_id",
-        ))
-    benchmarks.extend([
-        (
-            "L7",
-            load_refdata_din_bundle(ref_root / "10_din/l7.din", ref_root / "20_l7", dataset_name="L7"),
-            manifests_root / "pub/backfill/L7_r2scan-3c.json",
-            "reaction_id",
-        ),
-        (
-            "MOBH28",
-            load_gscdb_subset_bundle(tm_root / "GSCDB", "MOBH28"),
-            manifests_root / "pub/backfill/MOBH28_r2scan-3c.json",
-            "id",
-        ),
-        (
-            "MOR41",
-            load_mor41_bundle(tm_root / "MOR41"),
-            manifests_root / "pub/backfill/MOR41_r2scan-3c.json",
-            "id",
-        ),
-        (
-            "ROST61",
-            load_gscdb_subset_bundle(tm_root / "GSCDB", "ROST61"),
-            manifests_root / "pub/backfill/ROST61_r2scan-3c.json",
-            "id",
-        ),
-    ])
+        benchmarks.append(
+            (
+                "CYCLO70_BH",
+                load_refdata_din_bundle(
+                    ref_root / "10_din/cyclo70_bh.din",
+                    ref_root / "20_cyclo70",
+                    dataset_name="CYCLO70_BH",
+                ),
+                manifests_root / "pub/backfill/CYCLO70_BH_r2scan-3c.json",
+                "reaction_id",
+            )
+        )
+    benchmarks.extend(
+        [
+            (
+                "L7",
+                load_refdata_din_bundle(
+                    ref_root / "10_din/l7.din", ref_root / "20_l7", dataset_name="L7"
+                ),
+                manifests_root / "pub/backfill/L7_r2scan-3c.json",
+                "reaction_id",
+            ),
+            (
+                "MOBH28",
+                load_gscdb_subset_bundle(tm_root / "GSCDB", "MOBH28"),
+                manifests_root / "pub/backfill/MOBH28_r2scan-3c.json",
+                "id",
+            ),
+            (
+                "MOR41",
+                load_mor41_bundle(tm_root / "MOR41"),
+                manifests_root / "pub/backfill/MOR41_r2scan-3c.json",
+                "id",
+            ),
+            (
+                "ROST61",
+                load_gscdb_subset_bundle(tm_root / "GSCDB", "ROST61"),
+                manifests_root / "pub/backfill/ROST61_r2scan-3c.json",
+                "id",
+            ),
+        ]
+    )
 
     report: dict[str, Any] = {}
     for name, bundle, mpath, id_key in benchmarks:
@@ -638,13 +768,13 @@ def run_r2scan3c_gcp_backfill(
             "count": int(len(a1)),
             "without_gcp": {
                 "mae": round(float(np.mean(np.abs(a0))), 4),
-                "rmse": round(float(np.sqrt(np.mean(a0 ** 2))), 4),
+                "rmse": round(float(np.sqrt(np.mean(a0**2))), 4),
                 "md": round(float(np.mean(a0)), 4),
                 "max_abs": round(float(np.max(np.abs(a0))), 4),
             },
             "with_official_gcp": {
                 "mae": round(float(np.mean(np.abs(a1))), 4),
-                "rmse": round(float(np.sqrt(np.mean(a1 ** 2))), 4),
+                "rmse": round(float(np.sqrt(np.mean(a1**2))), 4),
                 "md": round(float(np.mean(a1)), 4),
                 "max_abs": round(float(np.max(np.abs(a1))), 4),
             },
@@ -652,7 +782,8 @@ def run_r2scan3c_gcp_backfill(
             "max_abs_delta_gcp_kcal_mol": round(float(np.max(np.abs(dg))), 4),
         }
         print(
-            f"[r2scan3c_gcp] {name} (n={len(a1)}): no-gCP MAE={report[name]['without_gcp']['mae']:.2f} "
+            f"[r2scan3c_gcp] {name} (n={len(a1)}): "
+            f"no-gCP MAE={report[name]['without_gcp']['mae']:.2f} "
             f"-> with-gCP MAE={report[name]['with_official_gcp']['mae']:.2f} "
             f"(max |d_gCP|={report[name]['max_abs_delta_gcp_kcal_mol']:.2f} kcal/mol)",
             flush=True,
@@ -662,8 +793,12 @@ def run_r2scan3c_gcp_backfill(
     tpl_root = raw_root / "cases/HT_TSs_Opt/Step_1_Templates_Generation"
     if tpl_root.exists():
         ni_bundle = load_ht_tss_ni_bundle(tpl_root, ts_only=True)
-        ni_r2 = json.loads((manifests_root / "pub/cases/case_a_r2scan-3c.json").read_text(encoding="utf-8"))
-        ni_gqc = json.loads((manifests_root / "pub/cases/case_a_gqc-rxn-3c.json").read_text(encoding="utf-8"))
+        ni_r2 = json.loads(
+            (manifests_root / "pub/cases/case_a_r2scan-3c.json").read_text(encoding="utf-8")
+        )
+        ni_gqc = json.loads(
+            (manifests_root / "pub/cases/case_a_gqc-rxn-3c.json").read_text(encoding="utf-8")
+        )
         gqc_by_sys = {r["system"]: r for r in ni_gqc["systems"]}
         ni_rows = []
         diffs_with_gcp = []
@@ -695,9 +830,10 @@ def run_r2scan3c_gcp_backfill(
             "gqc_mae_vs_r2scan3c_with_gcp_kcal_mol": round(float(np.mean(diffs_with_gcp)), 4),
             "gqc_max_vs_r2scan3c_with_gcp_kcal_mol": round(float(np.max(diffs_with_gcp)), 4),
         }
+        ni_mae = report["Ni_III_CaseA"]["gqc_mae_vs_r2scan3c_with_gcp_kcal_mol"]
+        ni_max = report["Ni_III_CaseA"]["gqc_max_vs_r2scan3c_with_gcp_kcal_mol"]
         print(
-            f"[r2scan3c_gcp] Ni(III): GQC vs r2SCAN-3c(+gCP) MAE={report['Ni_III_CaseA']['gqc_mae_vs_r2scan3c_with_gcp_kcal_mol']:.2f} "
-            f"max={report['Ni_III_CaseA']['gqc_max_vs_r2scan3c_with_gcp_kcal_mol']:.2f}",
+            f"[r2scan3c_gcp] Ni(III): GQC vs r2SCAN-3c(+gCP) MAE={ni_mae:.2f} max={ni_max:.2f}",
             flush=True,
         )
 
@@ -722,7 +858,8 @@ def run_timing_breakdown_rtx5090(
     """Run strictly matched same-backend gpu4pyscf E+F timings on BH9_02_68P on RTX 5090."""
     import cupy
     from pyscf import dft, gto
-    from pyscf.dispersion import dftd3, dftd4, gcp as pyscf_gcp
+    from pyscf.dispersion import dftd3, dftd4
+    from pyscf.dispersion import gcp as pyscf_gcp
 
     from gqc_rxn.baselines import load_vdzp_basis_and_ecp
     from gqc_rxn.datasets import SYMBOL_TO_Z
@@ -741,13 +878,21 @@ def run_timing_breakdown_rtx5090(
     mf_w.kernel()
     cupy.cuda.Device().synchronize()
 
-    atoms = [(s, tuple(float(c) for c in xyz)) for s, xyz in zip(sp["symbols"], sp["coords_angstrom"], strict=True)]
+    atoms = [
+        (s, tuple(float(c) for c in xyz))
+        for s, xyz in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
+    ]
     charge = int(sp["charge"])
     spin = int(sp["multiplicity"]) - 1
 
     methods = [
         ("gqc-rxn-3c", "ma-def2-svp-pol", "def2-universal-jkfit", "RSH meta-GGA + D4 + 1-SRB"),
-        ("r2scan-3c", "def2-mTZVPP", "def2-universal-jkfit", "Pure meta-GGA (DF-J only) + D4 + gCP"),
+        (
+            "r2scan-3c",
+            "def2-mTZVPP",
+            "def2-universal-jkfit",
+            "Pure meta-GGA (DF-J only) + D4 + gCP",
+        ),
         ("wb97x-3c", "vDZP (+vDZP-ECP)", "def2-universal-jkfit", "RSH GGA + D4"),
         ("m062x-d3", "def2-TZVP", "def2-universal-jkfit", "Global hybrid meta-GGA + D3(0)"),
         ("wb97m-v", "def2-TZVPD", "def2-universal-jkfit", "RSH meta-GGA + VV10"),
@@ -766,23 +911,55 @@ def run_timing_breakdown_rtx5090(
             from gpu4pyscf.dft import rks as gpu_rks
 
             ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
-            mol = gto.M(atom=atoms, basis="def2-mtzvpp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+            mol = gto.M(
+                atom=atoms,
+                basis="def2-mtzvpp",
+                ecp=ecp,
+                charge=charge,
+                spin=spin,
+                unit="Angstrom",
+                verbose=0,
+            )
             mf = gpu_rks.RKS(mol, xc="r2scan").density_fit(auxbasis=aux_label)
             mf.grids.level = grid_level
         elif meth == "wb97x-3c":
-            mol = gto.M(atom=atoms, basis=b_vdzp, ecp=e_vdzp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+            mol = gto.M(
+                atom=atoms,
+                basis=b_vdzp,
+                ecp=e_vdzp,
+                charge=charge,
+                spin=spin,
+                unit="Angstrom",
+                verbose=0,
+            )
             mf = dft.RKS(mol).density_fit(auxbasis=aux_label).to_gpu()
             mf.xc = "wb97x"
             mf.grids.level = grid_level
         elif meth == "m062x-d3":
             ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
-            mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+            mol = gto.M(
+                atom=atoms,
+                basis="def2-tzvp",
+                ecp=ecp,
+                charge=charge,
+                spin=spin,
+                unit="Angstrom",
+                verbose=0,
+            )
             mf = dft.RKS(mol).density_fit(auxbasis=aux_label).to_gpu()
             mf.xc = "m062x"
             mf.grids.level = grid_level
         elif meth == "wb97m-v":
             ecp = resolve_pyscf_ecp("def2-svp", sp["symbols"]) or {}
-            mol = gto.M(atom=atoms, basis="def2-tzvpd", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+            mol = gto.M(
+                atom=atoms,
+                basis="def2-tzvpd",
+                ecp=ecp,
+                charge=charge,
+                spin=spin,
+                unit="Angstrom",
+                verbose=0,
+            )
             mf = dft.RKS(mol).density_fit(auxbasis=aux_label).to_gpu()
             mf.xc = "wb97m_v"
             mf.grids.level = grid_level
@@ -849,7 +1026,9 @@ def run_timing_breakdown_rtx5090(
         elif meth == "wb97x-3c":
             _ = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True).get_dispersion(grad=True)
         elif meth == "m062x-d3":
-            _ = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False).get_dispersion(grad=True)
+            _ = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False).get_dispersion(
+                grad=True
+            )
         t_corr1 = time.perf_counter()
 
         t_total = t_corr1 - t_build0
@@ -873,9 +1052,10 @@ def run_timing_breakdown_rtx5090(
         }
         rows.append(row)
         print(
-            f"[timing] {meth:12s} | NAO={n_ao:4d} Naux={n_aux:4d} grid={n_grid:6d} iters={scf_iters:2d} | "
-            f"E={row['scf_e_seconds']:6.2f}s F={row['grad_f_seconds']:6.2f}s corr={row['disp_gcp_srb_seconds']:.2f}s "
-            f"TOTAL={row['total_ef_seconds']:6.2f}s",
+            f"[timing] {meth:12s} | NAO={n_ao:4d} Naux={n_aux:4d} "
+            f"grid={n_grid:6d} iters={scf_iters:2d} | "
+            f"E={row['scf_e_seconds']:6.2f}s F={row['grad_f_seconds']:6.2f}s "
+            f"corr={row['disp_gcp_srb_seconds']:.2f}s TOTAL={row['total_ef_seconds']:6.2f}s",
             flush=True,
         )
         # Free GPU pool cleanly between methods
@@ -907,10 +1087,12 @@ def _kabsch_rmsd_ang(p: np.ndarray, q: np.ndarray) -> float:
     d = np.sign(np.linalg.det(vt.T @ u.T))
     rot = vt.T @ np.diag([1.0, 1.0, d]) @ u.T
     diff = pc @ rot.T - qc
-    return float(np.sqrt(np.mean(np.sum(diff ** 2, axis=1))))
+    return float(np.sqrt(np.mean(np.sum(diff**2, axis=1))))
 
 
-def _pairwise_bond_mad_pm(symbols: list[str], c_opt: np.ndarray, c_ref: np.ndarray) -> tuple[float, int]:
+def _pairwise_bond_mad_pm(
+    symbols: list[str], c_opt: np.ndarray, c_ref: np.ndarray
+) -> tuple[float, int]:
     """Compute MAD (pm) across all close covalent/active pairs (d_ref <= 2.35 A)."""
     diffs = []
     n = len(symbols)
@@ -948,7 +1130,7 @@ def _compute_fd_hessian_fast(
 
 
 def _opt_one_ts_worker(task: tuple[Any, ...]) -> dict[str, Any]:
-    """Worker to optimize one transition state via geomeTRIC (transition=True) + post-opt Hessian."""
+    """Worker to optimize one TS via geomeTRIC (transition=True) + post-opt Hessian."""
     import geometric.engine
     import geometric.molecule
     import geometric.optimize
@@ -1106,7 +1288,7 @@ def run_ts_12_optimizations(
     max_steps: int = 60,
     use_gpu: bool = False,
 ) -> dict[str, Any]:
-    """Run true full-DOF saddle-point optimizations on all 12 TSs in parallel and verify n_imag == 1."""
+    """Run full-DOF saddle-point optimizations on all 12 TSs in parallel and verify n_imag == 1."""
     del use_gpu
     from concurrent.futures import ProcessPoolExecutor
 
@@ -1118,7 +1300,15 @@ def run_ts_12_optimizations(
     all_methods_out: dict[str, Any] = {}
     for method in methods:
         tasks = [
-            (sid, bundle["species"][sid], method, candidate, str(vdzp_nwchem), grid_level, max_steps)
+            (
+                sid,
+                bundle["species"][sid],
+                method,
+                candidate,
+                str(vdzp_nwchem),
+                grid_level,
+                max_steps,
+            )
             for sid in GRID_AUDIT_TS_PANEL
         ]
         with ProcessPoolExecutor(max_workers=12) as pool:
@@ -1130,11 +1320,31 @@ def run_ts_12_optimizations(
             "n_total": len(rows),
             "n_converged": len(conv_rows),
             "n_exact_first_order_saddle": saddle_ok,
-            "mean_rmsd_angstrom": round(float(np.mean([r["rmsd_vs_ref_angstrom"] for r in conv_rows])), 5) if conv_rows else None,
-            "median_rmsd_angstrom": round(float(np.median([r["rmsd_vs_ref_angstrom"] for r in conv_rows])), 5) if conv_rows else None,
-            "mean_bond_mad_pm": round(float(np.mean([r["active_bond_mad_pm"] for r in conv_rows])), 3) if conv_rows else None,
-            "mean_abs_relaxation_kcal_mol": round(float(np.mean([abs(r["relaxation_dE_kcal_mol"]) for r in conv_rows])), 4) if conv_rows else None,
-            "max_abs_relaxation_kcal_mol": round(float(np.max([abs(r["relaxation_dE_kcal_mol"]) for r in conv_rows])), 4) if conv_rows else None,
+            "mean_rmsd_angstrom": round(
+                float(np.mean([r["rmsd_vs_ref_angstrom"] for r in conv_rows])), 5
+            )
+            if conv_rows
+            else None,
+            "median_rmsd_angstrom": round(
+                float(np.median([r["rmsd_vs_ref_angstrom"] for r in conv_rows])), 5
+            )
+            if conv_rows
+            else None,
+            "mean_bond_mad_pm": round(
+                float(np.mean([r["active_bond_mad_pm"] for r in conv_rows])), 3
+            )
+            if conv_rows
+            else None,
+            "mean_abs_relaxation_kcal_mol": round(
+                float(np.mean([abs(r["relaxation_dE_kcal_mol"]) for r in conv_rows])), 4
+            )
+            if conv_rows
+            else None,
+            "max_abs_relaxation_kcal_mol": round(
+                float(np.max([abs(r["relaxation_dE_kcal_mol"]) for r in conv_rows])), 4
+            )
+            if conv_rows
+            else None,
             "systems": rows,
         }
 
@@ -1165,7 +1375,9 @@ def run_1srb_zval_diagnostic(
     s1 = float(Fraction(306, 75727))
     eta = float(Fraction(9, 2))
 
-    def _srb_custom_charges(syms: list[str], coords_bohr: np.ndarray, charges: list[float]) -> tuple[float, np.ndarray]:
+    def _srb_custom_charges(
+        syms: list[str], coords_bohr: np.ndarray, charges: list[float]
+    ) -> tuple[float, np.ndarray]:
         n = len(syms)
         rad = np.array([COVALENT_RADIUS_BOHR[SYMBOL_TO_Z[s]] for s in syms], dtype=np.float64)
         e_tot = 0.0
@@ -1178,9 +1390,9 @@ def run_1srb_zval_diagnostic(
                     continue
                 r0 = rad[i] + rad[j]
                 u = r / r0
-                e_pair = -s1 * (charges[i] * charges[j]) * math.exp(-eta * (u ** 1.5))
+                e_pair = -s1 * (charges[i] * charges[j]) * math.exp(-eta * (u**1.5))
                 e_tot += e_pair
-                de_dr = -e_pair * eta * 1.5 * (u ** 0.5) / r0
+                de_dr = -e_pair * eta * 1.5 * (u**0.5) / r0
                 g_ij = (de_dr / r) * rij
                 grad[i] += g_ij
                 grad[j] -= g_ij
@@ -1188,7 +1400,9 @@ def run_1srb_zval_diagnostic(
 
     # Part A: ROST61_16, ROST61_17, ROST61_31
     rost_bundle = load_gscdb_subset_bundle(raw_root / "tm_bench/GSCDB", "ROST61")
-    rost_gqc = json.loads((manifests_root / "pub/tm/ROST61_gqc_v11.json").read_text(encoding="utf-8"))
+    rost_gqc = json.loads(
+        (manifests_root / "pub/tm/ROST61_gqc_v11.json").read_text(encoding="utf-8")
+    )
     err_map = {r["id"]: float(r["err_kcal_mol"]) for r in rost_gqc["reactions"]}
     rxn_map = {r["id"]: r for r in rost_bundle["reactions"]}
 
@@ -1209,20 +1423,24 @@ def run_1srb_zval_diagnostic(
             d_srb_zval += float(coeff) * float(e_zv) * HARTREE_TO_KCAL_MOL
         err_frozen = err_map[rid]
         err_diag_zval = err_frozen - d_srb_zeff + d_srb_zval
-        rost_diag.append({
-            "id": rid,
-            "frozen_err_kcal_mol": round(err_frozen, 2),
-            "delta_1srb_zeff_kcal_mol": round(d_srb_zeff, 2),
-            "delta_1srb_zval_kcal_mol": round(d_srb_zval, 2),
-            "diagnostic_zval_err_kcal_mol": round(err_diag_zval, 2),
-        })
+        rost_diag.append(
+            {
+                "id": rid,
+                "frozen_err_kcal_mol": round(err_frozen, 2),
+                "delta_1srb_zeff_kcal_mol": round(d_srb_zeff, 2),
+                "delta_1srb_zval_kcal_mol": round(d_srb_zval, 2),
+                "diagnostic_zval_err_kcal_mol": round(err_diag_zval, 2),
+            }
+        )
 
     # Part B: HMGB11 radial 1-SRB force at reference bond length (Z_eff vs Z_val)
     hmgb_dir = raw_root / "geom_bench/benchmark-HMGB11"
     if not hmgb_dir.exists():
         hmgb_dir = raw_root / "geom_bench/HMGB11"
     hmgb = load_hmgb11_bundle(hmgb_dir)
-    hmgb_gqc = json.loads((manifests_root / "pub/density_and_geom/hmgb11_gqc-rxn-3c.json").read_text(encoding="utf-8"))
+    hmgb_gqc = json.loads(
+        (manifests_root / "pub/density_and_geom/hmgb11_gqc-rxn-3c.json").read_text(encoding="utf-8")
+    )
     hmgb_err = {r["id"]: r for r in hmgb_gqc["molecules"]}
     hmgb_diag = []
     for mol_rec in hmgb["molecules"]:
@@ -1237,27 +1455,36 @@ def run_1srb_zval_diagnostic(
         u = u / np.linalg.norm(u)
         f_ze_mEh = float(np.dot(g_ze[1], u)) * 1e3
         f_zv_mEh = float(np.dot(g_zv[1], u)) * 1e3
-        hmgb_diag.append({
-            "id": mol_rec["id"],
-            "bond_elements": f"{syms[0]}-{syms[1]}",
-            "z_eff_pair": [zeff[0], zeff[1]],
-            "z_val_pair": [zval[0], zval[1]],
-            "charge_ratio_zeff_over_zval": round((zeff[0] * zeff[1]) / (zval[0] * zval[1]), 2),
-            "radial_srb_force_zeff_mEh_bohr": round(f_ze_mEh, 2),
-            "radial_srb_force_zval_mEh_bohr": round(f_zv_mEh, 2),
-            "frozen_opt_err_pm": hmgb_err[mol_rec["id"]]["error_pm"],
-        })
+        hmgb_diag.append(
+            {
+                "id": mol_rec["id"],
+                "bond_elements": f"{syms[0]}-{syms[1]}",
+                "z_eff_pair": [zeff[0], zeff[1]],
+                "z_val_pair": [zval[0], zval[1]],
+                "charge_ratio_zeff_over_zval": round((zeff[0] * zeff[1]) / (zval[0] * zval[1]), 2),
+                "radial_srb_force_zeff_mEh_bohr": round(f_ze_mEh, 2),
+                "radial_srb_force_zval_mEh_bohr": round(f_zv_mEh, 2),
+                "frozen_opt_err_pm": hmgb_err[mol_rec["id"]]["error_pm"],
+            }
+        )
 
     result = {
         "schema": "gqc-rxn.1srb-zval-diagnostic.v1",
-        "note": "Purely diagnostic zero-refit mechanism proof; frozen GQC-Rxn-3c parameters are NOT modified.",
+        "note": (
+            "Purely diagnostic zero-refit mechanism proof; "
+            "frozen GQC-Rxn-3c parameters are NOT modified."
+        ),
         "rost61": rost_diag,
         "hmgb11": hmgb_diag,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     for r in rost_diag:
-        print(f"[srb_diag] {r['id']}: frozen err={r['frozen_err_kcal_mol']:+.2f} -> Z_val diag err={r['diagnostic_zval_err_kcal_mol']:+.2f} kcal/mol", flush=True)
+        print(
+            f"[srb_diag] {r['id']}: frozen err={r['frozen_err_kcal_mol']:+.2f} "
+            f"-> Z_val diag err={r['diagnostic_zval_err_kcal_mol']:+.2f} kcal/mol",
+            flush=True,
+        )
     return result
 
 
@@ -1265,14 +1492,37 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Peer-review hardening audits for GQC-Rxn-3c")
     p.add_argument(
         "--mode",
-        choices=("bh76rc", "r2scan3c_gcp", "timing_breakdown", "pyscf_parity", "ts_opt", "srb_zval_diag"),
+        choices=(
+            "bh76rc",
+            "r2scan3c_gcp",
+            "timing_breakdown",
+            "pyscf_parity",
+            "ts_opt",
+            "srb_zval_diag",
+        ),
         required=True,
     )
     p.add_argument("--raw-root", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw"))
-    p.add_argument("--bundle", type=Path, default=Path("/home/jzzeng/codes/gqc-rxn/datasets/frozen/benchmark_bundle_2026-12-04-v1.json"))
-    p.add_argument("--candidate", type=Path, default=Path("/data/jzzeng/gqc-rxn/runs/v11/gqc_rxn_3c_v11_frozen.json"))
-    p.add_argument("--vdzp-nwchem", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw/vdzp_hrn.nwchem"))
-    p.add_argument("--manifests-root", type=Path, default=Path("/home/jzzeng/codes/gqc-rxn/manifests"))
+    p.add_argument(
+        "--bundle",
+        type=Path,
+        default=Path(
+            "/home/jzzeng/codes/gqc-rxn/datasets/frozen/benchmark_bundle_2026-12-04-v1.json"
+        ),
+    )
+    p.add_argument(
+        "--candidate",
+        type=Path,
+        default=Path("/data/jzzeng/gqc-rxn/runs/v11/gqc_rxn_3c_v11_frozen.json"),
+    )
+    p.add_argument(
+        "--vdzp-nwchem",
+        type=Path,
+        default=Path("/data/jzzeng/gqc-rxn/datasets/raw/vdzp_hrn.nwchem"),
+    )
+    p.add_argument(
+        "--manifests-root", type=Path, default=Path("/home/jzzeng/codes/gqc-rxn/manifests")
+    )
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument("--out", type=Path, required=True)

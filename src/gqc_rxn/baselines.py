@@ -503,6 +503,7 @@ def load_vdzp_basis_and_ecp(nwchem_path: Path) -> tuple[dict[str, Any], dict[str
         return _VDZP_CACHE[resolved]
 
     import re
+
     from pyscf import gto
 
     raw = resolved.read_text(encoding="utf-8")
@@ -537,7 +538,9 @@ def run_gpu4pyscf_wb97x3c_baseline(
 
     basis_dict, ecp_dict = load_vdzp_basis_and_ecp(vdzp_nwchem)
     results = load_checkpoint(checkpoint_path)
-    all_ids = sorted(bundle["species"].keys(), key=lambda s: (len(bundle["species"][s]["symbols"]), s))
+    all_ids = sorted(
+        bundle["species"].keys(), key=lambda s: (len(bundle["species"][s]["symbols"]), s)
+    )
     shard_ids = [sid for idx, sid in enumerate(all_ids) if idx % shard_count == shard_index]
     done_since_save = 0
 
@@ -569,9 +572,7 @@ def run_gpu4pyscf_wb97x3c_baseline(
                     auxbasis=auxbasis
                 )
             else:
-                mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
-                    auxbasis=auxbasis
-                )
+                mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(auxbasis=auxbasis)
             mf.xc = "HYB_GGA_XC_WB97X_V"
             mf.do_nlc = lambda: False
             mf.grids.level = grid_level

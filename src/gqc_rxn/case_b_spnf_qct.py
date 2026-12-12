@@ -97,8 +97,16 @@ def _build_force_engine(
             mf.conv_tol = 1.0e-8
             hook = mf._numint.eval_xc_eff
             gnumint.NumInt.eval_xc_eff = (
-                lambda self, xc_code, rho, deriv=1, omega=None, xctype=None, verbose=None, spin=0: hook(
-                    xc_code, rho, deriv=deriv, omega=omega, xctype=xctype, verbose=verbose, spin=spin
+                lambda self, xc_code, rho, deriv=1, omega=None, xctype=None, verbose=None, spin=0: (
+                    hook(
+                        xc_code,
+                        rho,
+                        deriv=deriv,
+                        omega=omega,
+                        xctype=xctype,
+                        verbose=verbose,
+                        spin=spin,
+                    )
                 )
             )
             try:
@@ -135,7 +143,11 @@ def _build_force_engine(
                 e_srb += es
                 f_srb += fs
             e_tot = e_elec + float(d4_res["energy"]) + e_srb
-            f_tot = -np.asarray(g_elec, dtype=np.float64) - np.asarray(d4_res["gradient"], dtype=np.float64) + f_srb
+            f_tot = (
+                -np.asarray(g_elec, dtype=np.float64)
+                - np.asarray(d4_res["gradient"], dtype=np.float64)
+                + f_srb
+            )
             return e_tot, f_tot
 
         return _eval_gqc_gpu4pyscf
@@ -148,7 +160,10 @@ def _build_force_engine(
 
         def _eval_m062x(syms: list[str], pos_bohr: np.ndarray) -> tuple[float, np.ndarray]:
             pos_ang = pos_bohr / ANGSTROM_TO_BOHR
-            atoms = [(s, (float(p[0]), float(p[1]), float(p[2]))) for s, p in zip(syms, pos_ang, strict=True)]
+            atoms = [
+                (s, (float(p[0]), float(p[1]), float(p[2])))
+                for s, p in zip(syms, pos_ang, strict=True)
+            ]
             mol = gto.M(atom=atoms, basis="def2-tzvp", charge=0, spin=0, unit="Angstrom", verbose=0)
             mf = gdft.RKS(mol, xc="m062x").density_fit(auxbasis="def2-universal-jkfit")
             mf.grids.level = 3
@@ -168,6 +183,7 @@ def _build_force_engine(
 
     if engine == "gqc-cuda":
         from generativeqc import Calculator
+
         from gqc_rxn.m4_promotion import _def2_universal_jkfit_basis, _load_basis_arg
 
         basis_obj = _load_basis_arg(basis_bse)
@@ -267,7 +283,7 @@ def normal_modes_and_sample_qct(
     au_to_cm1 = 219474.6313632
     freqs_cm1 = np.sign(evals) * np.sqrt(np.abs(evals)) * au_to_cm1
 
-    # Identify unique imaginary reaction mode (most negative) and 6 trans/rot modes (smallest |eval|)
+    # Identify unique imaginary reaction mode (most negative) and 6 trans/rot modes (min |eval|)
     imag_idx = int(np.argmin(evals))
     non_imag = [i for i in range(len(evals)) if i != imag_idx]
     tr_rot = set(sorted(non_imag, key=lambda i: abs(evals[i]))[:6])
@@ -412,7 +428,9 @@ def optimize_ts_prfo(
 
         # Mode 0 (lowest eigenvalue) maximized; remaining modes minimized (P-RFO)
         ts_idx = int(np.argmin(act_evals))
-        lam_p = 0.5 * (act_evals[ts_idx] + math.sqrt(act_evals[ts_idx] ** 2 + 4.0 * g_act[ts_idx] ** 2))
+        lam_p = 0.5 * (
+            act_evals[ts_idx] + math.sqrt(act_evals[ts_idx] ** 2 + 4.0 * g_act[ts_idx] ** 2)
+        )
         # Minimization shift lam_n <= min(other_evals)
         other_idx = [j for j in range(len(active)) if j != ts_idx]
         other_ev = act_evals[other_idx]
@@ -453,15 +471,15 @@ def optimize_ts_prfo(
             # Symmetric rank-1 + Powell-symmetric-Broyden blend
             h_sr1 = np.outer(j_vec, j_vec) / j_dot_dq if abs(j_dot_dq) > 1.0e-12 else 0.0
             h_psb = (
-                np.outer(j_vec, dq) + np.outer(dq, j_vec)
-                - (j_dot_dq / dq_norm2) * np.outer(dq, dq)
+                np.outer(j_vec, dq) + np.outer(dq, j_vec) - (j_dot_dq / dq_norm2) * np.outer(dq, dq)
             ) / dq_norm2
             hess = hess + phi * h_sr1 + (1.0 - phi) * h_psb
             hess = 0.5 * (hess + hess.T)
         g_prev = g_cur
         e_prev = e_cur
         print(
-            f"[spnf_prfo] step {step:2d}: E={e_cur:.6f} Eh max|F|={float(np.max(np.abs(g_cur))):.5f} "
+            f"[spnf_prfo] step {step:2d}: E={e_cur:.6f} Eh "
+            f"max|F|={float(np.max(np.abs(g_cur))):.5f} "
             f"d45={_bond_dist_ang(pos, BOND_SHARED):.3f} d42={_bond_dist_ang(pos, BOND_42):.3f} "
             f"d64={_bond_dist_ang(pos, BOND_64):.3f}",
             flush=True,
@@ -482,19 +500,30 @@ def optimize_ts_prfo(
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Case B: SpnF Ambimodal TS QCT Bifurcation Dynamics")
     p.add_argument("--ts-xyz", type=Path, required=True)
-    p.add_argument("--engine", choices=("gqc-cuda", "gqc-gpu4pyscf", "m062x", "mace-omol", "atb"), required=True)
+    p.add_argument(
+        "--engine",
+        choices=("gqc-cuda", "gqc-gpu4pyscf", "m062x", "mace-omol", "atb"),
+        required=True,
+    )
     p.add_argument("--basis-bse", type=Path, default=None)
     p.add_argument("--candidate", type=Path, default=None)
     p.add_argument("--mace-model", type=str, default=None)
     p.add_argument("--amesp-bin-dir", type=Path, default=None)
     p.add_argument("--hessian-cache", type=Path, default=None)
-    p.add_argument("--init-hessian", type=Path, default=None, help="Optional initial Hessian JSON to warm-start P-RFO")
+    p.add_argument(
+        "--init-hessian",
+        type=Path,
+        default=None,
+        help="Optional initial Hessian JSON to warm-start P-RFO",
+    )
     p.add_argument("--optimize-ts", action="store_true")
     p.add_argument("--n-traj", type=int, default=40)
     p.add_argument("--seed-offset", type=int, default=0)
     p.add_argument("--dt-fs", type=float, default=1.0)
     p.add_argument("--max-steps", type=int, default=220)
-    p.add_argument("--hessian-only", action="store_true", help="Compute/cache TS opt + Hessian only")
+    p.add_argument(
+        "--hessian-only", action="store_true", help="Compute/cache TS opt + Hessian only"
+    )
     p.add_argument("--merge-shards", type=Path, nargs="*", default=None)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
@@ -524,8 +553,16 @@ def main(argv: list[str] | None = None) -> int:
                 counts_all[t["class"]] = counts_all.get(t["class"], 0) + 1
         trajs_all.sort(key=lambda x: int(x["traj_id"]))
         n_prod = counts_all["r2_4+2"] + counts_all["r2_6+4"]
-        gaps_42 = [t["dt_gap_fs"] for t in trajs_all if t["class"] == "r2_4+2" and t["dt_gap_fs"] is not None]
-        gaps_64 = [t["dt_gap_fs"] for t in trajs_all if t["class"] == "r2_6+4" and t["dt_gap_fs"] is not None]
+        gaps_42 = [
+            t["dt_gap_fs"]
+            for t in trajs_all
+            if t["class"] == "r2_4+2" and t["dt_gap_fs"] is not None
+        ]
+        gaps_64 = [
+            t["dt_gap_fs"]
+            for t in trajs_all
+            if t["class"] == "r2_6+4" and t["dt_gap_fs"] is not None
+        ]
         merged = {
             "schema": "gqc-rxn.case-b-spnf-qct.v1",
             "engine": args.engine,
@@ -534,7 +571,9 @@ def main(argv: list[str] | None = None) -> int:
             "mode_meta": mode_meta_m,
             "ts_opt_meta": ts_opt_meta_m,
             "counts": counts_all,
-            "ratio_42_to_64": round(counts_all["r2_4+2"] / max(counts_all["r2_6+4"], 1), 3) if n_prod else None,
+            "ratio_42_to_64": round(counts_all["r2_4+2"] / max(counts_all["r2_6+4"], 1), 3)
+            if n_prod
+            else None,
             "pct_42": round(100.0 * counts_all["r2_4+2"] / n_prod, 1) if n_prod else None,
             "pct_64": round(100.0 * counts_all["r2_6+4"] / n_prod, 1) if n_prod else None,
             "mean_dt_gap_42_fs": round(float(np.mean(gaps_42)), 2) if gaps_42 else None,
@@ -545,7 +584,10 @@ def main(argv: list[str] | None = None) -> int:
         }
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({k: v for k, v in merged.items() if k != "trajectories"}, indent=2), flush=True)
+        print(
+            json.dumps({k: v for k, v in merged.items() if k != "trajectories"}, indent=2),
+            flush=True,
+        )
         return 0
 
     syms, pos_ang = read_first_xyz_frame(args.ts_xyz)
@@ -569,29 +611,43 @@ def main(argv: list[str] | None = None) -> int:
         t0 = time.perf_counter()
         init_h = None
         if args.init_hessian is not None and args.init_hessian.exists():
-            init_h = np.asarray(json.loads(args.init_hessian.read_text(encoding="utf-8"))["hessian_au"], dtype=np.float64)
-            print(f"[spnf_qct] Loaded initial P-RFO Hessian guess from {args.init_hessian}", flush=True)
-        print(f"[spnf_qct] Optimizing exact ambimodal TS via P-RFO + exact Hessian...", flush=True)
+            init_h = np.asarray(
+                json.loads(args.init_hessian.read_text(encoding="utf-8"))["hessian_au"],
+                dtype=np.float64,
+            )
+            print(
+                f"[spnf_qct] Loaded initial P-RFO Hessian guess from {args.init_hessian}",
+                flush=True,
+            )
+        print("[spnf_qct] Optimizing exact ambimodal TS via P-RFO + exact Hessian...", flush=True)
         pos_bohr, hess_au, ts_opt_meta = optimize_ts_prfo(syms, pos_bohr, eval_fn, init_hess=init_h)
-        print(f"[spnf_qct] TS opt + Hessian done in {time.perf_counter() - t0:.1f}s: {ts_opt_meta}", flush=True)
+        print(
+            f"[spnf_qct] TS opt + Hessian done in {time.perf_counter() - t0:.1f}s: {ts_opt_meta}",
+            flush=True,
+        )
         if args.hessian_cache is not None:
             args.hessian_cache.parent.mkdir(parents=True, exist_ok=True)
             args.hessian_cache.write_text(
                 json.dumps(
-                    {"ts_pos_bohr": pos_bohr.tolist(), "hessian_au": hess_au.tolist(), "ts_opt_meta": ts_opt_meta}
+                    {
+                        "ts_pos_bohr": pos_bohr.tolist(),
+                        "hessian_au": hess_au.tolist(),
+                        "ts_opt_meta": ts_opt_meta,
+                    }
                 )
                 + "\n",
                 encoding="utf-8",
             )
     else:
         t0 = time.perf_counter()
-        print(f"[spnf_qct] Computing exact central-FD Hessian ({3*len(syms)} DOF)...", flush=True)
+        print(f"[spnf_qct] Computing exact central-FD Hessian ({3 * len(syms)} DOF)...", flush=True)
         hess_au = compute_central_hessian(syms, pos_bohr, eval_fn)
         print(f"[spnf_qct] Hessian done in {time.perf_counter() - t0:.1f}s", flush=True)
         if args.hessian_cache is not None:
             args.hessian_cache.parent.mkdir(parents=True, exist_ok=True)
             args.hessian_cache.write_text(
-                json.dumps({"ts_pos_bohr": pos_bohr.tolist(), "hessian_au": hess_au.tolist()}) + "\n",
+                json.dumps({"ts_pos_bohr": pos_bohr.tolist(), "hessian_au": hess_au.tolist()})
+                + "\n",
                 encoding="utf-8",
             )
 
@@ -615,14 +671,21 @@ def main(argv: list[str] | None = None) -> int:
                     counts[t["class"]] = counts.get(t["class"], 0) + 1
                     total_ef_calls += int(t["fwd"]["steps"]) + int(t["bwd"]["steps"]) + 2
             mode_meta = prev.get("mode_meta", {})
-            print(f"[spnf_qct/{args.engine}] Resumed {len(trajs)} trajectories from {args.out}", flush=True)
+            print(
+                f"[spnf_qct/{args.engine}] Resumed {len(trajs)} trajectories from {args.out}",
+                flush=True,
+            )
         except Exception:
             pass
 
     def _build_summary() -> dict[str, Any]:
         n_prod = counts["r2_4+2"] + counts["r2_6+4"]
-        gaps_42 = [t["dt_gap_fs"] for t in trajs if t["class"] == "r2_4+2" and t["dt_gap_fs"] is not None]
-        gaps_64 = [t["dt_gap_fs"] for t in trajs if t["class"] == "r2_6+4" and t["dt_gap_fs"] is not None]
+        gaps_42 = [
+            t["dt_gap_fs"] for t in trajs if t["class"] == "r2_4+2" and t["dt_gap_fs"] is not None
+        ]
+        gaps_64 = [
+            t["dt_gap_fs"] for t in trajs if t["class"] == "r2_6+4" and t["dt_gap_fs"] is not None
+        ]
         return {
             "schema": "gqc-rxn.case-b-spnf-qct.v1",
             "engine": args.engine,
@@ -631,7 +694,9 @@ def main(argv: list[str] | None = None) -> int:
             "mode_meta": mode_meta,
             "ts_opt_meta": ts_opt_meta,
             "counts": dict(counts),
-            "ratio_42_to_64": round(counts["r2_4+2"] / max(counts["r2_6+4"], 1), 3) if n_prod else None,
+            "ratio_42_to_64": round(counts["r2_4+2"] / max(counts["r2_6+4"], 1), 3)
+            if n_prod
+            else None,
             "pct_42": round(100.0 * counts["r2_4+2"] / n_prod, 1) if n_prod else None,
             "pct_64": round(100.0 * counts["r2_6+4"] / n_prod, 1) if n_prod else None,
             "mean_dt_gap_42_fs": round(float(np.mean(gaps_42)), 2) if gaps_42 else None,
@@ -689,8 +754,9 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         print(
-            f"[spnf_qct/{args.engine}] traj {k+1}/{args.n_traj} (id={tid}): "
-            f"{fwd['outcome']}<->{bwd['outcome']} => {cls} (dt_gap={dt_gap} fs, {trajs[-1]['wall_seconds']}s)",
+            f"[spnf_qct/{args.engine}] traj {k + 1}/{args.n_traj} (id={tid}): "
+            f"{fwd['outcome']}<->{bwd['outcome']} => {cls} "
+            f"(dt_gap={dt_gap} fs, {trajs[-1]['wall_seconds']}s)",
             flush=True,
         )
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -701,7 +767,9 @@ def main(argv: list[str] | None = None) -> int:
     summary = _build_summary()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in summary.items() if k != "trajectories"}, indent=2), flush=True)
+    print(
+        json.dumps({k: v for k, v in summary.items() if k != "trajectories"}, indent=2), flush=True
+    )
     return 0
 
 

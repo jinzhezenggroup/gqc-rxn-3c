@@ -296,7 +296,10 @@ def _analytic_pbe_sto3g_initial_hessian(
     charge: int,
     multiplicity: int,
 ) -> np.ndarray:
-    """Fast analytic DF-PBE/STO-3G initial Hessian guess for Baker P-RFO (exact final Hessian still uses GQC-Rxn-3c)."""
+    """Fast analytic DF-PBE/STO-3G initial Hessian guess for Baker P-RFO.
+
+    The exact final Hessian still uses GQC-Rxn-3c.
+    """
     from pyscf import dft, gto
 
     coords_ang = coords_bohr / ANGSTROM_TO_BOHR
@@ -639,7 +642,7 @@ def _build_gqc_cuda_evaluator(
     auxbasis: str = "def2-universal-jkfit",
     grid_level: int = 3,
 ) -> Callable[[np.ndarray], tuple[float, np.ndarray, bool]]:
-    """Create a native AOT CUDA GenerativeQC ``GQC-Rxn-3c`` E+F evaluator with safe CPU SOSCF fallback."""
+    """Create native AOT CUDA GenerativeQC ``GQC-Rxn-3c`` E+F evaluator with CPU SOSCF fallback."""
     from generativeqc import Calculator
 
     from gqc_rxn.m4_promotion import _def2_universal_jkfit_basis, _load_basis_arg
@@ -871,8 +874,7 @@ def run_ts_benchmark(
                     coords_list: list[np.ndarray], _it: dict[str, Any] = item
                 ) -> list[tuple[float, np.ndarray, bool]]:
                     tlist = [
-                        (_it, c, candidate, auxbasis, grid_level, omp_threads)
-                        for c in coords_list
+                        (_it, c, candidate, auxbasis, grid_level, omp_threads) for c in coords_list
                     ]
                     return list(pool.map(_single_ef_cpu_worker, tlist))
 
@@ -954,7 +956,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=32)
     p.add_argument("--omp-threads", type=int, default=1)
     p.add_argument("--grid-level", type=int, default=3)
-    p.add_argument("--backend", choices=("pyscf-cpu", "pyscf-cpu-parhess", "gqc-cuda"), default="pyscf-cpu")
+    p.add_argument(
+        "--backend", choices=("pyscf-cpu", "pyscf-cpu-parhess", "gqc-cuda"), default="pyscf-cpu"
+    )
     p.add_argument("--dataset-filter", choices=("all", "BH9-val", "CC300-val"), default="all")
     p.add_argument("--ts-ids", type=str, nargs="*", default=[])
     p.add_argument("--final-hessian-mode", choices=("central", "forward"), default="central")

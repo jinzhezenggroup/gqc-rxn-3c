@@ -613,7 +613,12 @@ def evaluate_validation_suite(
         for sid in val_sp_ids:
             sp = bundle["species"][sid]
             e_tot, _g, conv, _dm = evaluate_species_energy_and_envelope_grad(
-                sp, candidate, auxbasis=auxbasis, grid_level=grid_level, conv_tol=1.0e-9, use_gpu=True
+                sp,
+                candidate,
+                auxbasis=auxbasis,
+                grid_level=grid_level,
+                conv_tol=1.0e-9,
+                use_gpu=True,
             )
             sp_key = "rks" if int(sp["multiplicity"]) == 1 else "uks"
             conv_counts[sp_key][1] += 1
@@ -649,7 +654,8 @@ def evaluate_validation_suite(
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             e_futs = [
                 pool.submit(
-                    _val_energy_worker, (sid, bundle["species"][sid], candidate, auxbasis, grid_level)
+                    _val_energy_worker,
+                    (sid, bundle["species"][sid], candidate, auxbasis, grid_level),
                 )
                 for sid in val_sp_ids
             ]
@@ -780,7 +786,7 @@ def run_step_b_finetune(
             or z_mode_init != str(step_a_features_payload.get("srb_z_mode", "z_eff"))
             or etas_anchor != stored_etas
         ):
-            # Recompute analytic SRB anchor columns when candidate uses a custom z_exp/z_mode/eta list.
+            # Recompute analytic SRB anchor columns when candidate uses custom z_exp/z_mode/etas.
             feats_for_anchor = {}
             for sid, fd in step_a_features_payload["features"].items():
                 fd_c = dict(fd)
@@ -865,10 +871,9 @@ def run_step_b_finetune(
     chol_l: np.ndarray | None = None
     if anchor_x is not None and anchor_w is not None:
         w_tot = max(float(np.sum(anchor_w)), 1.0)
-        h_anchor = (
-            step_a_anchor_weight * (2.0 / w_tot) * (anchor_x.T @ (anchor_w[:, None] * anchor_x))
-            + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
-        )
+        h_anchor = step_a_anchor_weight * (2.0 / w_tot) * (
+            anchor_x.T @ (anchor_w[:, None] * anchor_x)
+        ) + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
         # Add exact analytical Gauss-Newton SRB force Hessian (zero SCF cost) so stiff
         # short-range basis force curvature is properly whitened on Eval 1.
         if train_frames_sorted and force_weight > 0.0 and n_srb > 0:
@@ -878,9 +883,7 @@ def run_step_b_finetune(
             z_mode_init = str(init_candidate.get("srb_z_mode", "z_eff"))
             for fr in train_frames_sorted:
                 z = np.asarray(fr["atomic_numbers"], dtype=np.int64)
-                coords_bohr = (
-                    np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
-                )
+                coords_bohr = np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
                 j_srb = np.column_stack(
                     [
                         SRB_COORD_SCALE
@@ -1087,9 +1090,7 @@ def run_step_b_finetune(
                     err_h = (e_h - h_atom_ref_eh) * HARTREE_TO_KCAL_MOL
                     h_atom_err_kcal = round(float(err_h), 4)
                     loss_h = h_atom_norm_weight * (err_h * err_h)
-                    grad_h_theta = (
-                        2.0 * h_atom_norm_weight * err_h * HARTREE_TO_KCAL_MOL
-                    ) * g_h
+                    grad_h_theta = (2.0 * h_atom_norm_weight * err_h * HARTREE_TO_KCAL_MOL) * g_h
 
             # 3. Preconditioned trust-region L2 regularization toward Step-A optimum.
             diff_u = u - u0
@@ -1242,7 +1243,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--include-w417-train-forces",
         action="store_true",
-        help="Include strictly train-split W4-17 CCSD(T)/cc-pV(Q+d)Z zero-force equilibrium anchors.",
+        help="Include train-split W4-17 CCSD(T)/cc-pV(Q+d)Z zero-force equilibrium anchors.",
     )
     p.add_argument(
         "--skip-val-eval",

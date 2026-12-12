@@ -32,7 +32,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.optimize import minimize
 
 from gqc_rxn.datasets import ANGSTROM_TO_BOHR, SYMBOL_TO_Z
 
@@ -221,7 +220,9 @@ def _parse_turbomole_coord(path: Path) -> tuple[list[str], list[list[float]]]:
             if len(parts) >= 4:
                 x, y, z = float(parts[0]), float(parts[1]), float(parts[2])
                 syms.append(parts[3].capitalize())
-                coords_ang.append([x / ANGSTROM_TO_BOHR, y / ANGSTROM_TO_BOHR, z / ANGSTROM_TO_BOHR])
+                coords_ang.append(
+                    [x / ANGSTROM_TO_BOHR, y / ANGSTROM_TO_BOHR, z / ANGSTROM_TO_BOHR]
+                )
     return syms, coords_ang
 
 
@@ -295,13 +296,22 @@ def _build_dft_mf(
         import inspect
 
         os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
-        mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         if use_gpu:
             import gpu4pyscf.dft.numint as _gni
 
             if "strict_grid_order" not in inspect.signature(_gni._block_loop).parameters:
                 _orig_bl = _gni.NumInt.block_loop
                 if not getattr(_orig_bl, "_gqc_rxn_compat", False):
+
                     def _compat_bl(self: Any, *args: Any, **kwargs: Any) -> Any:
                         kwargs.pop("strict_grid_order", None)
                         return _orig_bl(self, *args, **kwargs)
@@ -310,7 +320,13 @@ def _build_dft_mf(
                     _gni.NumInt.block_loop = _compat_bl
             from skala.gpu4pyscf import SkalaKS as _SkalaKS
 
-            mf = _SkalaKS(mol, xc="skala-1.1", with_density_fit=True, with_dftd3=True, auxbasis="def2-universal-jkfit")
+            mf = _SkalaKS(
+                mol,
+                xc="skala-1.1",
+                with_density_fit=True,
+                with_dftd3=True,
+                auxbasis="def2-universal-jkfit",
+            )
         else:
             import torch
             from skala.pyscf import SkalaKS as _SkalaKS
@@ -343,13 +359,37 @@ def _build_dft_mf(
         )
         xc = "HYB_GGA_XC_WB97X_V"
     elif method == "r2scan-3c":
-        mol = gto.M(atom=atoms, basis="def2-mtzvpp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-mtzvpp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "r2scan"
     elif method == "wb97m-v":
-        mol = gto.M(atom=atoms, basis="def2-tzvpd", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvpd",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "wb97m_v"
     elif method == "m062x-d3":
-        mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "m062x"
     else:
         raise ValueError(f"Unsupported method {method!r}")
@@ -397,10 +437,7 @@ def _run_scf_robust(mf: Any, dm0: Any = None) -> tuple[float, bool]:
 def _dipole_debye_from_dm(mol: Any, dm: Any) -> np.ndarray:
     """Compute exact molecular dipole vector (Debye) from converged density matrix."""
     dm_np = dm.get() if hasattr(dm, "get") else np.asarray(dm)
-    if dm_np.ndim == 3:
-        dm_tot = dm_np[0] + dm_np[1]
-    else:
-        dm_tot = dm_np
+    dm_tot = dm_np[0] + dm_np[1] if dm_np.ndim == 3 else dm_np
     with mol.with_common_orig((0.0, 0.0, 0.0)):
         ao_dip = mol.intor_symmetric("int1e_r", comp=3)
     el_dip = np.einsum("xij,ji->x", ao_dip, dm_tot).real
@@ -462,7 +499,15 @@ def run_dip146(
 
     if (not use_gpu) and workers > 1:
         tasks = [
-            (gid, sp, method, candidate, str(vdzp_nwchem) if vdzp_nwchem else None, grid_level, False)
+            (
+                gid,
+                sp,
+                method,
+                candidate,
+                str(vdzp_nwchem) if vdzp_nwchem else None,
+                grid_level,
+                False,
+            )
             for gid, sp in items
         ]
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
@@ -567,8 +612,16 @@ def summarize_dip146(
         "dataset": "Dip146",
         "method": method,
         "scf_convergence": {
-            "rks": {"converged": rks_ok, "total": rks_tot, "rate": round(rks_ok / max(rks_tot, 1), 6)},
-            "uks": {"converged": uks_ok, "total": uks_tot, "rate": round(uks_ok / max(uks_tot, 1), 6)},
+            "rks": {
+                "converged": rks_ok,
+                "total": rks_tot,
+                "rate": round(rks_ok / max(rks_tot, 1), 6),
+            },
+            "uks": {
+                "converged": uks_ok,
+                "total": uks_tot,
+                "rate": round(uks_ok / max(uks_tot, 1), 6),
+            },
         },
         "overall": _stats(by_spin["overall"]),
         "rks": _stats(by_spin["rks"]),
@@ -602,7 +655,12 @@ def _eval_one_pol130_geom(task: tuple[Any, ...]) -> tuple[str, str, bool, list[d
         )
         e0, ok0 = _run_scf_robust(mf0)
         if not ok0:
-            return gid, spin_pol, False, [{"id": ent["id"], "converged": False} for ent in geom_entries]
+            return (
+                gid,
+                spin_pol,
+                False,
+                [{"id": ent["id"], "converged": False} for ent in geom_entries],
+            )
         dm0 = mf0.make_rdm1()
         h0_raw = mf0.get_hcore()
         h0_is_gpu = hasattr(h0_raw, "get")
@@ -665,7 +723,10 @@ def _eval_one_pol130_geom(task: tuple[Any, ...]) -> tuple[str, str, bool, list[d
             gid,
             spin_pol,
             False,
-            [{"id": ent["id"], "converged": False, "error": f"{type(exc).__name__}: {exc}"} for ent in geom_entries],
+            [
+                {"id": ent["id"], "converged": False, "error": f"{type(exc).__name__}: {exc}"}
+                for ent in geom_entries
+            ],
         )
 
 
@@ -688,7 +749,16 @@ def run_pol130(
 
     items = sorted(bundle["geometries"].items())
     tasks = [
-        (gid, sp, entries_by_geom[gid], method, candidate, str(vdzp_nwchem) if vdzp_nwchem else None, grid_level, use_gpu)
+        (
+            gid,
+            sp,
+            entries_by_geom[gid],
+            method,
+            candidate,
+            str(vdzp_nwchem) if vdzp_nwchem else None,
+            grid_level,
+            use_gpu,
+        )
         for gid, sp in items
     ]
     per_entry: list[dict[str, Any]] = []
@@ -746,8 +816,16 @@ def run_pol130(
         "dataset": "Pol130",
         "method": method,
         "scf_convergence": {
-            "rks": {"converged": rks_ok, "total": rks_tot, "rate": round(rks_ok / max(rks_tot, 1), 6)},
-            "uks": {"converged": uks_ok, "total": uks_tot, "rate": round(uks_ok / max(uks_tot, 1), 6)},
+            "rks": {
+                "converged": rks_ok,
+                "total": rks_tot,
+                "rate": round(rks_ok / max(rks_tot, 1), 6),
+            },
+            "uks": {
+                "converged": uks_ok,
+                "total": uks_tot,
+                "rate": round(uks_ok / max(uks_tot, 1), 6),
+            },
         },
         "overall": _stats(by_spin["overall"]),
         "rks": _stats(by_spin["rks"]),
@@ -766,7 +844,7 @@ def _eval_hmgb11_ef_cpu(
     vdzp_cache: dict[str, Any] | None,
     grid_level: int,
 ) -> tuple[float, np.ndarray, bool]:
-    """Evaluate total energy (Eh) and analytic forces (Eh/bohr) for HMGB11 including ECP + gCP/D4/SRB."""
+    """Evaluate total E (Eh) and analytic forces (Eh/bohr) for HMGB11 (with ECP + gCP/D4/SRB)."""
     sp_mod = dict(mol_rec)
     sp_mod["coords_angstrom"] = (coords_bohr / ANGSTROM_TO_BOHR).tolist()
 
@@ -810,7 +888,8 @@ def _eval_hmgb11_ef_cpu(
         e_tot += float(res_d4["energy"])
         g_tot = g_tot + np.asarray(res_d4["gradient"], dtype=np.float64)
     elif method == "r2scan-3c":
-        from pyscf.dispersion import dftd4, gcp as pyscf_gcp
+        from pyscf.dispersion import dftd4
+        from pyscf.dispersion import gcp as pyscf_gcp
 
         res_d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True).get_dispersion(grad=True)
         e_tot += float(res_d4["energy"])
@@ -822,7 +901,9 @@ def _eval_hmgb11_ef_cpu(
     elif method == "m062x-d3":
         from pyscf.dispersion import dftd3
 
-        res_d3 = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False).get_dispersion(grad=True)
+        res_d3 = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False).get_dispersion(
+            grad=True
+        )
         e_tot += float(res_d3["energy"])
         g_tot = g_tot + np.asarray(res_d3["gradient"], dtype=np.float64)
 
@@ -933,7 +1014,8 @@ def run_hmgb11(
             results.append(r)
             print(
                 f"[HMGB11/{method}] {r['id']:7s} ({r['bond_atoms']:5s}): "
-                f"opt={r['optimized_pm']:.2f} ref={r['reference_pm']:.2f} err={r['error_pm']:+.2f} pm "
+                f"opt={r['optimized_pm']:.2f} ref={r['reference_pm']:.2f} "
+                f"err={r['error_pm']:+.2f} pm "
                 f"(ok={r['converged']}, {r['wall_seconds']:.1f}s)",
                 flush=True,
             )
@@ -943,7 +1025,8 @@ def run_hmgb11(
                 results.append(r)
                 print(
                     f"[HMGB11/{method}] {r['id']:7s} ({r['bond_atoms']:5s}): "
-                    f"opt={r['optimized_pm']:.2f} ref={r['reference_pm']:.2f} err={r['error_pm']:+.2f} pm "
+                    f"opt={r['optimized_pm']:.2f} ref={r['reference_pm']:.2f} "
+                    f"err={r['error_pm']:+.2f} pm "
                     f"(ok={r['converged']}, {r['wall_seconds']:.1f}s)",
                     flush=True,
                 )
@@ -973,19 +1056,31 @@ def run_hmgb11(
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Orthogonal Dip146, Pol130, and HMGB11 validation benchmarks")
+    p = argparse.ArgumentParser(
+        description="Orthogonal Dip146, Pol130, and HMGB11 validation benchmarks"
+    )
     p.add_argument("--suite", choices=("Dip146", "Pol130", "HMGB11"), required=True)
     p.add_argument(
         "--method",
         choices=("gqc-rxn-3c", "wb97x-3c", "r2scan-3c", "m062x-d3", "wb97m-v", "skala-1.1"),
         required=True,
     )
-    p.add_argument("--gscdb-root", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw/tm_bench/GSCDB"))
     p.add_argument(
-        "--hmgb11-root", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw/geom_bench/benchmark-HMGB11")
+        "--gscdb-root", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw/tm_bench/GSCDB")
     )
-    p.add_argument("--candidate", type=Path, default=Path("manifests/v11/gqc_rxn_3c_v11_frozen.json"))
-    p.add_argument("--vdzp-nwchem", type=Path, default=Path("/data/jzzeng/gqc-rxn/datasets/raw/vdzp_hrn.nwchem"))
+    p.add_argument(
+        "--hmgb11-root",
+        type=Path,
+        default=Path("/data/jzzeng/gqc-rxn/datasets/raw/geom_bench/benchmark-HMGB11"),
+    )
+    p.add_argument(
+        "--candidate", type=Path, default=Path("manifests/v11/gqc_rxn_3c_v11_frozen.json")
+    )
+    p.add_argument(
+        "--vdzp-nwchem",
+        type=Path,
+        default=Path("/data/jzzeng/gqc-rxn/datasets/raw/vdzp_hrn.nwchem"),
+    )
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument("--max-steps", type=int, default=80)
@@ -993,7 +1088,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
 
-    cand = json.loads(args.candidate.read_text(encoding="utf-8")) if args.method == "gqc-rxn-3c" else None
+    cand = (
+        json.loads(args.candidate.read_text(encoding="utf-8"))
+        if args.method == "gqc-rxn-3c"
+        else None
+    )
     vdzp_cache = None
     if args.method == "wb97x-3c" and args.suite in ("Dip146", "Pol130"):
         from gqc_rxn.baselines import load_vdzp_basis_and_ecp

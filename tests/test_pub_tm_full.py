@@ -73,8 +73,16 @@ def test_tm_bundle_parsers(tmp_path: Path) -> None:
     (gsc / "Allmols_info.json").write_text(
         json.dumps(
             {
-                "M1": {"molecule": "Pt 0.0 0.0 0.0\nH 0.0 0.0 1.5\n", "charge": 0, "multiplicity": 1},
-                "M2": {"molecule": "Pt 0.0 0.0 0.0\nH 0.0 0.0 1.8\n", "charge": 0, "multiplicity": 1},
+                "M1": {
+                    "molecule": "Pt 0.0 0.0 0.0\nH 0.0 0.0 1.5\n",
+                    "charge": 0,
+                    "multiplicity": 1,
+                },
+                "M2": {
+                    "molecule": "Pt 0.0 0.0 0.0\nH 0.0 0.0 1.8\n",
+                    "charge": 0,
+                    "multiplicity": 1,
+                },
             }
         ),
         encoding="utf-8",

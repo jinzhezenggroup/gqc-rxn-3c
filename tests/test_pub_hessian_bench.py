@@ -59,16 +59,34 @@ def test_saddle_point_negative_mode_and_summaries() -> None:
     assert out["imag_freq_cm1"] < -500.0
     assert out["max_abs_tr_cm1"] == pytest.approx(0.0, abs=1.0e-3)
 
-    ref = {"TS1": {"imag_freq_cm1": -500.0, "n_imag": 1, "internal_freqs_cm1": [-500.0, 800.0, 1200.0]}}
-    pred = {"TS1": {"imag_freq_cm1": -510.0, "n_imag": 1, "internal_freqs_cm1": [-510.0, 810.0, 1180.0]}}
+    ref = {
+        "TS1": {"imag_freq_cm1": -500.0, "n_imag": 1, "internal_freqs_cm1": [-500.0, 800.0, 1200.0]}
+    }
+    pred = {
+        "TS1": {"imag_freq_cm1": -510.0, "n_imag": 1, "internal_freqs_cm1": [-510.0, 810.0, 1180.0]}
+    }
     fid = summarize_frequency_fidelity(ref, pred, sids=("TS1",))
     assert fid["n_ts"] == 1
     assert fid["n_saddle_index_exact"] == 1
     assert fid["imag_mae_cm1"] == pytest.approx(10.0)
     assert fid["real_mae_cm1"] == pytest.approx(15.0)
 
-    g2 = {"TS1": {"imag_freq_cm1": -512.0, "max_abs_trans_cm1": 1.2, "max_abs_tr_cm1": 1.2, "internal_freqs_cm1": [-512.0, 811.0, 1180.5]}}
-    g4 = {"TS1": {"imag_freq_cm1": -510.0, "max_abs_trans_cm1": 0.1, "max_abs_tr_cm1": 0.1, "internal_freqs_cm1": [-510.0, 810.0, 1180.0]}}
+    g2 = {
+        "TS1": {
+            "imag_freq_cm1": -512.0,
+            "max_abs_trans_cm1": 1.2,
+            "max_abs_tr_cm1": 1.2,
+            "internal_freqs_cm1": [-512.0, 811.0, 1180.5],
+        }
+    }
+    g4 = {
+        "TS1": {
+            "imag_freq_cm1": -510.0,
+            "max_abs_trans_cm1": 0.1,
+            "max_abs_tr_cm1": 0.1,
+            "internal_freqs_cm1": [-510.0, 810.0, 1180.0],
+        }
+    }
     gs = summarize_grid_smoothness(g2, g4, sids=("TS1",))
     assert gs["imag_grid_max_cm1"] == pytest.approx(2.0)
     assert gs["all_modes_grid_max_cm1"] == pytest.approx(2.0)

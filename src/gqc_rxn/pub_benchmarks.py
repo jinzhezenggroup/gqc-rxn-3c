@@ -199,7 +199,11 @@ def _cc300_baseline_worker(
             grid_level=grid_level,
         )
         if not ok:
-            return {"frame_id": frame["frame_id"], "converged": False, "wall": time.perf_counter() - t0}
+            return {
+                "frame_id": frame["frame_id"],
+                "converged": False,
+                "wall": time.perf_counter() - t0,
+            }
         diff = forces - np.asarray(frame["ref_forces_eh_bohr"], dtype=np.float64)
         return {
             "frame_id": frame["frame_id"],
@@ -273,12 +277,20 @@ def run_cc300_blind_baseline(
     barrier_errs: list[float] = []
     for p_roles in by_path.values():
         if "TS" in p_roles and "R" in p_roles:
-            pred_b = (p_roles["TS"]["pred_energy_eh"] - p_roles["R"]["pred_energy_eh"]) * HARTREE_TO_KCAL_MOL
-            ref_b = (p_roles["TS"]["ref_energy_eh"] - p_roles["R"]["ref_energy_eh"]) * HARTREE_TO_KCAL_MOL
+            pred_b = (
+                p_roles["TS"]["pred_energy_eh"] - p_roles["R"]["pred_energy_eh"]
+            ) * HARTREE_TO_KCAL_MOL
+            ref_b = (
+                p_roles["TS"]["ref_energy_eh"] - p_roles["R"]["ref_energy_eh"]
+            ) * HARTREE_TO_KCAL_MOL
             barrier_errs.append(pred_b - ref_b)
         if "TS" in p_roles and "P" in p_roles:
-            pred_b = (p_roles["TS"]["pred_energy_eh"] - p_roles["P"]["pred_energy_eh"]) * HARTREE_TO_KCAL_MOL
-            ref_b = (p_roles["TS"]["ref_energy_eh"] - p_roles["P"]["ref_energy_eh"]) * HARTREE_TO_KCAL_MOL
+            pred_b = (
+                p_roles["TS"]["pred_energy_eh"] - p_roles["P"]["pred_energy_eh"]
+            ) * HARTREE_TO_KCAL_MOL
+            ref_b = (
+                p_roles["TS"]["ref_energy_eh"] - p_roles["P"]["ref_energy_eh"]
+            ) * HARTREE_TO_KCAL_MOL
             barrier_errs.append(pred_b - ref_b)
 
     arr_b = np.asarray(barrier_errs, dtype=np.float64)
@@ -307,7 +319,9 @@ def run_cc300_blind_baseline(
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Publication zero-shot refdata & CC300 baseline benchmarks")
+    p = argparse.ArgumentParser(
+        description="Publication zero-shot refdata & CC300 baseline benchmarks"
+    )
     p.add_argument("--mode", choices=("refdata", "cc300-baseline"), required=True)
     p.add_argument(
         "--method",
@@ -424,7 +438,8 @@ def main(argv: list[str] | None = None) -> int:
             conv_counts[pol][0] += 1
         if idx % 20 == 0 or idx == len(target_sids):
             print(
-                f"[pub_refdata {args.dataset_name} {args.method} s{args.shard_index}/{args.shard_count}] "
+                f"[pub_refdata {args.dataset_name} {args.method} "
+                f"s{args.shard_index}/{args.shard_count}] "
                 f"{idx}/{len(target_sids)} (rks={conv_counts['rks'][0]}/{conv_counts['rks'][1]}, "
                 f"uks={conv_counts['uks'][0]}/{conv_counts['uks'][1]})",
                 flush=True,

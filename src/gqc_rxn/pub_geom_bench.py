@@ -384,9 +384,7 @@ def select_w417_val_molecules(bundle: dict[str, Any]) -> list[tuple[str, dict[st
     return [(sid, bundle["species"][sid]) for sid in sorted(sids)]
 
 
-def aggregate_geometry_benchmark(
-    records: list[dict[str, Any]], *, method: str
-) -> dict[str, Any]:
+def aggregate_geometry_benchmark(records: list[dict[str, Any]], *, method: str) -> dict[str, Any]:
     """Aggregate equilibrium bond-length (pm), angle (deg), and RMSD metrics."""
     ok_recs = [r for r in records if r.get("converged")]
     all_b: list[float] = []
@@ -485,7 +483,8 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     print(
-        f"[pub_geom {args.method}] DONE: conv={out['n_molecules_converged']}/{out['n_molecules_total']} "
+        f"[pub_geom {args.method}] DONE: "
+        f"conv={out['n_molecules_converged']}/{out['n_molecules_total']} "
         f"bonds_all_pm={out['bond_lengths_pm_all']} angles_deg={out['bond_angles_deg']} "
         f"med_rmsd={out['median_rmsd_all_angstrom']}A",
         flush=True,

@@ -9,10 +9,9 @@ integrals, Step-B self-consistent SCF/CPKS fine-tuning, and promoted AOT
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-
-from typing import Sequence
 
 import numpy as np
 from scipy.special import erf
@@ -635,7 +634,7 @@ def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, s
 
 
 def resolve_pyscf_ecp(basis: str, symbols: Sequence[str]) -> dict[str, str] | None:
-    """Return Karlsruhe ``def2-ECP`` dict for elements with ``Z >= 37`` (``None`` if all ``Z <= 36``)."""
+    """Return Karlsruhe ``def2-ECP`` dict for ``Z >= 37`` (``None`` if all ``Z <= 36``)."""
     del basis
     heavy = sorted({str(sym) for sym in symbols if SYMBOL_TO_Z.get(str(sym), 0) >= 37})
     if not heavy:

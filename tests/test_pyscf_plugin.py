@@ -54,7 +54,9 @@ def test_pyscf_plugin_gas_and_implicit_solvent_water() -> None:
     assert res_solv.converged
     assert res_solv.forces_eh_bohr is not None
     dg_solv_kcal = (res_solv.energy_eh - res_gas.energy_eh) * 627.5094740631
-    assert -12.0 < dg_solv_kcal < -3.0, f"Unexpected H2O ddCOSMO solvation energy: {dg_solv_kcal:.2f} kcal/mol"
+    assert -12.0 < dg_solv_kcal < -3.0, (
+        f"Unexpected H2O ddCOSMO solvation energy: {dg_solv_kcal:.2f} kcal/mol"
+    )
 
     # Central finite-difference check on one O-z coordinate in implicit solvent
     h_ang = 5.0e-4

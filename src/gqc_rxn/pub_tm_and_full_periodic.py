@@ -25,7 +25,11 @@ EV_TO_HARTREE: float = 1.0 / 27.211386245988
 
 
 def _parse_xyz_file(path: Path) -> tuple[list[str], list[list[float]]]:
-    lines = [ln.strip() for ln in path.read_text(encoding="utf-8", errors="replace").splitlines() if ln.strip()]
+    lines = [
+        ln.strip()
+        for ln in path.read_text(encoding="utf-8", errors="replace").splitlines()
+        if ln.strip()
+    ]
     n_atoms = int(lines[0].split()[0])
     syms: list[str] = []
     coords: list[list[float]] = []
@@ -173,13 +177,22 @@ def _eval_species_dft(
         import os
 
         os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")
-        mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         if use_gpu:
             import gpu4pyscf.dft.numint as _gni
 
             if "strict_grid_order" not in inspect.signature(_gni._block_loop).parameters:
                 _orig_bl = _gni.NumInt.block_loop
                 if not getattr(_orig_bl, "_gqc_rxn_compat", False):
+
                     def _compat_bl(self: Any, *args: Any, **kwargs: Any) -> Any:
                         kwargs.pop("strict_grid_order", None)
                         return _orig_bl(self, *args, **kwargs)
@@ -243,13 +256,37 @@ def _eval_species_dft(
         )
         xc = "HYB_GGA_XC_WB97X_V"
     elif method == "r2scan-3c":
-        mol = gto.M(atom=atoms, basis="def2-mtzvpp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-mtzvpp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "r2scan"
     elif method == "wb97m-v":
-        mol = gto.M(atom=atoms, basis="def2-tzvpd", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvpd",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "wb97m_v"
     elif method in ("m062x", "m062x-d3"):
-        mol = gto.M(atom=atoms, basis="def2-tzvp", ecp=ecp, charge=charge, spin=spin, unit="Angstrom", verbose=0)
+        mol = gto.M(
+            atom=atoms,
+            basis="def2-tzvp",
+            ecp=ecp,
+            charge=charge,
+            spin=spin,
+            unit="Angstrom",
+            verbose=0,
+        )
         xc = "m062x"
     else:
         raise ValueError(f"Unsupported DFT method {method!r}")
@@ -268,7 +305,7 @@ def _eval_species_dft(
         # wB97X-3c uses the wB97X-V exchange-correlation kernel WITHOUT VV10 NLC (replaced by D4).
         mf.do_nlc = lambda: False
     elif method == "wb97m-v":
-        # Standard SG-1 NLC grid (matching pub_gmtkn55.py & Head-Gordon 2016; avoids 16x O(N_grid^2) blowup).
+        # Standard SG-1 NLC grid (matching pub_gmtkn55.py & Head-Gordon 2016; avoids 16x blowup).
         mf.nlcgrids.level = 1
     mf.grids.level = grid_level
     mf.conv_tol = 1.0e-8
@@ -336,9 +373,13 @@ def summarize_tm_bundle(
     errs: list[float] = []
     per_rxn: list[dict[str, Any]] = []
     for r in bundle["reactions"]:
-        if all(str(sid) in sp_res and sp_res[str(sid)]["converged"] for sid, _c in r["stoichiometry"]):
+        if all(
+            str(sid) in sp_res and sp_res[str(sid)]["converged"] for sid, _c in r["stoichiometry"]
+        ):
             pred = (
-                sum(float(c) * float(sp_res[str(sid)]["energy_eh"]) for sid, c in r["stoichiometry"])
+                sum(
+                    float(c) * float(sp_res[str(sid)]["energy_eh"]) for sid, c in r["stoichiometry"]
+                )
                 * HARTREE_TO_KCAL_MOL
             )
             err = pred - float(r["reference_kcal_mol"])
@@ -357,8 +398,16 @@ def summarize_tm_bundle(
         "dataset": bundle["dataset"],
         "method": method,
         "scf_convergence": {
-            "rks": {"converged": rks_ok, "total": rks_tot, "rate": round(rks_ok / max(rks_tot, 1), 6)},
-            "uks": {"converged": uks_ok, "total": uks_tot, "rate": round(uks_ok / max(uks_tot, 1), 6)},
+            "rks": {
+                "converged": rks_ok,
+                "total": rks_tot,
+                "rate": round(rks_ok / max(rks_tot, 1), 6),
+            },
+            "uks": {
+                "converged": uks_ok,
+                "total": uks_tot,
+                "rate": round(uks_ok / max(uks_tot, 1), 6),
+            },
         },
         "n_reactions_evaluated": len(errs),
         "n_reactions_total": len(bundle["reactions"]),
@@ -381,18 +430,32 @@ def summarize_tm_bundle(
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Zero-shot transition-metal benchmarks (MOR41, MOBH28, ROST61)")
+    p = argparse.ArgumentParser(
+        description="Zero-shot transition-metal benchmarks (MOR41, MOBH28, ROST61)"
+    )
     p.add_argument("--dataset", choices=("MOR41", "MOBH28", "ROST61", "MME52"), required=True)
     p.add_argument("--mor41-root", type=Path, default=None)
     p.add_argument("--gscdb-root", type=Path, default=None)
     p.add_argument(
         "--method",
-        choices=("gqc-rxn-3c", "mace-omol", "gxtb", "wb97x-3c", "r2scan-3c", "wb97m-v", "m062x", "m062x-d3", "skala-1.1"),
+        choices=(
+            "gqc-rxn-3c",
+            "mace-omol",
+            "gxtb",
+            "wb97x-3c",
+            "r2scan-3c",
+            "wb97m-v",
+            "m062x",
+            "m062x-d3",
+            "skala-1.1",
+        ),
         required=True,
     )
     p.add_argument("--init-guess", type=str, default="minao")
     p.add_argument("--add-d3-zero", action="store_true")
-    p.add_argument("--gxtb-bin", type=Path, default=Path("/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb"))
+    p.add_argument(
+        "--gxtb-bin", type=Path, default=Path("/data/jzzeng/gqc-rxn/tools/gxtb/xtb-6.7.1/bin/xtb")
+    )
     p.add_argument("--workers", type=int, default=16)
     p.add_argument("--candidate", type=Path, default=None)
     p.add_argument("--mace-model", type=str, default=None)
@@ -420,7 +483,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.add_d3_zero:
             from gqc_rxn.pub_ai_tb_baselines import apply_m062x_d3_zero_to_sp_results
 
-            sp_res = apply_m062x_d3_zero_to_sp_results(bundle["species"], sp_res, include_forces=False)
+            sp_res = apply_m062x_d3_zero_to_sp_results(
+                bundle["species"], sp_res, include_forces=False
+            )
     elif args.method in ("mace-omol", "gxtb"):
         from gqc_rxn.pub_ai_tb_baselines import evaluate_species_map
 
@@ -444,7 +509,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.sp_out is not None and args.sp_out.exists():
             try:
                 sp_res = json.loads(args.sp_out.read_text(encoding="utf-8"))
-                print(f"[{args.dataset}/{args.method} s{args.shard_idx}] Resumed {len(sp_res)} cached species", flush=True)
+                print(
+                    f"[{args.dataset}/{args.method} s{args.shard_idx}] "
+                    f"Resumed {len(sp_res)} cached species",
+                    flush=True,
+                )
             except Exception:
                 sp_res = {}
         t_start = time.perf_counter()
@@ -480,7 +549,8 @@ def main(argv: list[str] | None = None) -> int:
                 tmp_p.replace(args.sp_out)
             n_ok = sum(1 for v in sp_res.values() if v["converged"])
             print(
-                f"[{args.dataset}/{args.method} s{args.shard_idx}] {idx}/{len(mine)} {sid} ({len(sp['symbols'])}a): "
+                f"[{args.dataset}/{args.method} s{args.shard_idx}] "
+                f"{idx}/{len(mine)} {sid} ({len(sp['symbols'])}a): "
                 f"ok={ok} ({wall:.1f}s, total={time.perf_counter() - t_start:.1f}s, {n_ok} ok)",
                 flush=True,
             )
