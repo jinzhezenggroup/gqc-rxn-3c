@@ -1,0 +1,2995 @@
+{
+  "dataset": "Pol130",
+  "entries": [
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.325139,
+      "geom_id": "Pol130_AlF",
+      "id": "Pol130_1",
+      "predicted_ang3": 5.645854,
+      "reference_ang3": 5.970994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.303036,
+      "geom_id": "Pol130_AlF",
+      "id": "Pol130_2",
+      "predicted_ang3": 4.828957,
+      "reference_ang3": 5.131993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.687421,
+      "geom_id": "Pol130_Ar",
+      "id": "Pol130_3",
+      "predicted_ang3": 0.946578,
+      "reference_ang3": 1.633998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.0163,
+      "geom_id": "Pol130_BF",
+      "id": "Pol130_9",
+      "predicted_ang3": 2.933697,
+      "reference_ang3": 2.949997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.106886,
+      "geom_id": "Pol130_BF",
+      "id": "Pol130_10",
+      "predicted_ang3": 2.579111,
+      "reference_ang3": 2.685997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.414699,
+      "geom_id": "Pol130_BH2",
+      "id": "Pol130_11",
+      "predicted_ang3": 2.417297,
+      "reference_ang3": 2.831996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.417025,
+      "geom_id": "Pol130_BH2",
+      "id": "Pol130_12",
+      "predicted_ang3": 2.601971,
+      "reference_ang3": 3.018996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.115918,
+      "geom_id": "Pol130_BH2",
+      "id": "Pol130_13",
+      "predicted_ang3": 2.798079,
+      "reference_ang3": 2.913997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.56988,
+      "geom_id": "Pol130_BH2Cl",
+      "id": "Pol130_14",
+      "predicted_ang3": 2.978115,
+      "reference_ang3": 3.547996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.552465,
+      "geom_id": "Pol130_BH2Cl",
+      "id": "Pol130_15",
+      "predicted_ang3": 3.49153,
+      "reference_ang3": 4.043994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.381732,
+      "geom_id": "Pol130_BH2Cl",
+      "id": "Pol130_16",
+      "predicted_ang3": 5.106261,
+      "reference_ang3": 5.487993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.290572,
+      "geom_id": "Pol130_BH2F",
+      "id": "Pol130_17",
+      "predicted_ang3": 1.792425,
+      "reference_ang3": 2.082997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.179597,
+      "geom_id": "Pol130_BH2F",
+      "id": "Pol130_18",
+      "predicted_ang3": 2.468399,
+      "reference_ang3": 2.647997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.188175,
+      "geom_id": "Pol130_BH2F",
+      "id": "Pol130_19",
+      "predicted_ang3": 2.431822,
+      "reference_ang3": 2.619997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.116999,
+      "geom_id": "Pol130_BH3",
+      "id": "Pol130_20",
+      "predicted_ang3": 2.612997,
+      "reference_ang3": 2.729996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.325091,
+      "geom_id": "Pol130_BH3",
+      "id": "Pol130_21",
+      "predicted_ang3": 1.773906,
+      "reference_ang3": 2.098997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.274212,
+      "geom_id": "Pol130_BHF2",
+      "id": "Pol130_22",
+      "predicted_ang3": 1.773785,
+      "reference_ang3": 2.047998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.207727,
+      "geom_id": "Pol130_BHF2",
+      "id": "Pol130_23",
+      "predicted_ang3": 2.395269,
+      "reference_ang3": 2.602996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.206331,
+      "geom_id": "Pol130_BHF2",
+      "id": "Pol130_24",
+      "predicted_ang3": 2.297666,
+      "reference_ang3": 2.503997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.204354,
+      "geom_id": "Pol130_BO",
+      "id": "Pol130_25",
+      "predicted_ang3": 2.041643,
+      "reference_ang3": 2.245997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.152196,
+      "geom_id": "Pol130_BO",
+      "id": "Pol130_26",
+      "predicted_ang3": 2.6448,
+      "reference_ang3": 2.796996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.592396,
+      "geom_id": "Pol130_BS",
+      "id": "Pol130_27",
+      "predicted_ang3": 3.748599,
+      "reference_ang3": 4.340995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.150527,
+      "geom_id": "Pol130_BS",
+      "id": "Pol130_28",
+      "predicted_ang3": 6.129465,
+      "reference_ang3": 6.279992,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": 0.304381,
+      "geom_id": "Pol130_Be",
+      "id": "Pol130_4",
+      "predicted_ang3": 5.926375,
+      "reference_ang3": 5.621994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.651449,
+      "geom_id": "Pol130_BeH",
+      "id": "Pol130_5",
+      "predicted_ang3": 4.743544,
+      "reference_ang3": 5.394993,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.216857,
+      "geom_id": "Pol130_BeH",
+      "id": "Pol130_6",
+      "predicted_ang3": 3.608139,
+      "reference_ang3": 3.824996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.35937,
+      "geom_id": "Pol130_BeH2",
+      "id": "Pol130_7",
+      "predicted_ang3": 2.553627,
+      "reference_ang3": 2.912997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.097558,
+      "geom_id": "Pol130_BeH2",
+      "id": "Pol130_8",
+      "predicted_ang3": 2.876438,
+      "reference_ang3": 2.973997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.450712,
+      "geom_id": "Pol130_C2H",
+      "id": "Pol130_29",
+      "predicted_ang3": 2.569284,
+      "reference_ang3": 3.019996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.089325,
+      "geom_id": "Pol130_C2H",
+      "id": "Pol130_30",
+      "predicted_ang3": 3.96032,
+      "reference_ang3": 3.870995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.60003,
+      "geom_id": "Pol130_C2H2",
+      "id": "Pol130_31",
+      "predicted_ang3": 2.157967,
+      "reference_ang3": 2.757997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.021846,
+      "geom_id": "Pol130_C2H2",
+      "id": "Pol130_32",
+      "predicted_ang3": 4.52284,
+      "reference_ang3": 4.500994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.425953,
+      "geom_id": "Pol130_C2H3",
+      "id": "Pol130_33",
+      "predicted_ang3": 3.009043,
+      "reference_ang3": 3.434996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.000119,
+      "geom_id": "Pol130_C2H3",
+      "id": "Pol130_34",
+      "predicted_ang3": 4.997875,
+      "reference_ang3": 4.997995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.611854,
+      "geom_id": "Pol130_C2H3",
+      "id": "Pol130_35",
+      "predicted_ang3": 2.520142,
+      "reference_ang3": 3.131996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.653771,
+      "geom_id": "Pol130_C2H4",
+      "id": "Pol130_36",
+      "predicted_ang3": 2.596225,
+      "reference_ang3": 3.249997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.344439,
+      "geom_id": "Pol130_C2H4",
+      "id": "Pol130_37",
+      "predicted_ang3": 3.356557,
+      "reference_ang3": 3.700996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.029878,
+      "geom_id": "Pol130_C2H4",
+      "id": "Pol130_38",
+      "predicted_ang3": 5.098873,
+      "reference_ang3": 5.068994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.54866,
+      "geom_id": "Pol130_CH2-t",
+      "id": "Pol130_51",
+      "predicted_ang3": 1.557337,
+      "reference_ang3": 2.105997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.238511,
+      "geom_id": "Pol130_CH2-t",
+      "id": "Pol130_52",
+      "predicted_ang3": 2.062486,
+      "reference_ang3": 2.300998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.485269,
+      "geom_id": "Pol130_CH2-t",
+      "id": "Pol130_53",
+      "predicted_ang3": 1.537728,
+      "reference_ang3": 2.022997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.457035,
+      "geom_id": "Pol130_CH2BH",
+      "id": "Pol130_39",
+      "predicted_ang3": 3.659959,
+      "reference_ang3": 4.116995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.489765,
+      "geom_id": "Pol130_CH2BH",
+      "id": "Pol130_40",
+      "predicted_ang3": 3.120231,
+      "reference_ang3": 3.609996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.158079,
+      "geom_id": "Pol130_CH2BH",
+      "id": "Pol130_41",
+      "predicted_ang3": 5.603914,
+      "reference_ang3": 5.761993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.477795,
+      "geom_id": "Pol130_CH2F",
+      "id": "Pol130_42",
+      "predicted_ang3": 1.755202,
+      "reference_ang3": 2.232997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.335607,
+      "geom_id": "Pol130_CH2F",
+      "id": "Pol130_43",
+      "predicted_ang3": 2.21439,
+      "reference_ang3": 2.549997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.287383,
+      "geom_id": "Pol130_CH2F",
+      "id": "Pol130_44",
+      "predicted_ang3": 2.032615,
+      "reference_ang3": 2.319998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.336596,
+      "geom_id": "Pol130_CH2NH",
+      "id": "Pol130_45",
+      "predicted_ang3": 2.8744,
+      "reference_ang3": 3.210996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.537914,
+      "geom_id": "Pol130_CH2NH",
+      "id": "Pol130_46",
+      "predicted_ang3": 1.985084,
+      "reference_ang3": 2.522997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.041542,
+      "geom_id": "Pol130_CH2NH",
+      "id": "Pol130_47",
+      "predicted_ang3": 4.071537,
+      "reference_ang3": 4.029995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.194587,
+      "geom_id": "Pol130_CH2PH",
+      "id": "Pol130_48",
+      "predicted_ang3": 7.416403,
+      "reference_ang3": 7.61099,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.172485,
+      "geom_id": "Pol130_CH2PH",
+      "id": "Pol130_49",
+      "predicted_ang3": 3.756509,
+      "reference_ang3": 4.928994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.503499,
+      "geom_id": "Pol130_CH2PH",
+      "id": "Pol130_50",
+      "predicted_ang3": 5.137493,
+      "reference_ang3": 5.640993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.277848,
+      "geom_id": "Pol130_CH3",
+      "id": "Pol130_54",
+      "predicted_ang3": 2.063149,
+      "reference_ang3": 2.340997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.568575,
+      "geom_id": "Pol130_CH3",
+      "id": "Pol130_55",
+      "predicted_ang3": 1.772422,
+      "reference_ang3": 2.340997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.297687,
+      "geom_id": "Pol130_CH3BH2",
+      "id": "Pol130_56",
+      "predicted_ang3": 3.400309,
+      "reference_ang3": 3.697995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.20278,
+      "geom_id": "Pol130_CH3BH2",
+      "id": "Pol130_57",
+      "predicted_ang3": 4.664214,
+      "reference_ang3": 4.866994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.184641,
+      "geom_id": "Pol130_CH3BH2",
+      "id": "Pol130_58",
+      "predicted_ang3": 4.066354,
+      "reference_ang3": 4.250995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.752808,
+      "geom_id": "Pol130_CH3Cl",
+      "id": "Pol130_59",
+      "predicted_ang3": 3.177187,
+      "reference_ang3": 3.929995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.568911,
+      "geom_id": "Pol130_CH3Cl",
+      "id": "Pol130_60",
+      "predicted_ang3": 4.821082,
+      "reference_ang3": 5.389993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.220869,
+      "geom_id": "Pol130_CH3F",
+      "id": "Pol130_61",
+      "predicted_ang3": 2.150128,
+      "reference_ang3": 2.370997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.363598,
+      "geom_id": "Pol130_CH3F",
+      "id": "Pol130_62",
+      "predicted_ang3": 2.198399,
+      "reference_ang3": 2.561996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.489299,
+      "geom_id": "Pol130_CH3NH2",
+      "id": "Pol130_63",
+      "predicted_ang3": 3.618696,
+      "reference_ang3": 4.107995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.56736,
+      "geom_id": "Pol130_CH3NH2",
+      "id": "Pol130_64",
+      "predicted_ang3": 3.041635,
+      "reference_ang3": 3.608996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.285546,
+      "geom_id": "Pol130_CH3NH2",
+      "id": "Pol130_65",
+      "predicted_ang3": 3.225449,
+      "reference_ang3": 3.510995,
+      "spin_policy": "rks"
+    },
+    {
+      "converged": false,
+      "id": "Pol130_66"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.390149,
+      "geom_id": "Pol130_CH3O",
+      "id": "Pol130_67",
+      "predicted_ang3": 3.008847,
+      "reference_ang3": 3.398996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.266283,
+      "geom_id": "Pol130_CH3OH",
+      "id": "Pol130_68",
+      "predicted_ang3": 2.731714,
+      "reference_ang3": 2.997997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.472894,
+      "geom_id": "Pol130_CH3OH",
+      "id": "Pol130_69",
+      "predicted_ang3": 2.925102,
+      "reference_ang3": 3.397996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.385726,
+      "geom_id": "Pol130_CH3OH",
+      "id": "Pol130_70",
+      "predicted_ang3": 2.53127,
+      "reference_ang3": 2.916996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.603458,
+      "geom_id": "Pol130_CH3SH",
+      "id": "Pol130_71",
+      "predicted_ang3": 5.681534,
+      "reference_ang3": 6.284992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.709312,
+      "geom_id": "Pol130_CH3SH",
+      "id": "Pol130_72",
+      "predicted_ang3": 4.274682,
+      "reference_ang3": 4.983994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.094681,
+      "geom_id": "Pol130_CH3SH",
+      "id": "Pol130_73",
+      "predicted_ang3": 3.886313,
+      "reference_ang3": 4.980993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.230515,
+      "geom_id": "Pol130_CH4",
+      "id": "Pol130_74",
+      "predicted_ang3": 2.195482,
+      "reference_ang3": 2.425997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": 0.004849,
+      "geom_id": "Pol130_CN",
+      "id": "Pol130_81",
+      "predicted_ang3": 2.409845,
+      "reference_ang3": 2.404996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.382085,
+      "geom_id": "Pol130_CN",
+      "id": "Pol130_82",
+      "predicted_ang3": 3.399911,
+      "reference_ang3": 3.781995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.212869,
+      "geom_id": "Pol130_CO",
+      "id": "Pol130_83",
+      "predicted_ang3": 1.540129,
+      "reference_ang3": 1.752998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.109604,
+      "geom_id": "Pol130_CO",
+      "id": "Pol130_84",
+      "predicted_ang3": 2.173394,
+      "reference_ang3": 2.282998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.386458,
+      "geom_id": "Pol130_CO2",
+      "id": "Pol130_85",
+      "predicted_ang3": 1.50454,
+      "reference_ang3": 1.890998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.303408,
+      "geom_id": "Pol130_CO2",
+      "id": "Pol130_86",
+      "predicted_ang3": 3.650587,
+      "reference_ang3": 3.953995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.684894,
+      "geom_id": "Pol130_CS",
+      "id": "Pol130_87",
+      "predicted_ang3": 2.822102,
+      "reference_ang3": 3.506996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.170891,
+      "geom_id": "Pol130_CS",
+      "id": "Pol130_88",
+      "predicted_ang3": 5.437103,
+      "reference_ang3": 5.607993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.834381,
+      "geom_id": "Pol130_CSO",
+      "id": "Pol130_89",
+      "predicted_ang3": 2.946614,
+      "reference_ang3": 3.780995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.497688,
+      "geom_id": "Pol130_CSO",
+      "id": "Pol130_90",
+      "predicted_ang3": 7.280303,
+      "reference_ang3": 7.777991,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.352824,
+      "geom_id": "Pol130_Cl2",
+      "id": "Pol130_75",
+      "predicted_ang3": 2.313171,
+      "reference_ang3": 3.665995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.770036,
+      "geom_id": "Pol130_Cl2",
+      "id": "Pol130_76",
+      "predicted_ang3": 5.403957,
+      "reference_ang3": 6.173993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.671888,
+      "geom_id": "Pol130_ClCN",
+      "id": "Pol130_77",
+      "predicted_ang3": 2.713107,
+      "reference_ang3": 3.384996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.250368,
+      "geom_id": "Pol130_ClCN",
+      "id": "Pol130_78",
+      "predicted_ang3": 6.393623,
+      "reference_ang3": 6.643991,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.916827,
+      "geom_id": "Pol130_ClF",
+      "id": "Pol130_79",
+      "predicted_ang3": 1.43917,
+      "reference_ang3": 2.355998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.510526,
+      "geom_id": "Pol130_ClF",
+      "id": "Pol130_80",
+      "predicted_ang3": 2.82647,
+      "reference_ang3": 3.336996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.420699,
+      "geom_id": "Pol130_F2",
+      "id": "Pol130_91",
+      "predicted_ang3": 0.525299,
+      "reference_ang3": 0.945998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.128633,
+      "geom_id": "Pol130_F2",
+      "id": "Pol130_92",
+      "predicted_ang3": 1.710365,
+      "reference_ang3": 1.838998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.387172,
+      "geom_id": "Pol130_FCN",
+      "id": "Pol130_93",
+      "predicted_ang3": 1.774825,
+      "reference_ang3": 2.161998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.122808,
+      "geom_id": "Pol130_FCN",
+      "id": "Pol130_94",
+      "predicted_ang3": 3.600188,
+      "reference_ang3": 3.722996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.237109,
+      "geom_id": "Pol130_FCO",
+      "id": "Pol130_95",
+      "predicted_ang3": 3.082887,
+      "reference_ang3": 3.319996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.272833,
+      "geom_id": "Pol130_FCO",
+      "id": "Pol130_96",
+      "predicted_ang3": 2.131164,
+      "reference_ang3": 2.403998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.330808,
+      "geom_id": "Pol130_FCO",
+      "id": "Pol130_97",
+      "predicted_ang3": 1.696189,
+      "reference_ang3": 2.026997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.530661,
+      "geom_id": "Pol130_FH-OH",
+      "id": "Pol130_98",
+      "predicted_ang3": 1.355337,
+      "reference_ang3": 1.885998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.63825,
+      "geom_id": "Pol130_FH-OH",
+      "id": "Pol130_99",
+      "predicted_ang3": 0.963748,
+      "reference_ang3": 1.601998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.503219,
+      "geom_id": "Pol130_FH-OH",
+      "id": "Pol130_100",
+      "predicted_ang3": 1.776778,
+      "reference_ang3": 2.279997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.436506,
+      "geom_id": "Pol130_FNO",
+      "id": "Pol130_101",
+      "predicted_ang3": 3.00849,
+      "reference_ang3": 3.444996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.472687,
+      "geom_id": "Pol130_FNO",
+      "id": "Pol130_102",
+      "predicted_ang3": 1.992309,
+      "reference_ang3": 2.464996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.442718,
+      "geom_id": "Pol130_FNO",
+      "id": "Pol130_103",
+      "predicted_ang3": 1.30428,
+      "reference_ang3": 1.746998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.592207,
+      "geom_id": "Pol130_H",
+      "id": "Pol130_104",
+      "predicted_ang3": 0.074792,
+      "reference_ang3": 0.666999,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.530857,
+      "geom_id": "Pol130_H2",
+      "id": "Pol130_105",
+      "predicted_ang3": 0.147142,
+      "reference_ang3": 0.677999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.025107,
+      "geom_id": "Pol130_H2",
+      "id": "Pol130_106",
+      "predicted_ang3": 0.973105,
+      "reference_ang3": 0.947999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.405301,
+      "geom_id": "Pol130_H2CN",
+      "id": "Pol130_107",
+      "predicted_ang3": 1.856696,
+      "reference_ang3": 2.261997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.31786,
+      "geom_id": "Pol130_H2CN",
+      "id": "Pol130_108",
+      "predicted_ang3": 2.455137,
+      "reference_ang3": 2.772996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.108477,
+      "geom_id": "Pol130_H2CN",
+      "id": "Pol130_109",
+      "predicted_ang3": 3.548519,
+      "reference_ang3": 3.656996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.589154,
+      "geom_id": "Pol130_H2O",
+      "id": "Pol130_110",
+      "predicted_ang3": 0.772844,
+      "reference_ang3": 1.361998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.282261,
+      "geom_id": "Pol130_H2O",
+      "id": "Pol130_111",
+      "predicted_ang3": 1.177738,
+      "reference_ang3": 1.459998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.440591,
+      "geom_id": "Pol130_H2O",
+      "id": "Pol130_112",
+      "predicted_ang3": 0.965408,
+      "reference_ang3": 1.405999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -20.871085,
+      "geom_id": "Pol130_H2O-Li",
+      "id": "Pol130_113",
+      "predicted_ang3": 17.655857,
+      "reference_ang3": 38.526942,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -17.665603,
+      "geom_id": "Pol130_H2O-Li",
+      "id": "Pol130_114",
+      "predicted_ang3": 15.861296,
+      "reference_ang3": 33.526899,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -19.953905,
+      "geom_id": "Pol130_H2O-Li",
+      "id": "Pol130_115",
+      "predicted_ang3": 23.77298,
+      "reference_ang3": 43.726885,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.206736,
+      "geom_id": "Pol130_HBO",
+      "id": "Pol130_116",
+      "predicted_ang3": 1.893261,
+      "reference_ang3": 2.099997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.180254,
+      "geom_id": "Pol130_HBO",
+      "id": "Pol130_117",
+      "predicted_ang3": 2.990742,
+      "reference_ang3": 3.170996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.633298,
+      "geom_id": "Pol130_HBS",
+      "id": "Pol130_118",
+      "predicted_ang3": 3.577697,
+      "reference_ang3": 4.210995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.2122,
+      "geom_id": "Pol130_HBS",
+      "id": "Pol130_119",
+      "predicted_ang3": 6.465792,
+      "reference_ang3": 6.677992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.847752,
+      "geom_id": "Pol130_HCCCl",
+      "id": "Pol130_120",
+      "predicted_ang3": 3.132243,
+      "reference_ang3": 3.979995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.135116,
+      "geom_id": "Pol130_HCCCl",
+      "id": "Pol130_121",
+      "predicted_ang3": 8.021874,
+      "reference_ang3": 8.15699,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.556815,
+      "geom_id": "Pol130_HCCF",
+      "id": "Pol130_122",
+      "predicted_ang3": 2.191181,
+      "reference_ang3": 2.747996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.030103,
+      "geom_id": "Pol130_HCCF",
+      "id": "Pol130_123",
+      "predicted_ang3": 4.743891,
+      "reference_ang3": 4.773994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.416557,
+      "geom_id": "Pol130_HCHO",
+      "id": "Pol130_124",
+      "predicted_ang3": 1.495442,
+      "reference_ang3": 1.911998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.305107,
+      "geom_id": "Pol130_HCHO",
+      "id": "Pol130_125",
+      "predicted_ang3": 2.327889,
+      "reference_ang3": 2.632996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.205944,
+      "geom_id": "Pol130_HCHO",
+      "id": "Pol130_126",
+      "predicted_ang3": 3.082051,
+      "reference_ang3": 3.287996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.91902,
+      "geom_id": "Pol130_HCHS",
+      "id": "Pol130_127",
+      "predicted_ang3": 2.971975,
+      "reference_ang3": 3.890995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.12137,
+      "geom_id": "Pol130_HCHS",
+      "id": "Pol130_128",
+      "predicted_ang3": 3.449625,
+      "reference_ang3": 4.570995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.227389,
+      "geom_id": "Pol130_HCHS",
+      "id": "Pol130_129",
+      "predicted_ang3": 6.445604,
+      "reference_ang3": 6.672993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.362098,
+      "geom_id": "Pol130_HCN",
+      "id": "Pol130_132",
+      "predicted_ang3": 1.6989,
+      "reference_ang3": 2.060998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.031981,
+      "geom_id": "Pol130_HCN",
+      "id": "Pol130_133",
+      "predicted_ang3": 3.263015,
+      "reference_ang3": 3.294996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.265245,
+      "geom_id": "Pol130_HCO",
+      "id": "Pol130_134",
+      "predicted_ang3": 2.367751,
+      "reference_ang3": 2.632996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.264189,
+      "geom_id": "Pol130_HCO",
+      "id": "Pol130_135",
+      "predicted_ang3": 2.627807,
+      "reference_ang3": 2.891996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.352302,
+      "geom_id": "Pol130_HCO",
+      "id": "Pol130_136",
+      "predicted_ang3": 1.577697,
+      "reference_ang3": 1.929998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.621258,
+      "geom_id": "Pol130_HCONH2",
+      "id": "Pol130_137",
+      "predicted_ang3": 4.567737,
+      "reference_ang3": 5.188994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.525668,
+      "geom_id": "Pol130_HCONH2",
+      "id": "Pol130_138",
+      "predicted_ang3": 3.561327,
+      "reference_ang3": 4.086995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.66266,
+      "geom_id": "Pol130_HCONH2",
+      "id": "Pol130_139",
+      "predicted_ang3": 2.304337,
+      "reference_ang3": 2.966997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.431868,
+      "geom_id": "Pol130_HCOOH",
+      "id": "Pol130_140",
+      "predicted_ang3": 3.573127,
+      "reference_ang3": 4.004995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.380913,
+      "geom_id": "Pol130_HCOOH",
+      "id": "Pol130_141",
+      "predicted_ang3": 3.139083,
+      "reference_ang3": 3.519996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.48531,
+      "geom_id": "Pol130_HCOOH",
+      "id": "Pol130_142",
+      "predicted_ang3": 1.915687,
+      "reference_ang3": 2.400997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.99082,
+      "geom_id": "Pol130_HCP",
+      "id": "Pol130_143",
+      "predicted_ang3": 3.447174,
+      "reference_ang3": 4.437995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.020755,
+      "geom_id": "Pol130_HCP",
+      "id": "Pol130_144",
+      "predicted_ang3": 6.877237,
+      "reference_ang3": 6.897992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.978185,
+      "geom_id": "Pol130_HCl",
+      "id": "Pol130_130",
+      "predicted_ang3": 1.479813,
+      "reference_ang3": 2.457998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.53496,
+      "geom_id": "Pol130_HCl",
+      "id": "Pol130_131",
+      "predicted_ang3": 2.174037,
+      "reference_ang3": 2.708997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.362285,
+      "geom_id": "Pol130_HF",
+      "id": "Pol130_146",
+      "predicted_ang3": 0.399714,
+      "reference_ang3": 0.761999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.200737,
+      "geom_id": "Pol130_HF",
+      "id": "Pol130_147",
+      "predicted_ang3": 0.731262,
+      "reference_ang3": 0.931999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.399539,
+      "geom_id": "Pol130_HNC",
+      "id": "Pol130_148",
+      "predicted_ang3": 1.912458,
+      "reference_ang3": 2.311997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.197823,
+      "geom_id": "Pol130_HNC",
+      "id": "Pol130_149",
+      "predicted_ang3": 3.277173,
+      "reference_ang3": 3.474995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.434631,
+      "geom_id": "Pol130_HNO",
+      "id": "Pol130_150",
+      "predicted_ang3": 1.154366,
+      "reference_ang3": 1.588998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.429833,
+      "geom_id": "Pol130_HNO",
+      "id": "Pol130_151",
+      "predicted_ang3": 1.863164,
+      "reference_ang3": 2.292997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.316442,
+      "geom_id": "Pol130_HNO",
+      "id": "Pol130_152",
+      "predicted_ang3": 2.453556,
+      "reference_ang3": 2.769997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.452944,
+      "geom_id": "Pol130_HNS",
+      "id": "Pol130_153",
+      "predicted_ang3": 5.172049,
+      "reference_ang3": 5.624993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.238579,
+      "geom_id": "Pol130_HNS",
+      "id": "Pol130_154",
+      "predicted_ang3": 2.682416,
+      "reference_ang3": 3.920995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.065497,
+      "geom_id": "Pol130_HNS",
+      "id": "Pol130_155",
+      "predicted_ang3": 2.370499,
+      "reference_ang3": 3.435996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.476561,
+      "geom_id": "Pol130_HO2",
+      "id": "Pol130_156",
+      "predicted_ang3": 1.261437,
+      "reference_ang3": 1.737999,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.25688,
+      "geom_id": "Pol130_HO2",
+      "id": "Pol130_157",
+      "predicted_ang3": 2.445116,
+      "reference_ang3": 2.701997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.509319,
+      "geom_id": "Pol130_HO2",
+      "id": "Pol130_158",
+      "predicted_ang3": 0.967679,
+      "reference_ang3": 1.476998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.921353,
+      "geom_id": "Pol130_HOCl",
+      "id": "Pol130_159",
+      "predicted_ang3": 2.012643,
+      "reference_ang3": 2.933996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.060743,
+      "geom_id": "Pol130_HOCl",
+      "id": "Pol130_160",
+      "predicted_ang3": 1.732254,
+      "reference_ang3": 2.792997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.589169,
+      "geom_id": "Pol130_HOCl",
+      "id": "Pol130_161",
+      "predicted_ang3": 3.620826,
+      "reference_ang3": 4.209995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.384361,
+      "geom_id": "Pol130_HOF",
+      "id": "Pol130_162",
+      "predicted_ang3": 1.131638,
+      "reference_ang3": 1.515999,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.507641,
+      "geom_id": "Pol130_HOF",
+      "id": "Pol130_163",
+      "predicted_ang3": 0.837358,
+      "reference_ang3": 1.344998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.343035,
+      "geom_id": "Pol130_HOF",
+      "id": "Pol130_164",
+      "predicted_ang3": 2.007962,
+      "reference_ang3": 2.350997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.425999,
+      "geom_id": "Pol130_HOOH",
+      "id": "Pol130_165",
+      "predicted_ang3": 1.579999,
+      "reference_ang3": 2.005998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.360561,
+      "geom_id": "Pol130_HOOH",
+      "id": "Pol130_166",
+      "predicted_ang3": 2.425435,
+      "reference_ang3": 2.785997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.566547,
+      "geom_id": "Pol130_HOOH",
+      "id": "Pol130_167",
+      "predicted_ang3": 1.288451,
+      "reference_ang3": 1.854998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.139689,
+      "geom_id": "Pol130_He",
+      "id": "Pol130_145",
+      "predicted_ang3": 0.065311,
+      "reference_ang3": 0.205,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -6.10625,
+      "geom_id": "Pol130_Li2",
+      "id": "Pol130_168",
+      "predicted_ang3": 18.33272,
+      "reference_ang3": 24.438971,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -8.715013,
+      "geom_id": "Pol130_Li2",
+      "id": "Pol130_169",
+      "predicted_ang3": 35.202934,
+      "reference_ang3": 43.917947,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.272878,
+      "geom_id": "Pol130_LiBH4",
+      "id": "Pol130_170",
+      "predicted_ang3": 4.025117,
+      "reference_ang3": 4.297995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.034327,
+      "geom_id": "Pol130_LiBH4",
+      "id": "Pol130_171",
+      "predicted_ang3": 4.630667,
+      "reference_ang3": 4.664994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.252569,
+      "geom_id": "Pol130_LiCN",
+      "id": "Pol130_174",
+      "predicted_ang3": 3.468426,
+      "reference_ang3": 3.720995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.332856,
+      "geom_id": "Pol130_LiCN",
+      "id": "Pol130_175",
+      "predicted_ang3": 3.540139,
+      "reference_ang3": 3.872995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.427455,
+      "geom_id": "Pol130_LiCN",
+      "id": "Pol130_176",
+      "predicted_ang3": 2.72254,
+      "reference_ang3": 3.149996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.171363,
+      "geom_id": "Pol130_LiCl",
+      "id": "Pol130_172",
+      "predicted_ang3": 2.603632,
+      "reference_ang3": 3.774995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.408642,
+      "geom_id": "Pol130_LiCl",
+      "id": "Pol130_173",
+      "predicted_ang3": 3.567354,
+      "reference_ang3": 3.975996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.895793,
+      "geom_id": "Pol130_LiH",
+      "id": "Pol130_177",
+      "predicted_ang3": 3.478202,
+      "reference_ang3": 4.373995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.189473,
+      "geom_id": "Pol130_LiH",
+      "id": "Pol130_178",
+      "predicted_ang3": 3.620523,
+      "reference_ang3": 3.809995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.831745,
+      "geom_id": "Pol130_Mg",
+      "id": "Pol130_179",
+      "predicted_ang3": 8.759242,
+      "reference_ang3": 10.590987,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -2.876083,
+      "geom_id": "Pol130_Mg2",
+      "id": "Pol130_180",
+      "predicted_ang3": 15.524895,
+      "reference_ang3": 18.400978,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -5.523343,
+      "geom_id": "Pol130_Mg2",
+      "id": "Pol130_181",
+      "predicted_ang3": 26.877619,
+      "reference_ang3": 32.400961,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.283869,
+      "geom_id": "Pol130_N",
+      "id": "Pol130_182",
+      "predicted_ang3": 0.79313,
+      "reference_ang3": 1.076999,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.288398,
+      "geom_id": "Pol130_N2",
+      "id": "Pol130_183",
+      "predicted_ang3": 1.2176,
+      "reference_ang3": 1.505998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": 0.009606,
+      "geom_id": "Pol130_N2",
+      "id": "Pol130_184",
+      "predicted_ang3": 2.193603,
+      "reference_ang3": 2.183997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.306857,
+      "geom_id": "Pol130_N2H2",
+      "id": "Pol130_185",
+      "predicted_ang3": 3.191138,
+      "reference_ang3": 3.497995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.56856,
+      "geom_id": "Pol130_N2H2",
+      "id": "Pol130_186",
+      "predicted_ang3": 1.499438,
+      "reference_ang3": 2.067998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.375385,
+      "geom_id": "Pol130_N2H2",
+      "id": "Pol130_187",
+      "predicted_ang3": 2.496612,
+      "reference_ang3": 2.871997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.467104,
+      "geom_id": "Pol130_N2H4",
+      "id": "Pol130_188",
+      "predicted_ang3": 2.653892,
+      "reference_ang3": 3.120996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.631492,
+      "geom_id": "Pol130_N2H4",
+      "id": "Pol130_189",
+      "predicted_ang3": 3.089503,
+      "reference_ang3": 3.720995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.726675,
+      "geom_id": "Pol130_N2H4",
+      "id": "Pol130_190",
+      "predicted_ang3": 2.430321,
+      "reference_ang3": 3.156996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.402543,
+      "geom_id": "Pol130_NCO",
+      "id": "Pol130_203",
+      "predicted_ang3": 1.881454,
+      "reference_ang3": 2.283998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.260986,
+      "geom_id": "Pol130_NCO",
+      "id": "Pol130_204",
+      "predicted_ang3": 4.565008,
+      "reference_ang3": 4.825994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.378467,
+      "geom_id": "Pol130_NH",
+      "id": "Pol130_206",
+      "predicted_ang3": 0.950532,
+      "reference_ang3": 1.328999,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.207196,
+      "geom_id": "Pol130_NH",
+      "id": "Pol130_207",
+      "predicted_ang3": 1.489801,
+      "reference_ang3": 1.696997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.512873,
+      "geom_id": "Pol130_NH2",
+      "id": "Pol130_208",
+      "predicted_ang3": 1.061125,
+      "reference_ang3": 1.573998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.243468,
+      "geom_id": "Pol130_NH2",
+      "id": "Pol130_209",
+      "predicted_ang3": 1.617529,
+      "reference_ang3": 1.860998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.529784,
+      "geom_id": "Pol130_NH2",
+      "id": "Pol130_210",
+      "predicted_ang3": 1.388214,
+      "reference_ang3": 1.917998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.986994,
+      "geom_id": "Pol130_NH2Cl",
+      "id": "Pol130_211",
+      "predicted_ang3": 2.446001,
+      "reference_ang3": 3.432996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.051673,
+      "geom_id": "Pol130_NH2Cl",
+      "id": "Pol130_212",
+      "predicted_ang3": 2.376323,
+      "reference_ang3": 3.427996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.678497,
+      "geom_id": "Pol130_NH2Cl",
+      "id": "Pol130_213",
+      "predicted_ang3": 4.323497,
+      "reference_ang3": 5.001994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.452969,
+      "geom_id": "Pol130_NH2F",
+      "id": "Pol130_214",
+      "predicted_ang3": 1.639029,
+      "reference_ang3": 2.091998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.47545,
+      "geom_id": "Pol130_NH2F",
+      "id": "Pol130_215",
+      "predicted_ang3": 1.939547,
+      "reference_ang3": 2.414997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.409988,
+      "geom_id": "Pol130_NH2F",
+      "id": "Pol130_216",
+      "predicted_ang3": 1.65101,
+      "reference_ang3": 2.060998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.597969,
+      "geom_id": "Pol130_NH2OH",
+      "id": "Pol130_217",
+      "predicted_ang3": 2.054028,
+      "reference_ang3": 2.651996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.530638,
+      "geom_id": "Pol130_NH2OH",
+      "id": "Pol130_218",
+      "predicted_ang3": 2.704358,
+      "reference_ang3": 3.234996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.534742,
+      "geom_id": "Pol130_NH2OH",
+      "id": "Pol130_219",
+      "predicted_ang3": 1.944255,
+      "reference_ang3": 2.478997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.402387,
+      "geom_id": "Pol130_NH3",
+      "id": "Pol130_220",
+      "predicted_ang3": 1.597611,
+      "reference_ang3": 1.999998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.833703,
+      "geom_id": "Pol130_NH3",
+      "id": "Pol130_221",
+      "predicted_ang3": 1.408295,
+      "reference_ang3": 2.241998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.796178,
+      "geom_id": "Pol130_NH3O",
+      "id": "Pol130_222",
+      "predicted_ang3": 1.867819,
+      "reference_ang3": 2.663996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.66907,
+      "geom_id": "Pol130_NH3O",
+      "id": "Pol130_223",
+      "predicted_ang3": 3.032925,
+      "reference_ang3": 3.701995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.412536,
+      "geom_id": "Pol130_NO",
+      "id": "Pol130_224",
+      "predicted_ang3": 1.075462,
+      "reference_ang3": 1.487998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.136707,
+      "geom_id": "Pol130_NO",
+      "id": "Pol130_225",
+      "predicted_ang3": 2.056291,
+      "reference_ang3": 2.192998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.924537,
+      "geom_id": "Pol130_NOCl",
+      "id": "Pol130_226",
+      "predicted_ang3": 3.770458,
+      "reference_ang3": 4.694994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.80031,
+      "geom_id": "Pol130_NOCl",
+      "id": "Pol130_227",
+      "predicted_ang3": 6.250682,
+      "reference_ang3": 7.050992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.162593,
+      "geom_id": "Pol130_NOCl",
+      "id": "Pol130_228",
+      "predicted_ang3": 2.226404,
+      "reference_ang3": 3.388997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.733561,
+      "geom_id": "Pol130_NP",
+      "id": "Pol130_229",
+      "predicted_ang3": 2.783434,
+      "reference_ang3": 3.516995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.321708,
+      "geom_id": "Pol130_NP",
+      "id": "Pol130_230",
+      "predicted_ang3": 5.100286,
+      "reference_ang3": 5.421994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -7.948379,
+      "geom_id": "Pol130_Na",
+      "id": "Pol130_191",
+      "predicted_ang3": 16.371591,
+      "reference_ang3": 24.31997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -4.11047,
+      "geom_id": "Pol130_Na2",
+      "id": "Pol130_192",
+      "predicted_ang3": 26.323493,
+      "reference_ang3": 30.433964,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -6.623436,
+      "geom_id": "Pol130_Na2",
+      "id": "Pol130_193",
+      "predicted_ang3": 48.491498,
+      "reference_ang3": 55.114934,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.17896,
+      "geom_id": "Pol130_NaCN",
+      "id": "Pol130_196",
+      "predicted_ang3": 4.279036,
+      "reference_ang3": 4.457995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.278407,
+      "geom_id": "Pol130_NaCN",
+      "id": "Pol130_197",
+      "predicted_ang3": 3.816588,
+      "reference_ang3": 4.094995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.342099,
+      "geom_id": "Pol130_NaCN",
+      "id": "Pol130_198",
+      "predicted_ang3": 3.124897,
+      "reference_ang3": 3.466996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.951162,
+      "geom_id": "Pol130_NaCl",
+      "id": "Pol130_194",
+      "predicted_ang3": 3.229833,
+      "reference_ang3": 4.180995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.330279,
+      "geom_id": "Pol130_NaCl",
+      "id": "Pol130_195",
+      "predicted_ang3": 4.512716,
+      "reference_ang3": 4.842994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.677411,
+      "geom_id": "Pol130_NaH",
+      "id": "Pol130_199",
+      "predicted_ang3": 5.132582,
+      "reference_ang3": 5.809993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.776053,
+      "geom_id": "Pol130_NaH",
+      "id": "Pol130_200",
+      "predicted_ang3": 6.392937,
+      "reference_ang3": 8.16899,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -3.950663,
+      "geom_id": "Pol130_NaLi",
+      "id": "Pol130_201",
+      "predicted_ang3": 23.561304,
+      "reference_ang3": 27.511967,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -9.103238,
+      "geom_id": "Pol130_NaLi",
+      "id": "Pol130_202",
+      "predicted_ang3": 41.243702,
+      "reference_ang3": 50.34694,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.208126,
+      "geom_id": "Pol130_Ne",
+      "id": "Pol130_205",
+      "predicted_ang3": 0.184875,
+      "reference_ang3": 0.393,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.39899,
+      "geom_id": "Pol130_O2",
+      "id": "Pol130_231",
+      "predicted_ang3": 0.811008,
+      "reference_ang3": 1.209998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.119657,
+      "geom_id": "Pol130_O2",
+      "id": "Pol130_232",
+      "predicted_ang3": 2.14334,
+      "reference_ang3": 2.262997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.539607,
+      "geom_id": "Pol130_O3",
+      "id": "Pol130_233",
+      "predicted_ang3": 1.205391,
+      "reference_ang3": 1.744997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.013554,
+      "geom_id": "Pol130_O3",
+      "id": "Pol130_234",
+      "predicted_ang3": 4.57244,
+      "reference_ang3": 4.585994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.565439,
+      "geom_id": "Pol130_O3",
+      "id": "Pol130_235",
+      "predicted_ang3": 1.560559,
+      "reference_ang3": 2.125998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.857652,
+      "geom_id": "Pol130_OCl",
+      "id": "Pol130_236",
+      "predicted_ang3": 1.563345,
+      "reference_ang3": 2.420997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.381632,
+      "geom_id": "Pol130_OCl",
+      "id": "Pol130_237",
+      "predicted_ang3": 3.789362,
+      "reference_ang3": 4.170995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.566917,
+      "geom_id": "Pol130_OCl2",
+      "id": "Pol130_238",
+      "predicted_ang3": 2.643078,
+      "reference_ang3": 4.209995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.957256,
+      "geom_id": "Pol130_OCl2",
+      "id": "Pol130_239",
+      "predicted_ang3": 6.775735,
+      "reference_ang3": 7.732991,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.201373,
+      "geom_id": "Pol130_OCl2",
+      "id": "Pol130_240",
+      "predicted_ang3": 3.423622,
+      "reference_ang3": 4.624995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.391387,
+      "geom_id": "Pol130_OF",
+      "id": "Pol130_241",
+      "predicted_ang3": 0.702612,
+      "reference_ang3": 1.093999,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.224923,
+      "geom_id": "Pol130_OF",
+      "id": "Pol130_242",
+      "predicted_ang3": 1.808074,
+      "reference_ang3": 2.032997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.526785,
+      "geom_id": "Pol130_OF2",
+      "id": "Pol130_243",
+      "predicted_ang3": 0.926213,
+      "reference_ang3": 1.452998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.337399,
+      "geom_id": "Pol130_OF2",
+      "id": "Pol130_244",
+      "predicted_ang3": 2.615598,
+      "reference_ang3": 2.952996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.395318,
+      "geom_id": "Pol130_OF2",
+      "id": "Pol130_245",
+      "predicted_ang3": 1.58568,
+      "reference_ang3": 1.980998,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.243235,
+      "geom_id": "Pol130_OH",
+      "id": "Pol130_246",
+      "predicted_ang3": 1.014762,
+      "reference_ang3": 1.257998,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.129815,
+      "geom_id": "Pol130_P",
+      "id": "Pol130_247",
+      "predicted_ang3": 2.575181,
+      "reference_ang3": 3.704996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.678083,
+      "geom_id": "Pol130_P2",
+      "id": "Pol130_248",
+      "predicted_ang3": 4.244911,
+      "reference_ang3": 5.922994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.175063,
+      "geom_id": "Pol130_P2",
+      "id": "Pol130_249",
+      "predicted_ang3": 9.979925,
+      "reference_ang3": 10.154988,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.7463,
+      "geom_id": "Pol130_P2H4",
+      "id": "Pol130_250",
+      "predicted_ang3": 6.641692,
+      "reference_ang3": 7.387992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.819186,
+      "geom_id": "Pol130_P2H4",
+      "id": "Pol130_251",
+      "predicted_ang3": 9.878801,
+      "reference_ang3": 10.697987,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.913506,
+      "geom_id": "Pol130_P2H4",
+      "id": "Pol130_252",
+      "predicted_ang3": 6.498486,
+      "reference_ang3": 7.411992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.206844,
+      "geom_id": "Pol130_PH",
+      "id": "Pol130_253",
+      "predicted_ang3": 2.69915,
+      "reference_ang3": 3.905995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.560079,
+      "geom_id": "Pol130_PH",
+      "id": "Pol130_254",
+      "predicted_ang3": 3.803916,
+      "reference_ang3": 4.363995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.302787,
+      "geom_id": "Pol130_PH2",
+      "id": "Pol130_255",
+      "predicted_ang3": 2.778208,
+      "reference_ang3": 4.080995,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.497196,
+      "geom_id": "Pol130_PH2",
+      "id": "Pol130_256",
+      "predicted_ang3": 3.913798,
+      "reference_ang3": 4.410994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.713173,
+      "geom_id": "Pol130_PH2",
+      "id": "Pol130_257",
+      "predicted_ang3": 3.782822,
+      "reference_ang3": 4.495994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.60873,
+      "geom_id": "Pol130_PH2OH",
+      "id": "Pol130_258",
+      "predicted_ang3": 4.263265,
+      "reference_ang3": 4.871995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.886416,
+      "geom_id": "Pol130_PH2OH",
+      "id": "Pol130_259",
+      "predicted_ang3": 4.062578,
+      "reference_ang3": 4.948994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.601823,
+      "geom_id": "Pol130_PH2OH",
+      "id": "Pol130_260",
+      "predicted_ang3": 4.252172,
+      "reference_ang3": 4.853995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.482468,
+      "geom_id": "Pol130_PH3",
+      "id": "Pol130_261",
+      "predicted_ang3": 3.922526,
+      "reference_ang3": 4.404994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.888315,
+      "geom_id": "Pol130_PH3",
+      "id": "Pol130_262",
+      "predicted_ang3": 3.72768,
+      "reference_ang3": 4.615994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.567797,
+      "geom_id": "Pol130_PH3O",
+      "id": "Pol130_263",
+      "predicted_ang3": 3.524198,
+      "reference_ang3": 4.091994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.615803,
+      "geom_id": "Pol130_PH3O",
+      "id": "Pol130_264",
+      "predicted_ang3": 4.302192,
+      "reference_ang3": 4.917994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.814958,
+      "geom_id": "Pol130_PS",
+      "id": "Pol130_265",
+      "predicted_ang3": 8.558031,
+      "reference_ang3": 9.372989,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.54791,
+      "geom_id": "Pol130_S2",
+      "id": "Pol130_266",
+      "predicted_ang3": 3.109084,
+      "reference_ang3": 4.656994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.701163,
+      "geom_id": "Pol130_S2",
+      "id": "Pol130_267",
+      "predicted_ang3": 7.984826,
+      "reference_ang3": 8.685989,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.379105,
+      "geom_id": "Pol130_S2H2",
+      "id": "Pol130_268",
+      "predicted_ang3": 4.275888,
+      "reference_ang3": 5.654993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.988537,
+      "geom_id": "Pol130_S2H2",
+      "id": "Pol130_269",
+      "predicted_ang3": 7.298453,
+      "reference_ang3": 8.28699,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.372144,
+      "geom_id": "Pol130_S2H2",
+      "id": "Pol130_270",
+      "predicted_ang3": 4.253849,
+      "reference_ang3": 5.625993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.833601,
+      "geom_id": "Pol130_SCl",
+      "id": "Pol130_271",
+      "predicted_ang3": 6.36239,
+      "reference_ang3": 7.195991,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.881216,
+      "geom_id": "Pol130_SCl2",
+      "id": "Pol130_272",
+      "predicted_ang3": 3.700777,
+      "reference_ang3": 5.581993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -1.27638,
+      "geom_id": "Pol130_SCl2",
+      "id": "Pol130_273",
+      "predicted_ang3": 8.792608,
+      "reference_ang3": 10.068988,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.331283,
+      "geom_id": "Pol130_SCl2",
+      "id": "Pol130_274",
+      "predicted_ang3": 5.706709,
+      "reference_ang3": 7.037992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.614264,
+      "geom_id": "Pol130_SF",
+      "id": "Pol130_275",
+      "predicted_ang3": 2.989732,
+      "reference_ang3": 3.603996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.110641,
+      "geom_id": "Pol130_SF2",
+      "id": "Pol130_276",
+      "predicted_ang3": 2.062356,
+      "reference_ang3": 3.172997,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.588686,
+      "geom_id": "Pol130_SF2",
+      "id": "Pol130_277",
+      "predicted_ang3": 3.22631,
+      "reference_ang3": 3.814996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.65188,
+      "geom_id": "Pol130_SF2",
+      "id": "Pol130_278",
+      "predicted_ang3": 2.793115,
+      "reference_ang3": 3.444996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.598915,
+      "geom_id": "Pol130_SH",
+      "id": "Pol130_279",
+      "predicted_ang3": 2.850082,
+      "reference_ang3": 3.448997,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -1.447868,
+      "geom_id": "Pol130_SH2",
+      "id": "Pol130_280",
+      "predicted_ang3": 2.186128,
+      "reference_ang3": 3.633996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.599639,
+      "geom_id": "Pol130_SH2",
+      "id": "Pol130_281",
+      "predicted_ang3": 2.970356,
+      "reference_ang3": 3.569995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.709472,
+      "geom_id": "Pol130_SH2",
+      "id": "Pol130_282",
+      "predicted_ang3": 2.848523,
+      "reference_ang3": 3.557995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.950289,
+      "geom_id": "Pol130_SO-trip",
+      "id": "Pol130_295",
+      "predicted_ang3": 1.991708,
+      "reference_ang3": 2.941996,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.454605,
+      "geom_id": "Pol130_SO-trip",
+      "id": "Pol130_296",
+      "predicted_ang3": 3.896389,
+      "reference_ang3": 4.350994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.693841,
+      "geom_id": "Pol130_SO2",
+      "id": "Pol130_292",
+      "predicted_ang3": 2.198155,
+      "reference_ang3": 2.891996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Y",
+      "converged": true,
+      "error_ang3": -0.493914,
+      "geom_id": "Pol130_SO2",
+      "id": "Pol130_293",
+      "predicted_ang3": 4.523079,
+      "reference_ang3": 5.016993,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.644395,
+      "geom_id": "Pol130_SO2",
+      "id": "Pol130_294",
+      "predicted_ang3": 2.737602,
+      "reference_ang3": 3.381996,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.45351,
+      "geom_id": "Pol130_SiH3",
+      "id": "Pol130_283",
+      "predicted_ang3": 4.559484,
+      "reference_ang3": 5.012994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -1.214128,
+      "geom_id": "Pol130_SiH3",
+      "id": "Pol130_284",
+      "predicted_ang3": 3.767865,
+      "reference_ang3": 4.981994,
+      "spin_policy": "uks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.701812,
+      "geom_id": "Pol130_SiH3Cl",
+      "id": "Pol130_285",
+      "predicted_ang3": 4.956182,
+      "reference_ang3": 5.657994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.63001,
+      "geom_id": "Pol130_SiH3Cl",
+      "id": "Pol130_286",
+      "predicted_ang3": 6.533982,
+      "reference_ang3": 7.163992,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.336511,
+      "geom_id": "Pol130_SiH3F",
+      "id": "Pol130_287",
+      "predicted_ang3": 3.894484,
+      "reference_ang3": 4.230994,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.428499,
+      "geom_id": "Pol130_SiH3F",
+      "id": "Pol130_288",
+      "predicted_ang3": 3.450496,
+      "reference_ang3": 3.878995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.331616,
+      "geom_id": "Pol130_SiH4",
+      "id": "Pol130_289",
+      "predicted_ang3": 4.257379,
+      "reference_ang3": 4.588995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "X",
+      "converged": true,
+      "error_ang3": -0.437919,
+      "geom_id": "Pol130_SiO",
+      "id": "Pol130_290",
+      "predicted_ang3": 3.582076,
+      "reference_ang3": 4.019995,
+      "spin_policy": "rks"
+    },
+    {
+      "axis": "Z",
+      "converged": true,
+      "error_ang3": -0.575909,
+      "geom_id": "Pol130_SiO",
+      "id": "Pol130_291",
+      "predicted_ang3": 4.499085,
+      "reference_ang3": 5.074994,
+      "spin_policy": "rks"
+    }
+  ],
+  "method": "m062x-d3",
+  "overall": {
+    "count": 295,
+    "mae_ang3": 0.8837,
+    "mare_pct": 17.25,
+    "md_ang3": -0.8801,
+    "rmse_ang3": 2.3517
+  },
+  "rks": {
+    "count": 217,
+    "mae_ang3": 0.7378,
+    "mare_pct": 16.6,
+    "md_ang3": -0.7338,
+    "rmse_ang3": 1.3582
+  },
+  "scf_convergence": {
+    "rks": {
+      "converged": 92,
+      "rate": 1.0,
+      "total": 92
+    },
+    "uks": {
+      "converged": 37,
+      "rate": 0.973684,
+      "total": 38
+    }
+  },
+  "schema": "gqc-rxn.pub-pol130.v1",
+  "total_wall_seconds": 329.7,
+  "uks": {
+    "count": 78,
+    "mae_ang3": 1.2894,
+    "mare_pct": 19.06,
+    "md_ang3": -1.2869,
+    "rmse_ang3": 3.9731
+  }
+}

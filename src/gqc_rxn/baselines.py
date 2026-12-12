@@ -493,16 +493,27 @@ def run_gpu4pyscf_wb97mv_baseline(
     return results
 
 
+_VDZP_CACHE: dict[Path, tuple[dict[str, Any], dict[str, Any]]] = {}
+
+
 def load_vdzp_basis_and_ecp(nwchem_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
     """Parse Grimme vDZP spherical orbital basis and large-core ECPs for PySCF/GPU4PySCF."""
+    resolved = nwchem_path.resolve()
+    if resolved in _VDZP_CACHE:
+        return _VDZP_CACHE[resolved]
+
+    import re
+
     from pyscf import gto
 
-    raw = nwchem_path.read_text(encoding="utf-8")
+    raw = resolved.read_text(encoding="utf-8")
     basis_part = raw.split('BASIS "ao basis" SPHERICAL PRINT')[1].split("\nEND")[0]
     ecp_part = raw.split("\nECP\n")[1].split("\nEND")[0]
-    elems = ("H", "B", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Br")
-    basis_dict = {el: gto.basis.parse(basis_part, el) for el in elems}
-    ecp_dict = {el: gto.basis.parse_ecp(ecp_part, el) for el in elems if el != "H"}
+    basis_elems = sorted(set(re.findall(r"(?m)^([A-Z][a-z]?)\s+[SPDFGHspdfgh]\b", basis_part)))
+    ecp_elems = sorted(set(re.findall(r"(?m)^([A-Z][a-z]?)\s+nelec\b", ecp_part)))
+    basis_dict = {el: gto.basis.parse(basis_part, el) for el in basis_elems}
+    ecp_dict = {el: gto.basis.parse_ecp(ecp_part, el) for el in ecp_elems}
+    _VDZP_CACHE[resolved] = (basis_dict, ecp_dict)
     return basis_dict, ecp_dict
 
 
@@ -527,7 +538,9 @@ def run_gpu4pyscf_wb97x3c_baseline(
 
     basis_dict, ecp_dict = load_vdzp_basis_and_ecp(vdzp_nwchem)
     results = load_checkpoint(checkpoint_path)
-    all_ids = sorted(bundle["species"].keys(), key=lambda s: (len(bundle["species"][s]["symbols"]), s))
+    all_ids = sorted(
+        bundle["species"].keys(), key=lambda s: (len(bundle["species"][s]["symbols"]), s)
+    )
     shard_ids = [sid for idx, sid in enumerate(all_ids) if idx % shard_count == shard_index]
     done_since_save = 0
 
@@ -559,9 +572,7 @@ def run_gpu4pyscf_wb97x3c_baseline(
                     auxbasis=auxbasis
                 )
             else:
-                mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(
-                    auxbasis=auxbasis
-                )
+                mf = (dft.RKS if spin_pol == "rks" else dft.UKS)(mol).density_fit(auxbasis=auxbasis)
             mf.xc = "HYB_GGA_XC_WB97X_V"
             mf.do_nlc = lambda: False
             mf.grids.level = grid_level

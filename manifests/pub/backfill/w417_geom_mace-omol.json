@@ -1,0 +1,37 @@
+{
+  "method": "mace-omol",
+  "n_converged": 58,
+  "n_total": 58,
+  "all_bonds_pm": {
+    "count": 211,
+    "mad": 0.5487,
+    "rmsd": 0.8501,
+    "md": -0.3064
+  },
+  "heavy_2nd_row_pm": {
+    "count": 82,
+    "mad": 0.8004,
+    "rmsd": 1.0019,
+    "md": -0.6322
+  },
+  "x_h_pm": {
+    "count": 89,
+    "mad": 0.1116,
+    "rmsd": 0.1749,
+    "md": 0.0576
+  },
+  "heavy_3rd_row_pm": {
+    "count": 40,
+    "mad": 1.0052,
+    "rmsd": 1.2985,
+    "md": -0.4488
+  },
+  "bond_angles_deg": {
+    "count": 253,
+    "mad": 0.2932,
+    "rmsd": 1.0338,
+    "md": 0.1968
+  },
+  "median_rmsd_all_angstrom": 0.00533,
+  "wall_seconds": 18.1
+}

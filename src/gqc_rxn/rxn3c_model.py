@@ -9,13 +9,14 @@ integrals, Step-B self-consistent SCF/CPKS fine-tuning, and promoted AOT
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
 import numpy as np
 from scipy.special import erf
 
-from gqc_rxn.datasets import COVALENT_RADIUS_ANG
+from gqc_rxn.datasets import COVALENT_RADIUS_ANG, SYMBOL_TO_Z
 
 # Exact physical constants matching Libxc 7.0.0 (util.mpl / lda_c_pw.mpl).
 K_FACTOR_C: float = 0.6 * (6.0 * math.pi * math.pi) ** (2.0 / 3.0)
@@ -41,24 +42,66 @@ WB97MV_REF_CX: tuple[float, ...] = (0.85, 1.007, 0.259)
 WB97MV_REF_CSS: tuple[float, ...] = (0.443, -1.437, -4.535, -3.39, 4.278)
 WB97MV_REF_COS: tuple[float, ...] = (1.0, 1.358, 2.924, -8.812, -1.39, 9.142)
 
-# Covalent radii in Bohr by atomic number for SRB pairwise correction.
-_Z_TO_SYM = {
-    1: "H",
-    5: "B",
-    6: "C",
-    7: "N",
-    8: "O",
-    9: "F",
-    14: "Si",
-    15: "P",
-    16: "S",
-    17: "Cl",
-    35: "Br",
-}
+# Covalent radii in Bohr by atomic number (Z = 1..86, H-Rn) for SRB pairwise correction.
+_Z_TO_SYM = {z: sym for sym, z in SYMBOL_TO_Z.items()}
 _ANG_TO_BOHR = 1.8897261246257702
 COVALENT_RADIUS_BOHR: dict[int, float] = {
     z: COVALENT_RADIUS_ANG[sym] * _ANG_TO_BOHR for z, sym in _Z_TO_SYM.items()
 }
+
+
+def def2_ecp_core_electrons(z: int) -> int:
+    """Return number of core electrons replaced by Karlsruhe ``def2-ECP`` (0 for Z <= 36)."""
+    if z <= 36:
+        return 0
+    if z <= 54:
+        return 28  # Rb-Xe: [Ar] 3d10 core
+    if z <= 56:
+        return 46  # Cs-Ba: [Kr] 4d10 core
+    if z <= 71:
+        return 28  # La-Lu: def2-ECP 28-electron core
+    if z <= 86:
+        return 60  # Hf-Rn: [Kr] 4d10 4f14 core
+    raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
+
+
+def effective_srb_nuclear_charge(z: int) -> float:
+    """Return legacy ECP-reduced nuclear charge ``Z_eff = Z - n_ecp`` (v1.1)."""
+    return float(z - def2_ecp_core_electrons(z))
+
+
+def valence_electron_count(z: int) -> float:
+    """Return monotonic periodic-table valence electron count ``Z_val`` for H-Rn (Z = 1..86).
+
+    Eliminates the non-monotonic Karlsruhe def2-ECP boundary kink
+    (Cl: 17 -> Br: 35 -> I: 25) and unscreened 3d/semi-core charge in 1-SRB:
+    main-group elements take group valence 1..8 (e.g. C/Si/Ge/Sn/Pb = 4,
+    F/Cl/Br/I = 7), d-block transition metals take 3..12 (e.g. V/Nb/Ta = 5,
+    Ni/Pd/Pt = 10), and lanthanides take 3 (core-like 4f shells).
+    """
+    if z <= 2:
+        return float(z)
+    if z <= 10:
+        return float(z - 2)
+    if z <= 18:
+        return float(z - 10)
+    if z <= 30:
+        return float(z - 18)
+    if z <= 36:
+        return float(z - 28)
+    if z <= 48:
+        return float(z - 36)
+    if z <= 54:
+        return float(z - 46)
+    if z <= 56:
+        return float(z - 54)
+    if z <= 71:
+        return 3.0
+    if z <= 80:
+        return float(z - 68)
+    if z <= 86:
+        return float(z - 78)
+    raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
 
 
 def erf_attenuation(a: np.ndarray) -> np.ndarray:
@@ -574,6 +617,31 @@ def evaluate_b97m_rsh_xc_vxc(
     }
 
 
+def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, str]:
+    """Resolve logical GQC-Rxn basis aliases into a PySCF ``basis`` argument.
+
+    In PySCF, ``"ma-def2-svp"`` drops hydrogen p-polarization (2 AOs/H instead of 5),
+    matching ``ma-def2-SV(P)``.  The ``"ma-def2-svp-pol"`` alias restores ``def2-svp``
+    on hydrogen while applying Truhlar's minimal diffuse s/p augmentation
+    (``ma-def2-svp``, +4 AOs/atom) to all non-hydrogen elements across H-Rn.
+    """
+    if basis.lower() == "ma-def2-svp-pol":
+        return {
+            el: ("def2-svp" if el == "H" else "ma-def2-svp")
+            for el in sorted({str(sym) for sym in symbols})
+        }
+    return basis
+
+
+def resolve_pyscf_ecp(basis: str, symbols: Sequence[str]) -> dict[str, str] | None:
+    """Return Karlsruhe ``def2-ECP`` dict for ``Z >= 37`` (``None`` if all ``Z <= 36``)."""
+    del basis
+    heavy = sorted({str(sym) for sym in symbols if SYMBOL_TO_Z.get(str(sym), 0) >= 37})
+    if not heavy:
+        return None
+    return {el: "def2-svp" for el in heavy}
+
+
 @dataclass(frozen=True, slots=True)
 class SRBParams:
     """Short-Range Basis (SRB) pairwise correction parameters (exact rationalizable)."""
@@ -582,6 +650,7 @@ class SRBParams:
     eta: float = 4.5
     gamma: float = 1.5
     z_exp: float = 1.5
+    z_mode: str = "z_eff"  # "z_eff" (legacy v1.1) or "z_val" (monotonic valence count, v1.2)
 
 
 def srb_energy_and_forces(
@@ -592,7 +661,9 @@ def srb_energy_and_forces(
     """Compute smooth pairwise SRB energy (Hartree) and analytical forces (Eh/bohr).
 
     Formula:
-        ``E_SRB = -s_srb * sum_{A < B} (Z_A * Z_B)^z_exp * exp(-eta * (R_AB / R0_AB)^gamma)``
+        ``E_SRB = -s_srb * sum_{A < B} (Q_A * Q_B)^z_exp * exp(-eta * (R_AB / R0_AB)^gamma)``
+    where ``Q_A`` is ``valence_electron_count(Z_A)`` when ``params.z_mode == "z_val"``
+    or ``effective_srb_nuclear_charge(Z_A)`` when ``params.z_mode == "z_eff"``.
     Forces are ``F_A = -dE_SRB / dR_A`` (exact analytical derivative).
     """
     z = np.asarray(atomic_numbers, dtype=np.int64)
@@ -603,6 +674,8 @@ def srb_energy_and_forces(
         return 0.0, forces
 
     rad = np.array([COVALENT_RADIUS_BOHR[int(zi)] for zi in z], dtype=np.float64)
+    z_fn = valence_electron_count if params.z_mode == "z_val" else effective_srb_nuclear_charge
+    z_eff = np.array([z_fn(int(zi)) for zi in z], dtype=np.float64)
     energy = 0.0
     for i in range(n):
         for j in range(i + 1, n):
@@ -612,7 +685,7 @@ def srb_energy_and_forces(
                 continue
             r0 = rad[i] + rad[j]
             u = r / r0
-            pref = (float(z[i] * z[j])) ** params.z_exp
+            pref = (float(z_eff[i] * z_eff[j])) ** params.z_exp
             exp_val = math.exp(-params.eta * (u**params.gamma))
             e_pair = -params.s_srb * pref * exp_val
             energy += e_pair

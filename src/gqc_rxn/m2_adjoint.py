@@ -56,6 +56,8 @@ from gqc_rxn.rxn3c_model import (
     RXN3C_X_POWERS,
     SRBParams,
     evaluate_b97m_rsh_basis_integrals,
+    resolve_pyscf_basis,
+    resolve_pyscf_ecp,
     srb_energy_and_forces,
 )
 from gqc_rxn.screening import rationalize_vector
@@ -80,6 +82,7 @@ def unpack_candidate_theta(
     *,
     rationalize: bool = False,
     max_denominator: int = 1000,
+    fix_cos00_ueg: bool = False,
 ) -> dict[str, Any]:
     """Update a candidate dict from a 20-element ``theta`` enforcing ``c_x[0] = 1 - c_x_sr``.
 
@@ -111,7 +114,7 @@ def unpack_candidate_theta(
     out = dict(template)
     out["c_x"] = [f"{c_x_00_frac.numerator}/{c_x_00_frac.denominator}", *strs[0:5]]
     out["c_ss"] = strs[5:10]
-    out["c_os"] = strs[10:15]
+    out["c_os"] = ["1/1", *strs[11:15]] if fix_cos00_ueg else strs[10:15]
     out["d4_s8"] = strs[15]
     out["srb_weights"] = [
         [float(eta), strs[16 + k]] for k, (eta, _old) in enumerate(template["srb_weights"])
@@ -173,9 +176,11 @@ def _build_mol(sp: dict[str, Any], *, basis: str) -> Any:
         (sym, (float(x), float(y), float(z)))
         for sym, (x, y, z) in zip(sp["symbols"], sp["coords_angstrom"], strict=True)
     ]
+    ecp = resolve_pyscf_ecp(basis, sp["symbols"])
     return gto.M(
         atom=atoms,
-        basis=basis,
+        basis=resolve_pyscf_basis(basis, sp["symbols"]),
+        ecp=ecp or {},
         charge=int(sp["charge"]),
         spin=int(sp["multiplicity"]) - 1,
         unit="Angstrom",
@@ -212,24 +217,32 @@ def evaluate_species_energy_and_envelope_grad(
     omega = float(Fraction(candidate["omega"]))
     grad_xc = _eval_xc_basis_on_scf(mf, dm_np, omega=omega)
 
-    # D4 total energy and exact C8 derivative (linear in s8).
-    s8 = float(Fraction(candidate["d4_s8"]))
-    a1, a2 = float(candidate["d4_a1"]), float(candidate["d4_a2"])
-    d4_tot = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
-    d4_tot.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
-    e_d4 = float(d4_tot.get_dispersion()["energy"])
+    # D4 total energy and exact C8 derivative (linear in s8); single atoms have zero dispersion.
+    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+    if len(z) >= 2:
+        s8 = float(Fraction(candidate["d4_s8"]))
+        a1, a2 = float(candidate["d4_a1"]), float(candidate["d4_a2"])
+        d4_tot = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+        d4_tot.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
+        e_d4 = float(d4_tot.get_dispersion()["energy"])
 
-    d4_c8 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=False)
-    d4_c8.set_param(s6=0.0, s8=1.0, s9=0.0, a1=a1, a2=a2)
-    de_ds8 = float(d4_c8.get_dispersion()["energy"])
+        d4_c8 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=False)
+        d4_c8.set_param(s6=0.0, s8=1.0, s9=0.0, a1=a1, a2=a2)
+        de_ds8 = float(d4_c8.get_dispersion()["energy"])
+    else:
+        e_d4 = 0.0
+        de_ds8 = 0.0
 
     # SRB energy and exact linear derivatives.
-    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(candidate.get("srb_z_exp", 1.5))
+    z_mode = str(candidate.get("srb_z_mode", "z_eff"))
     e_srb = 0.0
     grad_srb: list[float] = []
     for eta, s_str in candidate["srb_weights"]:
-        e_unit, _ = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        e_unit, _ = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp, z_mode=z_mode)
+        )
         e_srb += float(Fraction(s_str)) * e_unit
         grad_srb.append(float(e_unit))
 
@@ -290,12 +303,16 @@ def evaluate_frame_forces_and_adjoint_grad(
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_ang = np.asarray(sp["coords_angstrom"], dtype=np.float64)
     coords_bohr = coords_ang * ANGSTROM_TO_BOHR
+    z_exp = float(candidate.get("srb_z_exp", 1.5))
+    z_mode = str(candidate.get("srb_z_mode", "z_eff"))
     e_srb = 0.0
     f_srb = np.zeros_like(ref_f)
     e_srb_units: list[float] = []
     f_srb_units: list[np.ndarray] = []
     for eta, s_str in candidate["srb_weights"]:
-        eu, fu = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        eu, fu = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp, z_mode=z_mode)
+        )
         s_val = float(Fraction(s_str))
         e_srb += s_val * eu
         f_srb += s_val * fu
@@ -443,6 +460,45 @@ def load_cc300_train_val_frames(
     return train_frames, val_frames
 
 
+def load_w417_train_eq_force_frames(bundle: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build exact zero-force equilibrium anchors from strictly ``train`` W4-17 polyatomics.
+
+    Karton's W4-17 reference geometries are CCSD(T)/cc-pV(Q+d)Z equilibrium structures
+    whose exact nuclear gradient is identically zero.  Restricting strictly to
+    ``split == "train"`` guarantees zero leakage into ``W4-17-val`` (58 species) or any
+    blind test set while supplying heavy main-group (B, F, Si, P, S, Cl) and open-shell
+    UKS force supervision at zero additional CCSD(T) cost.
+    """
+    sp_map = bundle["species"]
+    train_sids: set[str] = set()
+    for rxn in bundle["reactions"]:
+        if rxn.get("dataset") == "W4-17" and rxn.get("split") == "train":
+            for sid, _coeff in rxn["stoichiometry"]:
+                if len(sp_map[str(sid)]["symbols"]) >= 2:
+                    train_sids.add(str(sid))
+
+    frames: list[dict[str, Any]] = []
+    for sid in sorted(train_sids):
+        sp = sp_map[sid]
+        n_at = len(sp["symbols"])
+        frames.append(
+            {
+                "frame_id": f"W417_EQ::{sid}",
+                "path_id": sid,
+                "role": "w417_eq",
+                "split": "train",
+                "symbols": list(sp["symbols"]),
+                "atomic_numbers": list(sp["atomic_numbers"]),
+                "coords_angstrom": list(sp["coords_angstrom"]),
+                "charge": int(sp["charge"]),
+                "multiplicity": int(sp["multiplicity"]),
+                "ref_energy_eh": 0.0,
+                "ref_forces_eh_bohr": np.zeros((n_at, 3), dtype=np.float64),
+            }
+        )
+    return frames
+
+
 def _val_energy_worker(
     task: tuple[str, dict[str, Any], dict[str, Any], str, int],
 ) -> tuple[str, float, bool]:
@@ -465,9 +521,13 @@ def _val_energy_worker(
     e_d4 = float(d4.get_dispersion()["energy"])
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(cand.get("srb_z_exp", 1.5))
+    z_mode = str(cand.get("srb_z_mode", "z_eff"))
     e_srb = sum(
         float(Fraction(s_str))
-        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))[0]
+        * srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp, z_mode=z_mode)
+        )[0]
         for eta, s_str in cand["srb_weights"]
     )
     return sid, float(e_elec + e_d4 + e_srb), bool(mf.converged)
@@ -500,10 +560,14 @@ def _val_force_worker(
     g_d4 = np.asarray(d4_res["gradient"], dtype=np.float64)
     z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    z_exp = float(cand.get("srb_z_exp", 1.5))
+    z_mode = str(cand.get("srb_z_mode", "z_eff"))
     e_srb = 0.0
     f_srb = np.zeros_like(ref_f)
     for eta, s_str in cand["srb_weights"]:
-        eu, fu = srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta)))
+        eu, fu = srb_energy_and_forces(
+            z, coords_bohr, SRBParams(s_srb=1.0, eta=float(eta), z_exp=z_exp, z_mode=z_mode)
+        )
         s_val = float(Fraction(s_str))
         e_srb += s_val * eu
         f_srb += s_val * fu
@@ -549,7 +613,12 @@ def evaluate_validation_suite(
         for sid in val_sp_ids:
             sp = bundle["species"][sid]
             e_tot, _g, conv, _dm = evaluate_species_energy_and_envelope_grad(
-                sp, candidate, auxbasis=auxbasis, grid_level=grid_level, conv_tol=1.0e-9, use_gpu=True
+                sp,
+                candidate,
+                auxbasis=auxbasis,
+                grid_level=grid_level,
+                conv_tol=1.0e-9,
+                use_gpu=True,
             )
             sp_key = "rks" if int(sp["multiplicity"]) == 1 else "uks"
             conv_counts[sp_key][1] += 1
@@ -585,7 +654,8 @@ def evaluate_validation_suite(
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             e_futs = [
                 pool.submit(
-                    _val_energy_worker, (sid, bundle["species"][sid], candidate, auxbasis, grid_level)
+                    _val_energy_worker,
+                    (sid, bundle["species"][sid], candidate, auxbasis, grid_level),
                 )
                 for sid in val_sp_ids
             ]
@@ -671,6 +741,8 @@ def run_step_b_finetune(
     step_a_anchor_weight: float = 1.0,
     checkpoint_out: Path | None = None,
     use_gpu: bool = False,
+    fix_cos00_ueg: bool = False,
+    h_atom_norm_weight: float = 0.0,
 ) -> dict[str, Any]:
     """Run bounded preconditioned self-consistent L-BFGS-B fine-tuning on Train + CC300 forces."""
     train_rxns, _, _ = select_train_val_data(bundle)
@@ -702,9 +774,40 @@ def run_step_b_finetune(
             if abs(float(pair[0]) - float(init_candidate["d4_a1"])) < 1.0e-9
             and abs(float(pair[1]) - float(init_candidate["d4_a2"])) < 1.0e-9
         )
+        z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
+        z_mode_init = str(init_candidate.get("srb_z_mode", "z_eff"))
+        etas_anchor = tuple(float(eta) for eta, _s in init_candidate["srb_weights"])
+        stored_etas = tuple(
+            float(e) for e in step_a_features_payload.get("srb_etas", DEFAULT_SRB_ETAS)
+        )
+        feats_for_anchor = step_a_features_payload["features"]
+        if (
+            abs(z_exp_init - float(step_a_features_payload.get("srb_z_exp", 1.5))) > 1.0e-12
+            or z_mode_init != str(step_a_features_payload.get("srb_z_mode", "z_eff"))
+            or etas_anchor != stored_etas
+        ):
+            # Recompute analytic SRB anchor columns when candidate uses custom z_exp/z_mode/etas.
+            feats_for_anchor = {}
+            for sid, fd in step_a_features_payload["features"].items():
+                fd_c = dict(fd)
+                if sid in bundle["species"] and fd_c.get("converged"):
+                    sp_a = bundle["species"][sid]
+                    z_a = np.asarray(sp_a["atomic_numbers"], dtype=np.int64)
+                    pos_a = np.asarray(sp_a["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+                    fd_c["srb_basis"] = [
+                        float(
+                            srb_energy_and_forces(
+                                z_a,
+                                pos_a,
+                                SRBParams(s_srb=1.0, eta=eta, z_exp=z_exp_init, z_mode=z_mode_init),
+                            )[0]
+                        )
+                        for eta in etas_anchor
+                    ]
+                feats_for_anchor[sid] = fd_c
         anchor_x, anchor_y, anchor_w, anchor_rxns = _assemble_rxn_arrays(
             train_rxns,
-            step_a_features_payload["features"],
+            feats_for_anchor,
             omega_idx=omega_idx,
             c_x_sr_float=float(Fraction(init_candidate["c_x_sr"])),
             d4_idx=d4_idx,
@@ -726,13 +829,40 @@ def run_step_b_finetune(
     n_srb = len(init_candidate["srb_weights"])
     coord_scale = np.array([*([1.0] * 16), *([SRB_COORD_SCALE] * n_srb)], dtype=np.float64)
     theta0 = pack_candidate_theta(init_candidate)
+    if fix_cos00_ueg:
+        theta0[10] = 1.0
     u0 = theta0 / coord_scale
     lb, ub = parameter_bounds(n_srb)
+    if fix_cos00_ueg:
+        lb[10] = 1.0
+        ub[10] = 1.0
     u_lb = lb / coord_scale
     u_ub = ub / coord_scale
-    bounds = list(zip(u_lb.tolist(), u_ub.tolist(), strict=True))
+    free_mask = np.ones(len(u0), dtype=bool)
+    if fix_cos00_ueg:
+        free_mask[10] = False
+    bounds = list(zip(u_lb[free_mask].tolist(), u_ub[free_mask].tolist(), strict=True))
     history: list[dict[str, Any]] = []
     best_state: dict[str, Any] = {"loss": float("inf"), "u": u0.copy()}
+
+    # Optional basis-matched exact 1-electron H-atom norm E_UHF(H) to anchor the per-electron
+    # energy gauge (eliminates the ΔN_e = 0 null-space shift on IP, EA, and DIPCS).
+    h_atom_sp: dict[str, Any] | None = None
+    h_atom_ref_eh: float | None = None
+    if h_atom_norm_weight > 0.0:
+        from pyscf import scf as pyscf_scf
+
+        h_atom_sp = {
+            "symbols": ["H"],
+            "atomic_numbers": [1],
+            "coords_angstrom": [[0.0, 0.0, 0.0]],
+            "charge": 0,
+            "multiplicity": 2,
+        }
+        mol_h = _build_mol(h_atom_sp, basis=str(init_candidate["basis"]))
+        mf_h_uhf = pyscf_scf.UHF(mol_h)
+        mf_h_uhf.verbose = 0
+        h_atom_ref_eh = float(mf_h_uhf.kernel())
 
     # When the full-dataset Step-A energy matrix is supplied, whiten optimization
     # coordinates by the Cholesky factor L of H_anchor + H_force_srb + trust damping
@@ -741,34 +871,50 @@ def run_step_b_finetune(
     chol_l: np.ndarray | None = None
     if anchor_x is not None and anchor_w is not None:
         w_tot = max(float(np.sum(anchor_w)), 1.0)
-        h_anchor = (
-            step_a_anchor_weight * (2.0 / w_tot) * (anchor_x.T @ (anchor_w[:, None] * anchor_x))
-            + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
-        )
+        h_anchor = step_a_anchor_weight * (2.0 / w_tot) * (
+            anchor_x.T @ (anchor_w[:, None] * anchor_x)
+        ) + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
         # Add exact analytical Gauss-Newton SRB force Hessian (zero SCF cost) so stiff
         # short-range basis force curvature is properly whitened on Eval 1.
         if train_frames_sorted and force_weight > 0.0 and n_srb > 0:
             h_srb = np.zeros((n_srb, n_srb), dtype=np.float64)
             etas = [float(eta) for eta, _s in init_candidate["srb_weights"]]
+            z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
+            z_mode_init = str(init_candidate.get("srb_z_mode", "z_eff"))
             for fr in train_frames_sorted:
                 z = np.asarray(fr["atomic_numbers"], dtype=np.int64)
-                coords_bohr = (
-                    np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
-                )
+                coords_bohr = np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
                 j_srb = np.column_stack(
                     [
                         SRB_COORD_SCALE
-                        * srb_energy_and_forces(z, coords_bohr, SRBParams(s_srb=1.0, eta=eta))[
-                            1
-                        ].ravel()
+                        * srb_energy_and_forces(
+                            z,
+                            coords_bohr,
+                            SRBParams(s_srb=1.0, eta=eta, z_exp=z_exp_init, z_mode=z_mode_init),
+                        )[1].ravel()
                         for eta in etas
                     ]
                 )
                 h_srb += (2.0 / float(j_srb.shape[0])) * (j_srb.T @ j_srb)
             h_anchor[16:, 16:] += (force_weight / float(len(train_frames_sorted))) * h_srb
-        # Symmetrize numerically and compute lower-triangular Cholesky factor L (L L^T = H).
+        # Add exact H-atom Gauss-Newton Hessian so the stiff 1-electron energy gauge
+        # direction is whitened before Eval 1 (prevents L-BFGS-B line-search overshoot).
+        if h_atom_sp is not None and h_atom_ref_eh is not None:
+            _e_h0, g_h0, conv_h0, _ = evaluate_species_energy_and_envelope_grad(
+                h_atom_sp,
+                init_candidate,
+                auxbasis=auxbasis,
+                grid_level=grid_level,
+                conv_tol=1.0e-10,
+                use_gpu=False,
+            )
+            if conv_h0:
+                g_h_u = g_h0 * HARTREE_TO_KCAL_MOL * coord_scale
+                h_anchor += 2.0 * h_atom_norm_weight * np.outer(g_h_u, g_h_u)
+        # Symmetrize numerically and compute lower-triangular Cholesky factor L (L L^T = H_free).
         h_anchor = 0.5 * (h_anchor + h_anchor.T)
-        chol_l = np.linalg.cholesky(h_anchor)
+        h_free = h_anchor[np.ix_(free_mask, free_mask)]
+        chol_l = np.linalg.cholesky(h_free)
 
     pool_cm = (
         contextlib.nullcontext(None)
@@ -780,20 +926,25 @@ def run_step_b_finetune(
         def _objective_and_grad(x_opt: np.ndarray) -> tuple[float, np.ndarray]:
             t0 = time.perf_counter()
             if chol_l is not None:
-                # Map whitened z -> u_raw = u0 + L^{-T} z.
-                # Keep the objective C1-smooth across [u_lb, u_ub] (critical when u0 sits
-                # directly on a box boundary such as c_x[5] = 3.0) by evaluating SCF at
-                # u_raw (with a wide safety guard) and applying a smooth quadratic penalty
-                # on box_viol = u_raw - clip(u_raw, u_lb, u_ub).
-                u_raw = u0 + solve_triangular(chol_l.T, x_opt, lower=False)
+                # Map whitened z -> u_raw = u0 + L^{-T} z on free coordinates.
+                u_raw = u0.copy()
+                u_raw[free_mask] = u0[free_mask] + solve_triangular(chol_l.T, x_opt, lower=False)
                 u_box = np.clip(u_raw, u_lb, u_ub)
                 box_viol = u_raw - u_box
                 u = np.clip(u_raw, u_lb - 0.5, u_ub + 0.5)
+                if fix_cos00_ueg:
+                    u[10] = 1.0
+                    box_viol[10] = 0.0
             else:
-                u = x_opt
+                u = u0.copy()
+                u[free_mask] = x_opt
+                if fix_cos00_ueg:
+                    u[10] = 1.0
                 box_viol = np.zeros_like(u)
             theta = u * coord_scale
-            cand = unpack_candidate_theta(init_candidate, theta, rationalize=False)
+            cand = unpack_candidate_theta(
+                init_candidate, theta, rationalize=False, fix_cos00_ueg=fix_cos00_ueg
+            )
             n_params = len(theta)
 
             # 1. Self-consistent energies + envelope gradients on Train benchmark species.
@@ -922,6 +1073,25 @@ def run_step_b_finetune(
                 if a_s66:
                     anchor_s66_mae = round(float(np.mean(a_s66)), 4)
 
+            # 2c. Optional exact basis-matched 1-electron H-atom energy norm.
+            loss_h = 0.0
+            grad_h_theta = np.zeros(n_params, dtype=np.float64)
+            h_atom_err_kcal = None
+            if h_atom_sp is not None and h_atom_ref_eh is not None:
+                e_h, g_h, conv_h, _ = evaluate_species_energy_and_envelope_grad(
+                    h_atom_sp,
+                    cand,
+                    auxbasis=auxbasis,
+                    grid_level=grid_level,
+                    conv_tol=1.0e-10,
+                    use_gpu=False,
+                )
+                if conv_h:
+                    err_h = (e_h - h_atom_ref_eh) * HARTREE_TO_KCAL_MOL
+                    h_atom_err_kcal = round(float(err_h), 4)
+                    loss_h = h_atom_norm_weight * (err_h * err_h)
+                    grad_h_theta = (2.0 * h_atom_norm_weight * err_h * HARTREE_TO_KCAL_MOL) * g_h
+
             # 3. Preconditioned trust-region L2 regularization toward Step-A optimum.
             diff_u = u - u0
             loss_reg = prior_reg * float(np.dot(diff_u, diff_u))
@@ -937,19 +1107,21 @@ def run_step_b_finetune(
                 loss_e
                 + step_a_anchor_weight * loss_anchor
                 + force_weight * loss_f
+                + loss_h
                 + loss_reg
                 + loss_box
             )
             total_grad_u = (
-                (grad_e + force_weight * grad_f) * coord_scale
+                (grad_e + force_weight * grad_f + grad_h_theta) * coord_scale
                 + step_a_anchor_weight * grad_anchor_u
                 + grad_reg_u
                 + grad_box_u
             )
+            grad_free = total_grad_u[free_mask]
             if chol_l is not None:
-                out_grad = solve_triangular(chol_l, total_grad_u, lower=True)
+                out_grad = solve_triangular(chol_l, grad_free, lower=True)
             else:
-                out_grad = total_grad_u
+                out_grad = grad_free
 
             if total_loss < best_state["loss"]:
                 best_state["loss"] = total_loss
@@ -960,6 +1132,7 @@ def run_step_b_finetune(
                         np.clip(best_state["u"] * coord_scale, lb, ub),
                         rationalize=True,
                         max_denominator=1000,
+                        fix_cos00_ueg=fix_cos00_ueg,
                     )
                     checkpoint_out.parent.mkdir(parents=True, exist_ok=True)
                     checkpoint_out.write_text(
@@ -988,6 +1161,7 @@ def run_step_b_finetune(
                 "s66_train_mae": round(float(np.mean(s66_abs_errs)), 4) if s66_abs_errs else None,
                 "cc300_train_force_rmse": round(float(np.sqrt(loss_f)), 6) if f_rmses else None,
                 "n_force_frames": len(f_rmses),
+                "h_atom_err_kcal": h_atom_err_kcal,
                 "grad_norm_u": round(float(np.linalg.norm(out_grad)), 5),
                 "wall_seconds": round(time.perf_counter() - t0, 2),
             }
@@ -995,13 +1169,14 @@ def run_step_b_finetune(
             print(f"[m2_adjoint] {step_info}", flush=True)
             return total_loss, out_grad
 
+        n_free = int(np.sum(free_mask))
         if chol_l is not None:
-            x_init = np.zeros_like(u0)
+            x_init = np.zeros(n_free, dtype=np.float64)
             # In whitened space, ||z||^2 ≈ 2 * delta_anchor_wmse, so |z_i| <= 6 bounds
             # each orthogonal direction to a safe trust region around Step-A.
-            opt_bounds = [(-6.0, 6.0)] * len(u0)
+            opt_bounds = [(-6.0, 6.0)] * n_free
         else:
-            x_init = u0
+            x_init = u0[free_mask]
             opt_bounds = bounds
 
         opt = minimize(
@@ -1015,7 +1190,11 @@ def run_step_b_finetune(
 
     best_theta = np.clip(best_state["u"] * coord_scale, lb, ub)
     final_candidate = unpack_candidate_theta(
-        init_candidate, best_theta, rationalize=True, max_denominator=1000
+        init_candidate,
+        best_theta,
+        rationalize=True,
+        max_denominator=1000,
+        fix_cos00_ueg=fix_cos00_ueg,
     )
     return {
         "schema": "gqc-rxn.m2-adjoint-finetune.v1",
@@ -1062,9 +1241,31 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--step-a-anchor-weight", type=float, default=1.0)
     p.add_argument("--use-gpu", action="store_true")
     p.add_argument(
+        "--include-w417-train-forces",
+        action="store_true",
+        help="Include train-split W4-17 CCSD(T)/cc-pV(Q+d)Z zero-force equilibrium anchors.",
+    )
+    p.add_argument(
         "--skip-val-eval",
         action="store_true",
         help="Skip the final self-consistent Val + CC300-Val evaluation pass.",
+    )
+    p.add_argument(
+        "--fix-cos00-ueg",
+        action="store_true",
+        help="Fix opposite-spin correlation UEG limit c_os[0] = 1 (16 free parameters).",
+    )
+    p.add_argument(
+        "--h-atom-norm-weight",
+        type=float,
+        default=0.0,
+        help="Weight on exact basis-matched 1-electron H-atom energy norm E(H) = E_UHF(H).",
+    )
+    p.add_argument(
+        "--max-cc300-frames",
+        type=int,
+        default=0,
+        help="Optional deterministic stratified cap on CC300 training force frames (0 = all).",
     )
     return p
 
@@ -1074,6 +1275,33 @@ def main(argv: list[str] | None = None) -> int:
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
     init_cand = _unwrap_init_candidate(json.loads(args.init_candidate.read_text(encoding="utf-8")))
     train_frames, val_frames = load_cc300_train_val_frames(args.cc300_geoms, args.cc300_labels)
+    if args.max_cc300_frames > 0 and len(train_frames) > args.max_cc300_frames:
+        # Deterministic evenly-spaced stratified subsample preserving all IRC roles.
+        by_role: dict[str, list[dict[str, Any]]] = {}
+        for fr in train_frames:
+            by_role.setdefault(str(fr.get("role", "unknown")), []).append(fr)
+        per_role = max(1, args.max_cc300_frames // max(len(by_role), 1))
+        sub: list[dict[str, Any]] = []
+        for role in sorted(by_role):
+            rlist = sorted(by_role[role], key=lambda x: str(x["frame_id"]))
+            if len(rlist) <= per_role:
+                sub.extend(rlist)
+            else:
+                idx = np.linspace(0, len(rlist) - 1, per_role, dtype=int)
+                sub.extend(rlist[i] for i in idx)
+        train_frames = sub
+        print(
+            f"[m2_adjoint] Stratified CC300 train force frames to {len(train_frames)}",
+            flush=True,
+        )
+    if args.include_w417_train_forces:
+        w417_eq_frames = load_w417_train_eq_force_frames(bundle)
+        train_frames = [*train_frames, *w417_eq_frames]
+        print(
+            f"[m2_adjoint] Added {len(w417_eq_frames)} W4-17-train equilibrium zero-force anchors "
+            f"(total force frames={len(train_frames)})",
+            flush=True,
+        )
     step_a_feats = (
         json.loads(args.step_a_features.read_text(encoding="utf-8"))
         if args.step_a_features is not None
@@ -1094,6 +1322,8 @@ def main(argv: list[str] | None = None) -> int:
         step_a_anchor_weight=args.step_a_anchor_weight,
         checkpoint_out=ckpt_path,
         use_gpu=args.use_gpu,
+        fix_cos00_ueg=args.fix_cos00_ueg,
+        h_atom_norm_weight=args.h_atom_norm_weight,
     )
     if not args.skip_val_eval:
         val_eval = evaluate_validation_suite(

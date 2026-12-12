@@ -1,0 +1,52 @@
+{
+  "method": "gqc-rxn-3c-v11-ma-def2-svp-pol",
+  "hardware": "NVIDIA GeForce RTX 5090 (FP64)",
+  "gpu4pyscf_rows": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "warm_median_seconds": 7.25
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "warm_median_seconds": 26.21
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "warm_median_seconds": 31.97
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "warm_median_seconds": 38.73
+    }
+  ],
+  "native_aot_alkanes": [
+    {
+      "name": "C10H22",
+      "n_atoms": 32,
+      "wall_seconds": 10.629,
+      "energy_eh": -401.868707
+    },
+    {
+      "name": "C15H32",
+      "n_atoms": 47,
+      "wall_seconds": 16.292,
+      "energy_eh": -602.276678
+    },
+    {
+      "name": "C20H42",
+      "n_atoms": 62,
+      "wall_seconds": 24.567,
+      "energy_eh": -802.684648
+    },
+    {
+      "name": "C31H64",
+      "n_atoms": 95,
+      "wall_seconds": 84.242,
+      "energy_eh": -1243.582179
+    }
+  ]
+}

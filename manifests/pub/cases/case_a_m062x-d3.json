@@ -1,0 +1,69 @@
+{
+  "method": "m062x-d3",
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "species_converged": 6,
+  "species_total": 18,
+  "systems": [
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 18.491,
+      "favored_enantiomer": "S",
+      "n_atoms": 78,
+      "system": "Doyle_JACS_2021",
+      "wall_seconds_ts_r": 1625.542
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 98,
+      "system": "Huo_NatCommun_2021",
+      "wall_seconds_ts_r": null
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 132,
+      "system": "Liu_JACS_2024",
+      "wall_seconds_ts_r": null
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -6.1639,
+      "favored_enantiomer": "R",
+      "n_atoms": 90,
+      "system": "Lu_ACSCatal_2021",
+      "wall_seconds_ts_r": 1113.804
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 8.6864,
+      "favored_enantiomer": "S",
+      "n_atoms": 96,
+      "system": "Lu_NatCommun_2019",
+      "wall_seconds_ts_r": 2408.847
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 131,
+      "system": "Milo_NatCommun_2023",
+      "wall_seconds_ts_r": null
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 93,
+      "system": "Nevado_JACS_2023",
+      "wall_seconds_ts_r": null
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 82,
+      "system": "Reisman_JACS_2014",
+      "wall_seconds_ts_r": 2710.827
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 118,
+      "system": "Reisman_JACS_2017",
+      "wall_seconds_ts_r": null
+    }
+  ],
+  "total_wall_seconds": 16988.93
+}

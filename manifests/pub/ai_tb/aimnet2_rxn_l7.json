@@ -1,0 +1,15 @@
+{
+  "dataset": "L7",
+  "method": "aimnet2",
+  "n_species_converged": 21,
+  "n_species_total": 21,
+  "overall": {
+    "count": 7,
+    "mae": 10.9455,
+    "max_abs": 42.0526,
+    "md": 9.4225,
+    "rmse": 17.4976
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 0.58
+}

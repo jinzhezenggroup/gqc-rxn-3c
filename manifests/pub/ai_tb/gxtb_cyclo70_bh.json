@@ -1,0 +1,15 @@
+{
+  "dataset": "CYCLO70_BH",
+  "method": "gxtb",
+  "n_species_converged": 265,
+  "n_species_total": 265,
+  "overall": {
+    "count": 140,
+    "mae": 6.0013,
+    "max_abs": 72.4861,
+    "md": 0.6548,
+    "rmse": 12.5059
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 62.5
+}

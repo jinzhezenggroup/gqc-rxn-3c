@@ -1,0 +1,37 @@
+{
+  "by_role": {
+    "P": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.003821
+    },
+    "R": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.003734
+    },
+    "TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.00615
+    },
+    "post_TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.004024
+    },
+    "pre_TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.003849
+    }
+  },
+  "force_mae_eh_bohr": 0.003226,
+  "force_rmse_eh_bohr": 0.004413,
+  "frames_converged": 415,
+  "frames_total": 415,
+  "method": "r2scan-3c",
+  "path_barriers_kcal_mol": {
+    "count": 166,
+    "mae": 4.769,
+    "md": -4.3386,
+    "rmse": 5.643
+  },
+  "schema": "gqc-rxn.pub-cc300-blind-baseline.v1",
+  "total_cpu_seconds": 75702.42
+}

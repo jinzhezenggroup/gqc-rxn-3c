@@ -1,0 +1,61 @@
+{
+  "dataset": "L7",
+  "method": "wb97m-v/def2-TZVPD",
+  "n_species_converged": 21,
+  "n_species_total": 21,
+  "n_reactions_evaluated": 7,
+  "n_reactions_total": 7,
+  "overall": {
+    "count": 7,
+    "mae": 0.8312,
+    "rmse": 1.0129,
+    "md": -0.6094,
+    "median_abs": 0.7762,
+    "max_abs": 1.9546
+  },
+  "total_species_wall_seconds": 5122.02,
+  "reactions": [
+    {
+      "reaction_id": "L7::l7_1",
+      "ref_kcal_mol": -24.36,
+      "pred_kcal_mol": -23.5838,
+      "err_kcal_mol": 0.7762
+    },
+    {
+      "reaction_id": "L7::l7_2",
+      "ref_kcal_mol": -18.19,
+      "pred_kcal_mol": -18.538,
+      "err_kcal_mol": -0.348
+    },
+    {
+      "reaction_id": "L7::l7_3",
+      "ref_kcal_mol": -31.25,
+      "pred_kcal_mol": -32.5978,
+      "err_kcal_mol": -1.3478
+    },
+    {
+      "reaction_id": "L7::l7_4",
+      "ref_kcal_mol": -11.06,
+      "pred_kcal_mol": -11.8477,
+      "err_kcal_mol": -0.7877
+    },
+    {
+      "reaction_id": "L7::l7_5",
+      "ref_kcal_mol": -14.37,
+      "pred_kcal_mol": -16.3246,
+      "err_kcal_mol": -1.9546
+    },
+    {
+      "reaction_id": "L7::l7_6",
+      "ref_kcal_mol": -2.4,
+      "pred_kcal_mol": -2.607,
+      "err_kcal_mol": -0.207
+    },
+    {
+      "reaction_id": "L7::l7_7",
+      "ref_kcal_mol": -25.76,
+      "pred_kcal_mol": -26.1568,
+      "err_kcal_mol": -0.3968
+    }
+  ]
+}

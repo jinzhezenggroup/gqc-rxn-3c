@@ -1,0 +1,26 @@
+[
+  {
+    "species_id": "L7::cbh",
+    "n_atoms": 112,
+    "converged": true,
+    "energy_eh": -1417.6559344411712,
+    "error": null,
+    "peak_gb": 14.05
+  },
+  {
+    "species_id": "L7::c3gc",
+    "n_atoms": 101,
+    "converged": true,
+    "energy_eh": -3006.541409137795,
+    "error": null,
+    "peak_gb": 13.65
+  },
+  {
+    "species_id": "L7::c3a",
+    "n_atoms": 87,
+    "converged": true,
+    "energy_eh": -2536.2927703063433,
+    "error": null,
+    "peak_gb": 14.14
+  }
+]

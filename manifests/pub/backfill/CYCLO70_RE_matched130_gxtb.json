@@ -1,0 +1,18 @@
+{
+  "dataset": "CYCLO70_RE",
+  "method": "gxtb",
+  "all": {
+    "count": 70,
+    "mae": 5.6998,
+    "rmse": 13.4795,
+    "md": 2.6299,
+    "max_abs": 66.352
+  },
+  "matched_dft": {
+    "count": 65,
+    "mae": 2.4256,
+    "rmse": 2.7828,
+    "md": -0.8804,
+    "max_abs": 5.9474
+  }
+}

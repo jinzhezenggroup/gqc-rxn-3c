@@ -1,0 +1,18 @@
+{
+  "dataset": "CYCLO70_BH",
+  "method": "mace-omol",
+  "all": {
+    "count": 140,
+    "mae": 2.7489,
+    "rmse": 3.6866,
+    "md": 1.6689,
+    "max_abs": 15.0989
+  },
+  "matched_dft": {
+    "count": 130,
+    "mae": 2.3853,
+    "rmse": 2.9503,
+    "md": 2.2075,
+    "max_abs": 8.302
+  }
+}

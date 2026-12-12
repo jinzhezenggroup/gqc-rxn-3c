@@ -1,0 +1,89 @@
+{
+  "method": "atb",
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "species_converged": 27,
+  "species_total": 36,
+  "systems": [
+    {
+      "all_converged": true,
+      "dE_bar_R_kcal_mol": 63.801,
+      "dE_bar_S_kcal_mol": 70.006,
+      "ddE_int_R_minus_S_kcal_mol": 12.3453,
+      "ddE_ts_R_minus_S_kcal_mol": 6.1402,
+      "favored_enantiomer": "S",
+      "n_atoms": 78,
+      "system": "Doyle_JACS_2021",
+      "wall_seconds_ts_r": 0.7395
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 98,
+      "system": "Huo_NatCommun_2021",
+      "wall_seconds_ts_r": 5.3503
+    },
+    {
+      "all_converged": false,
+      "ddE_ts_R_minus_S_kcal_mol": -7.4045,
+      "favored_enantiomer": "R",
+      "n_atoms": 132,
+      "system": "Liu_JACS_2024",
+      "wall_seconds_ts_r": 2.9437
+    },
+    {
+      "all_converged": false,
+      "ddE_ts_R_minus_S_kcal_mol": 16.931,
+      "favored_enantiomer": "S",
+      "n_atoms": 90,
+      "system": "Lu_ACSCatal_2021",
+      "wall_seconds_ts_r": 1.6341
+    },
+    {
+      "all_converged": true,
+      "dE_bar_R_kcal_mol": 34.0785,
+      "dE_bar_S_kcal_mol": 30.2808,
+      "ddE_int_R_minus_S_kcal_mol": 27.873,
+      "ddE_ts_R_minus_S_kcal_mol": 31.6707,
+      "favored_enantiomer": "S",
+      "n_atoms": 96,
+      "system": "Lu_NatCommun_2019",
+      "wall_seconds_ts_r": 2.3531
+    },
+    {
+      "all_converged": false,
+      "n_atoms": 131,
+      "system": "Milo_NatCommun_2023",
+      "wall_seconds_ts_r": 4.8272
+    },
+    {
+      "all_converged": false,
+      "ddE_ts_R_minus_S_kcal_mol": -46.364,
+      "favored_enantiomer": "R",
+      "n_atoms": 93,
+      "system": "Nevado_JACS_2023",
+      "wall_seconds_ts_r": 2.5759
+    },
+    {
+      "all_converged": true,
+      "dE_bar_R_kcal_mol": 24742.6439,
+      "dE_bar_S_kcal_mol": 24790.2867,
+      "ddE_int_R_minus_S_kcal_mol": -47.4156,
+      "ddE_ts_R_minus_S_kcal_mol": -95.0585,
+      "favored_enantiomer": "R",
+      "n_atoms": 82,
+      "system": "Reisman_JACS_2014",
+      "wall_seconds_ts_r": 3.1255
+    },
+    {
+      "all_converged": true,
+      "dE_bar_R_kcal_mol": -314123.1276,
+      "dE_bar_S_kcal_mol": -311580.778,
+      "ddE_int_R_minus_S_kcal_mol": 2560.3807,
+      "ddE_ts_R_minus_S_kcal_mol": 18.031,
+      "favored_enantiomer": "S",
+      "n_atoms": 118,
+      "system": "Reisman_JACS_2017",
+      "wall_seconds_ts_r": 2.5125
+    }
+  ],
+  "total_wall_seconds": 150.35
+}

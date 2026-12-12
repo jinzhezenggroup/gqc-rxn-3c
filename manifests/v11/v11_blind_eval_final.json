@@ -1,0 +1,215 @@
+{
+  "bh9_blind_barriers": {
+    "count": 518,
+    "mae": 1.7401,
+    "md": -0.7253,
+    "rmse": 2.2867
+  },
+  "bh9_blind_barriers_rks": {
+    "count": 278,
+    "mae": 1.5738,
+    "md": -0.1011,
+    "rmse": 2.0082
+  },
+  "bh9_blind_barriers_uks": {
+    "count": 240,
+    "mae": 1.9328,
+    "md": -1.4484,
+    "rmse": 2.5719
+  },
+  "bh9_blind_reaction_energies": {
+    "count": 259,
+    "mae": 2.0726,
+    "md": 0.0723,
+    "rmse": 2.5955
+  },
+  "blind_lock_sha256": "7a83abe3def8c19daa57d58ff74594829b28f291d4534cd4be032706d626d947",
+  "blind_species_total": 1273,
+  "bundle_version": "2026-12-04-v1",
+  "by_dataset": {
+    "BH76": {
+      "count": 76,
+      "mae": 1.8087,
+      "md": -1.032,
+      "rmse": 2.2033
+    },
+    "BH9": {
+      "count": 777,
+      "mae": 1.851,
+      "md": -0.4595,
+      "rmse": 2.394
+    },
+    "BHDIV10": {
+      "count": 10,
+      "mae": 1.1834,
+      "md": -0.6189,
+      "rmse": 1.3564
+    },
+    "BHPERI": {
+      "count": 26,
+      "mae": 1.6489,
+      "md": 1.4474,
+      "rmse": 1.9125
+    },
+    "INV24": {
+      "count": 24,
+      "mae": 2.1509,
+      "md": -1.6702,
+      "rmse": 2.8693
+    },
+    "PX13": {
+      "count": 13,
+      "mae": 0.8542,
+      "md": 0.0911,
+      "rmse": 1.0965
+    },
+    "WCPT18": {
+      "count": 18,
+      "mae": 1.5109,
+      "md": -0.1892,
+      "rmse": 2.0038
+    }
+  },
+  "by_dataset_and_spin": {
+    "BH76::rks": {
+      "count": 20,
+      "mae": 0.9029,
+      "md": -0.1163,
+      "rmse": 1.0342
+    },
+    "BH76::uks": {
+      "count": 56,
+      "mae": 2.1323,
+      "md": -1.359,
+      "rmse": 2.4912
+    },
+    "BH9::rks": {
+      "count": 417,
+      "mae": 1.7568,
+      "md": 0.2777,
+      "rmse": 2.2749
+    },
+    "BH9::uks": {
+      "count": 360,
+      "mae": 1.96,
+      "md": -1.3133,
+      "rmse": 2.5251
+    },
+    "BHDIV10::rks": {
+      "count": 10,
+      "mae": 1.1834,
+      "md": -0.6189,
+      "rmse": 1.3564
+    },
+    "BHPERI::rks": {
+      "count": 26,
+      "mae": 1.6489,
+      "md": 1.4474,
+      "rmse": 1.9125
+    },
+    "INV24::rks": {
+      "count": 24,
+      "mae": 2.1509,
+      "md": -1.6702,
+      "rmse": 2.8693
+    },
+    "PX13::rks": {
+      "count": 13,
+      "mae": 0.8542,
+      "md": 0.0911,
+      "rmse": 1.0965
+    },
+    "WCPT18::rks": {
+      "count": 18,
+      "mae": 1.5109,
+      "md": -0.1892,
+      "rmse": 2.0038
+    }
+  },
+  "candidate": {
+    "basis": "ma-def2-svp-pol",
+    "c_os": [
+      "536/445",
+      "-1506/853",
+      "1382/413",
+      "860/677",
+      "137/115"
+    ],
+    "c_ss": [
+      "1913/902",
+      "1583/810",
+      "-5593/946",
+      "-107/34",
+      "-1133/558"
+    ],
+    "c_x": [
+      "9/10",
+      "237/383",
+      "-91/732",
+      "-5/219",
+      "15/47",
+      "179/61"
+    ],
+    "c_x_sr": "1/10",
+    "d4_a1": 0.45,
+    "d4_a2": 4.5,
+    "d4_s8": "837/902",
+    "omega": "3/10",
+    "srb_weights": [
+      [
+        4.5,
+        "306/75727"
+      ]
+    ],
+    "srb_z_exp": 1.0
+  },
+  "cc300_blind": {
+    "by_role": {
+      "P": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.002935
+      },
+      "R": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.002742
+      },
+      "TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.005869
+      },
+      "post_TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.003136
+      },
+      "pre_TS": {
+        "count": 83,
+        "force_rmse_eh_bohr": 0.003069
+      }
+    },
+    "evaluated": true,
+    "force_mae_eh_bohr": 0.002297,
+    "force_rmse_eh_bohr": 0.003737,
+    "frames_converged": 415,
+    "frames_total": 415,
+    "path_barriers_kcal_mol": {
+      "count": 166,
+      "mae": 2.232,
+      "md": 1.2375,
+      "rmse": 3.6373
+    }
+  },
+  "scf_convergence": {
+    "rks": {
+      "converged": 870,
+      "rate": 1.0,
+      "total": 870
+    },
+    "uks": {
+      "converged": 403,
+      "rate": 1.0,
+      "total": 403
+    }
+  },
+  "schema": "gqc-rxn.m4-single-shot-blind-eval.v1",
+  "total_species_cpu_seconds": 11968.35
+}

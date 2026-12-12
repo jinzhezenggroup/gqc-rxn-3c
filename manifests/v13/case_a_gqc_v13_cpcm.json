@@ -1,0 +1,132 @@
+{
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "method": "gqc-rxn-3c",
+  "version": "v1.3_frozen",
+  "solvent": "C-PCM(DMA, eps=37.8)",
+  "species_converged": 18,
+  "species_total": 18,
+  "total_wall_seconds": 19667.88,
+  "r2scan3c_cpcm_crosscheck_kcal_mol": {
+    "Doyle_JACS_2021": 1.81,
+    "Milo_NatCommun_2023": -1.51
+  },
+  "systems": [
+    {
+      "system": "Doyle_JACS_2021",
+      "n_atoms": 78,
+      "all_converged": true,
+      "wall_seconds_ts_r": 417.493,
+      "wall_seconds_ts_s": 380.773,
+      "ddE_ts_R_minus_S_kcal_mol": 0.9881,
+      "ddE_gas_kcal_mol": 3.4992,
+      "delta_solv_ddE_kcal_mol": -2.5111,
+      "favored_enantiomer": "S",
+      "s2_ts_r": null,
+      "s2_ts_s": null
+    },
+    {
+      "system": "Huo_NatCommun_2021",
+      "n_atoms": 98,
+      "all_converged": true,
+      "wall_seconds_ts_r": 997.646,
+      "wall_seconds_ts_s": 1216.277,
+      "ddE_ts_R_minus_S_kcal_mol": 1.1567,
+      "ddE_gas_kcal_mol": 1.0167,
+      "delta_solv_ddE_kcal_mol": 0.14,
+      "favored_enantiomer": "S",
+      "s2_ts_r": 0.7606,
+      "s2_ts_s": 0.7617
+    },
+    {
+      "system": "Liu_JACS_2024",
+      "n_atoms": 132,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1680.405,
+      "wall_seconds_ts_s": 1923.804,
+      "ddE_ts_R_minus_S_kcal_mol": -2.1087,
+      "ddE_gas_kcal_mol": -2.1252,
+      "delta_solv_ddE_kcal_mol": 0.0165,
+      "favored_enantiomer": "R",
+      "s2_ts_r": 0.7658,
+      "s2_ts_s": 0.7673
+    },
+    {
+      "system": "Lu_ACSCatal_2021",
+      "n_atoms": 90,
+      "all_converged": true,
+      "wall_seconds_ts_r": 492.853,
+      "wall_seconds_ts_s": 819.095,
+      "ddE_ts_R_minus_S_kcal_mol": -4.7013,
+      "ddE_gas_kcal_mol": -6.1685,
+      "delta_solv_ddE_kcal_mol": 1.4672,
+      "favored_enantiomer": "R",
+      "s2_ts_r": 0.7629,
+      "s2_ts_s": 0.767
+    },
+    {
+      "system": "Lu_NatCommun_2019",
+      "n_atoms": 96,
+      "all_converged": true,
+      "wall_seconds_ts_r": 742.11,
+      "wall_seconds_ts_s": 1212.943,
+      "ddE_ts_R_minus_S_kcal_mol": -2.9815,
+      "ddE_gas_kcal_mol": -1.7769,
+      "delta_solv_ddE_kcal_mol": -1.2046,
+      "favored_enantiomer": "R",
+      "s2_ts_r": 0.7632,
+      "s2_ts_s": 0.7577
+    },
+    {
+      "system": "Milo_NatCommun_2023",
+      "n_atoms": 131,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1611.708,
+      "wall_seconds_ts_s": 2081.333,
+      "ddE_ts_R_minus_S_kcal_mol": -2.7982,
+      "ddE_gas_kcal_mol": 3.2345,
+      "delta_solv_ddE_kcal_mol": -6.0327,
+      "favored_enantiomer": "R",
+      "s2_ts_r": 0.7691,
+      "s2_ts_s": 0.7682
+    },
+    {
+      "system": "Nevado_JACS_2023",
+      "n_atoms": 93,
+      "all_converged": true,
+      "wall_seconds_ts_r": 971.496,
+      "wall_seconds_ts_s": 906.272,
+      "ddE_ts_R_minus_S_kcal_mol": 9.9445,
+      "ddE_gas_kcal_mol": 9.088,
+      "delta_solv_ddE_kcal_mol": 0.8565,
+      "favored_enantiomer": "S",
+      "s2_ts_r": 0.7939,
+      "s2_ts_s": 0.7959
+    },
+    {
+      "system": "Reisman_JACS_2014",
+      "n_atoms": 82,
+      "all_converged": true,
+      "wall_seconds_ts_r": 591.122,
+      "wall_seconds_ts_s": 811.856,
+      "ddE_ts_R_minus_S_kcal_mol": 2.0707,
+      "ddE_gas_kcal_mol": 1.9964,
+      "delta_solv_ddE_kcal_mol": 0.0743,
+      "favored_enantiomer": "S",
+      "s2_ts_r": null,
+      "s2_ts_s": null
+    },
+    {
+      "system": "Reisman_JACS_2017",
+      "n_atoms": 118,
+      "all_converged": true,
+      "wall_seconds_ts_r": 1027.693,
+      "wall_seconds_ts_s": 1782.997,
+      "ddE_ts_R_minus_S_kcal_mol": -6.5693,
+      "ddE_gas_kcal_mol": -7.998,
+      "delta_solv_ddE_kcal_mol": 1.4287,
+      "favored_enantiomer": "R",
+      "s2_ts_r": 0.7646,
+      "s2_ts_s": 0.7623
+    }
+  ]
+}

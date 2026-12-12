@@ -1,0 +1,54 @@
+{
+  "def2-svp": {
+    "BH9::BH9_05_36R1": {
+      "n_atoms": 30,
+      "nao": 294,
+      "converged": true,
+      "energy_eh": -798.9522972614172,
+      "t_e_s": 10.27,
+      "t_ef_s": 19.739
+    },
+    "BH9::BH9_02_68P": {
+      "n_atoms": 45,
+      "nao": 477,
+      "converged": true,
+      "energy_eh": -1450.6811293332598,
+      "t_e_s": 16.972,
+      "t_ef_s": 40.812
+    },
+    "BH9::BH9_02_7P": {
+      "n_atoms": 63,
+      "nao": 576,
+      "converged": true,
+      "energy_eh": -1309.61078729186,
+      "t_e_s": 23.197,
+      "t_ef_s": 65.939
+    }
+  },
+  "def2-tzvp": {
+    "BH9::BH9_05_36R1": {
+      "n_atoms": 30,
+      "nao": 580,
+      "converged": true,
+      "energy_eh": -799.9042805238898,
+      "t_e_s": 21.068,
+      "t_ef_s": 57.386
+    },
+    "BH9::BH9_02_68P": {
+      "n_atoms": 45,
+      "nao": 970,
+      "converged": true,
+      "energy_eh": -1452.4070904166697,
+      "t_e_s": 45.643,
+      "t_ef_s": 161.223
+    },
+    "BH9::BH9_02_7P": {
+      "n_atoms": 63,
+      "nao": 1103,
+      "converged": true,
+      "energy_eh": -1311.1389071500053,
+      "t_e_s": 55.979,
+      "t_ef_s": 238.735
+    }
+  }
+}

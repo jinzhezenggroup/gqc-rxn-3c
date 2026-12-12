@@ -1,0 +1,37 @@
+{
+  "method": "skala-tzvp",
+  "n_converged": 56,
+  "n_total": 58,
+  "all_bonds_pm": {
+    "count": 208,
+    "mad": 0.4406,
+    "rmsd": 0.6829,
+    "md": -0.3507
+  },
+  "heavy_2nd_row_pm": {
+    "count": 80,
+    "mad": 0.6861,
+    "rmsd": 0.9429,
+    "md": -0.557
+  },
+  "x_h_pm": {
+    "count": 88,
+    "mad": 0.1338,
+    "rmsd": 0.193,
+    "md": -0.0387
+  },
+  "heavy_3rd_row_pm": {
+    "count": 40,
+    "mad": 0.6244,
+    "rmsd": 0.7516,
+    "md": -0.6244
+  },
+  "bond_angles_deg": {
+    "count": 252,
+    "mad": 0.2124,
+    "rmsd": 0.9802,
+    "md": 0.1263
+  },
+  "median_rmsd_all_angstrom": 0.00504,
+  "wall_seconds": 3354.9
+}

@@ -1,0 +1,150 @@
+{
+  "converged": 11,
+  "dataset": "HMGB11",
+  "grid_level": 3,
+  "method": "gqc-rxn-3c",
+  "molecules": [
+    {
+      "bond_atoms": "Cl-Cl",
+      "converged": true,
+      "error_pm": -0.588,
+      "fmax_eh_bohr": 1.3e-05,
+      "id": "cl2",
+      "n_atoms": 2,
+      "n_evals": 4,
+      "optimized_pm": 198.212,
+      "reference_pm": 198.8,
+      "wall_seconds": 14.38
+    },
+    {
+      "bond_atoms": "S-S",
+      "converged": true,
+      "error_pm": -2.859,
+      "fmax_eh_bohr": 3e-06,
+      "id": "h2s2",
+      "n_atoms": 4,
+      "n_evals": 6,
+      "optimized_pm": 202.641,
+      "reference_pm": 205.5,
+      "wall_seconds": 39.44
+    },
+    {
+      "bond_atoms": "P-P",
+      "converged": true,
+      "error_pm": -7.18,
+      "fmax_eh_bohr": 2.3e-05,
+      "id": "p2me4",
+      "n_atoms": 18,
+      "n_evals": 10,
+      "optimized_pm": 214.02,
+      "reference_pm": 221.2,
+      "wall_seconds": 522.32
+    },
+    {
+      "bond_atoms": "Br-Br",
+      "converged": true,
+      "error_pm": -27.523,
+      "fmax_eh_bohr": 0.0,
+      "id": "br2",
+      "n_atoms": 2,
+      "n_evals": 7,
+      "optimized_pm": 200.577,
+      "reference_pm": 228.1,
+      "wall_seconds": 46.83
+    },
+    {
+      "bond_atoms": "Se-Se",
+      "converged": true,
+      "error_pm": -35.397,
+      "fmax_eh_bohr": 1.3e-05,
+      "id": "h2se2",
+      "n_atoms": 4,
+      "n_evals": 9,
+      "optimized_pm": 199.203,
+      "reference_pm": 234.6,
+      "wall_seconds": 130.96
+    },
+    {
+      "bond_atoms": "Ge-Ge",
+      "converged": true,
+      "error_pm": -41.448,
+      "fmax_eh_bohr": 1.5e-05,
+      "id": "ge2h6",
+      "n_atoms": 8,
+      "n_evals": 8,
+      "optimized_pm": 199.552,
+      "reference_pm": 241.0,
+      "wall_seconds": 180.69
+    },
+    {
+      "bond_atoms": "As-As",
+      "converged": true,
+      "error_pm": -43.551,
+      "fmax_eh_bohr": 1.6e-05,
+      "id": "as2me4",
+      "n_atoms": 18,
+      "n_evals": 13,
+      "optimized_pm": 199.349,
+      "reference_pm": 242.9,
+      "wall_seconds": 871.8
+    },
+    {
+      "bond_atoms": "Te-Te",
+      "converged": true,
+      "error_pm": -18.622,
+      "fmax_eh_bohr": 3e-06,
+      "id": "te2me2",
+      "n_atoms": 10,
+      "n_evals": 12,
+      "optimized_pm": 249.978,
+      "reference_pm": 268.6,
+      "wall_seconds": 372.66
+    },
+    {
+      "bond_atoms": "Sn-Sn",
+      "converged": true,
+      "error_pm": -23.63,
+      "fmax_eh_bohr": 3.1e-05,
+      "id": "sn2me6",
+      "n_atoms": 26,
+      "n_evals": 9,
+      "optimized_pm": 253.97,
+      "reference_pm": 277.6,
+      "wall_seconds": 1237.46
+    },
+    {
+      "bond_atoms": "Sb-Sb",
+      "converged": true,
+      "error_pm": -23.144,
+      "fmax_eh_bohr": 1.4e-05,
+      "id": "sb2me4",
+      "n_atoms": 18,
+      "n_evals": 14,
+      "optimized_pm": 258.656,
+      "reference_pm": 281.8,
+      "wall_seconds": 966.63
+    },
+    {
+      "bond_atoms": "Pb-Pb",
+      "converged": true,
+      "error_pm": -24.568,
+      "fmax_eh_bohr": 7e-06,
+      "id": "pb2me6",
+      "n_atoms": 26,
+      "n_evals": 10,
+      "optimized_pm": 263.432,
+      "reference_pm": 288.0,
+      "wall_seconds": 1345.37
+    }
+  ],
+  "overall": {
+    "count": 11,
+    "mad_pm": 22.592,
+    "max_abs_pm": 43.551,
+    "md_pm": -22.592,
+    "rmse_pm": 26.508
+  },
+  "schema": "gqc-rxn.pub-hmgb11.v1",
+  "total": 11,
+  "total_wall_seconds": 1345.6
+}

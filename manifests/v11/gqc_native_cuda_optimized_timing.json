@@ -1,0 +1,184 @@
+{
+  "schema": "gqc-rxn.native-cuda-optimized-timing.v1",
+  "gpu": "NVIDIA GeForce RTX 5090 (32 GB)",
+  "precision": "FP64",
+  "grid_level": 3,
+  "organic_rks": [
+    {
+      "species_id": "BH9::BH9_05_36R1",
+      "n_atoms": 30,
+      "before_ef_s": 17.16,
+      "after_e_s": 11.94,
+      "after_ef_s": 8.072,
+      "gpu4pyscf_ef_s": 17.69,
+      "speedup_vs_before": 2.13,
+      "max_df_parity_eh_bohr": 1.19e-09,
+      "prev_after_ef_s": 15.26,
+      "after_ef_fp64_s": 8.381,
+      "after_ef_auto_s": 8.072,
+      "iters_fp64": 15,
+      "iters_auto": 16,
+      "speedup_vs_gpu4pyscf": 2.19,
+      "speedup_vs_gpu4pyscf_fp64": 2.11
+    },
+    {
+      "species_id": "BH9::BH9_02_68P",
+      "n_atoms": 45,
+      "before_ef_s": 48.98,
+      "after_e_s": 31.04,
+      "after_ef_s": 24.238,
+      "gpu4pyscf_ef_s": 36.53,
+      "speedup_vs_before": 2.02,
+      "max_df_parity_eh_bohr": 3.81e-09,
+      "prev_after_ef_s": 40.38,
+      "after_ef_fp64_s": 25.801,
+      "after_ef_auto_s": 24.238,
+      "iters_fp64": 18,
+      "iters_auto": 19,
+      "speedup_vs_gpu4pyscf": 1.51,
+      "speedup_vs_gpu4pyscf_fp64": 1.42
+    },
+    {
+      "species_id": "BH9::BH9_02_7P",
+      "n_atoms": 63,
+      "before_ef_s": 72.03,
+      "after_e_s": 46.39,
+      "after_ef_s": 34.235,
+      "gpu4pyscf_ef_s": 254.91,
+      "speedup_vs_before": 2.1,
+      "speedup_vs_gpu4pyscf": 7.45,
+      "prev_after_ef_s": 58.21,
+      "after_ef_fp64_s": 36.234,
+      "after_ef_auto_s": 34.235,
+      "iters_fp64": 18,
+      "iters_auto": 19,
+      "speedup_vs_gpu4pyscf_fp64": 7.04
+    },
+    {
+      "species_id": "SYNTH::C31H64",
+      "n_atoms": 95,
+      "before_ef_s": 84.54,
+      "after_e_s": 53.4,
+      "after_ef_s": 40.582,
+      "gpu4pyscf_ef_s": 51.91,
+      "speedup_vs_before": 2.08,
+      "max_df_parity_eh_bohr": 1.04e-10,
+      "prev_after_ef_s": 69.38,
+      "after_ef_fp64_s": 42.531,
+      "after_ef_auto_s": 40.582,
+      "iters_fp64": 12,
+      "iters_auto": 12,
+      "speedup_vs_gpu4pyscf": 1.28,
+      "speedup_vs_gpu4pyscf_fp64": 1.22
+    },
+    {
+      "species_id": "SYNTH::C33H68",
+      "n_atoms": 101,
+      "before_ef_s": null,
+      "after_e_s": 84.12,
+      "after_ef_s": 61.096,
+      "gpu4pyscf_ef_s": 70.97,
+      "note": "eliminated >45 min VRAM stall via exact LR-metric effective-rank compression (11.88 GB -> 6.385 GB)",
+      "prev_after_ef_s": 118.58,
+      "after_ef_fp64_s": 63.278,
+      "after_ef_auto_s": 61.096,
+      "iters_fp64": 12,
+      "iters_auto": 12,
+      "speedup_vs_gpu4pyscf": 1.16,
+      "speedup_vs_gpu4pyscf_fp64": 1.12
+    }
+  ],
+  "heavy_atom_ecp_tm": [
+    {
+      "system": "CH3I",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 5,
+      "after_ef_s": 2.51,
+      "fd_max_err_eh_bohr": 3.71e-07
+    },
+    {
+      "system": "CH2I",
+      "method": "gqc-rxn-3c-uks",
+      "n_atoms": 4,
+      "after_ef_s": 5.38,
+      "fd_max_err_eh_bohr": 1.35e-07
+    },
+    {
+      "system": "PdCO2",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 5,
+      "after_ef_s": 2.76,
+      "fd_max_err_eh_bohr": 1.97e-07
+    },
+    {
+      "system": "AuH",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 2,
+      "after_ef_s": 2.08,
+      "fd_max_err_eh_bohr": 4.28e-08
+    },
+    {
+      "system": "NiCO4",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 9,
+      "after_ef_s": 5.26,
+      "fd_max_err_eh_bohr": 1.63e-06
+    },
+    {
+      "system": "MOR41::ED29 (Pt)",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 29,
+      "after_e_s": 15.25,
+      "after_ef_s": 21.0,
+      "gpu4pyscf_ef_s": 125.18,
+      "speedup_vs_gpu4pyscf": 5.96
+    },
+    {
+      "system": "MOR41::ED11 (Pd)",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 26,
+      "after_e_s": 21.74,
+      "after_ef_s": 29.73,
+      "gpu4pyscf_ef_s": 18.93
+    },
+    {
+      "system": "MOR41::ED14 (Ni)",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 31,
+      "after_e_s": 28.16,
+      "after_ef_s": 33.31,
+      "gpu4pyscf_ef_s": 29.13
+    },
+    {
+      "system": "MOR41::ED26 (Ru)",
+      "method": "gqc-rxn-3c-rks",
+      "n_atoms": 47,
+      "after_e_s": 55.04,
+      "after_ef_s": 68.35,
+      "gpu4pyscf_ef_s": 34.5
+    }
+  ],
+  "heavy_atom_ecp_fd_reverified": {
+    "CH3I": {
+      "energy_eh": -340.61832739409033,
+      "iters": 19,
+      "converged": true,
+      "ef_s": 2.648,
+      "fd_max_err_eh_bohr": 2.6312649077826766e-07
+    },
+    "PdCO2": {
+      "energy_eh": -320.3661375181513,
+      "iters": 28,
+      "converged": true,
+      "ef_s": 2.949,
+      "fd_max_err_eh_bohr": 3.150478427652037e-07
+    },
+    "AuH": {
+      "energy_eh": -137.84952231624248,
+      "iters": 18,
+      "converged": true,
+      "ef_s": 2.163,
+      "fd_max_err_eh_bohr": 1.2261050746855025e-07
+    }
+  }
+}

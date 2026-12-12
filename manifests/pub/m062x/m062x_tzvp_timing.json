@@ -1,0 +1,37 @@
+[
+  {
+    "species_id": "BH9::BH9_05_36R1",
+    "n_atoms": 30,
+    "wall_seconds_ef": 12.528,
+    "converged": true,
+    "energy_eh": -799.8833809444234
+  },
+  {
+    "species_id": "BH9::BH9_02_68P",
+    "n_atoms": 45,
+    "wall_seconds_ef": 49.3604,
+    "converged": true,
+    "energy_eh": -1452.3914173179533
+  },
+  {
+    "species_id": "BH9::BH9_02_19P",
+    "n_atoms": 59,
+    "wall_seconds_ef": 57.5329,
+    "converged": true,
+    "energy_eh": -1101.4454905023426
+  },
+  {
+    "species_id": "BH9::BH9_02_7P",
+    "n_atoms": 63,
+    "wall_seconds_ef": 64.3026,
+    "converged": true,
+    "energy_eh": -1311.0561117374423
+  },
+  {
+    "species_id": "SYNTH::C31H64",
+    "n_atoms": 95,
+    "wall_seconds_ef": 58.9293,
+    "converged": true,
+    "energy_eh": -1219.6842036790772
+  }
+]

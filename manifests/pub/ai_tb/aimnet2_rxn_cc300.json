@@ -1,0 +1,37 @@
+{
+  "by_role": {
+    "P": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.004202
+    },
+    "R": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.003368
+    },
+    "TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.00743
+    },
+    "post_TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.005279
+    },
+    "pre_TS": {
+      "count": 83,
+      "force_rmse_eh_bohr": 0.004976
+    }
+  },
+  "force_mae_eh_bohr": 0.00319,
+  "force_rmse_eh_bohr": 0.005231,
+  "frames_converged": 415,
+  "frames_total": 415,
+  "method": "aimnet2",
+  "path_barriers_kcal_mol": {
+    "count": 166,
+    "mae": 3.4867,
+    "md": 1.1128,
+    "rmse": 5.6303
+  },
+  "schema": "gqc-rxn.pub-cc300-ai-tb.v1",
+  "total_wall_seconds": 6.21
+}

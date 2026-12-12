@@ -1,0 +1,15 @@
+{
+  "dataset": "L7",
+  "method": "mace-omol",
+  "n_species_converged": 21,
+  "n_species_total": 21,
+  "overall": {
+    "count": 7,
+    "mae": 1.3237,
+    "max_abs": 2.8231,
+    "md": 0.8733,
+    "rmse": 1.6287
+  },
+  "schema": "gqc-rxn.pub-refdata-ai-tb.v1",
+  "total_wall_seconds": 6.09
+}

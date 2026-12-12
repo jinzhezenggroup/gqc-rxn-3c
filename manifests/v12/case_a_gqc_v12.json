@@ -1,0 +1,84 @@
+{
+  "method": "gqc-rxn-3c",
+  "schema": "gqc-rxn.case-a-ni-enantio-result.v1",
+  "species_converged": 18,
+  "species_total": 18,
+  "systems": [
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 3.6803,
+      "favored_enantiomer": "S",
+      "n_atoms": 78,
+      "system": "Doyle_JACS_2021",
+      "wall_seconds_ts_r": 414.952
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 1.0269,
+      "favored_enantiomer": "S",
+      "n_atoms": 98,
+      "system": "Huo_NatCommun_2021",
+      "wall_seconds_ts_r": 911.619
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -1.3126,
+      "favored_enantiomer": "R",
+      "n_atoms": 132,
+      "system": "Liu_JACS_2024",
+      "wall_seconds_ts_r": 1746.177
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -5.2589,
+      "favored_enantiomer": "R",
+      "n_atoms": 90,
+      "system": "Lu_ACSCatal_2021",
+      "wall_seconds_ts_r": 632.641
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -0.6727,
+      "favored_enantiomer": "R",
+      "n_atoms": 96,
+      "system": "Lu_NatCommun_2019",
+      "wall_seconds_ts_r": 987.5
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 3.7377,
+      "favored_enantiomer": "S",
+      "n_atoms": 131,
+      "system": "Milo_NatCommun_2023",
+      "wall_seconds_ts_r": 2821.742
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 9.0852,
+      "favored_enantiomer": "S",
+      "n_atoms": 93,
+      "system": "Nevado_JACS_2023",
+      "wall_seconds_ts_r": 972.478
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": 2.2528,
+      "favored_enantiomer": "S",
+      "n_atoms": 82,
+      "system": "Reisman_JACS_2014",
+      "wall_seconds_ts_r": 564.05
+    },
+    {
+      "all_converged": true,
+      "ddE_ts_R_minus_S_kcal_mol": -6.844,
+      "favored_enantiomer": "R",
+      "n_atoms": 118,
+      "system": "Reisman_JACS_2017",
+      "wall_seconds_ts_r": 1191.075
+    }
+  ],
+  "total_wall_seconds": 25984.13,
+  "version": "v1.2_z_val",
+  "mae_vs_r2scan3c_gcp_8pairs": 0.9002,
+  "max_vs_r2scan3c_gcp_8pairs": 1.9047
+}

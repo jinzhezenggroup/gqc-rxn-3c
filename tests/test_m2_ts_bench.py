@@ -120,7 +120,11 @@ def test_select_validation_ts_excludes_pre_and_post_ts() -> None:
                         "role": "pre_TS",
                         "coords_angstrom": [[0, 0, 0], [0, 0, 1.2]],
                     },
-                    {"frame_id": "p1::TS", "role": "TS", "coords_angstrom": [[0, 0, 0], [0, 0, 1.4]]},
+                    {
+                        "frame_id": "p1::TS",
+                        "role": "TS",
+                        "coords_angstrom": [[0, 0, 0], [0, 0, 1.4]],
+                    },
                     {
                         "frame_id": "p1::post_TS",
                         "role": "post_TS",
