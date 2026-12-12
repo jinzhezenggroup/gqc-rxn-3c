@@ -1382,8 +1382,9 @@ def make_fig7() -> None:
         "ROST61": float(lit_tm["skala_rost59_published"]["mae_kcal_mol"]),
     }
 
-    # Panel (b) & (c) data: Asymmetric Ni(III) enantioselectivity (9 catalysts, 18 UKS TSs; complete v1.3)
+    # Panel (b) & (c) data: Asymmetric Ni(III) enantioselectivity (9 catalysts, 18 UKS TSs; complete v1.3 gas + C-PCM)
     ca_gqc_raw = load_json("v13/case_a_gqc_v13.json")
+    ca_cpcm_raw = load_json("v13/case_a_gqc_v13_cpcm.json")
     ca_r2s_raw = load_json("pub/cases/case_a_r2scan-3c.json")
     ca_w97x_raw = load_json("pub/cases/case_a_wb97x-3c_hrn.json")
     ca_m06_raw = load_json("pub/cases/case_a_m062x-d3.json")
@@ -1391,13 +1392,14 @@ def make_fig7() -> None:
     ca_gxtb_raw = load_json("pub/cases/case_a_gxtb.json")
 
     ca_gqc = {s["system"]: s for s in ca_gqc_raw["systems"]}
+    ca_cpcm = {s["system"]: s for s in ca_cpcm_raw["systems"]}
     ca_r2s_gcp = {row["system"]: row.get("r2scan3c_with_gcp_ddE") for row in r2s_gcp["Ni_III_CaseA"]["systems"]}
     ca_r2s = {s: {"ddE_ts_R_minus_S_kcal_mol": v} for s, v in ca_r2s_gcp.items() if v is not None}
     ca_mace = {s["system"]: s for s in ca_mace_raw["systems"]}
     ca_gxtb = {s["system"]: s for s in ca_gxtb_raw["systems"]}
 
-    fig = plt.figure(figsize=(14.4, 5.15))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.15, 0.98], wspace=0.31)
+    fig = plt.figure(figsize=(14.6, 5.20))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.10, 1.22, 1.00], wspace=0.31)
 
     # --- Panel (a): Zero-Refit 3d–5d Transition-Metal Benchmarks ---
     ax_a = fig.add_subplot(gs[0])
@@ -1495,42 +1497,66 @@ def make_fig7() -> None:
 
     ref_vals = [r[2] for r in sys_rows]
     gqc_vals = [ca_gqc[r[0]]["ddE_ts_R_minus_S_kcal_mol"] for r in sys_rows]
+    gqc_cpcm_vals = [ca_cpcm[r[0]]["ddE_ts_R_minus_S_kcal_mol"] for r in sys_rows]
     mace_vals = [ca_mace[r[0]]["ddE_ts_R_minus_S_kcal_mol"] for r in sys_rows]
     gxtb_vals = [ca_gxtb[r[0]].get("ddE_ts_R_minus_S_kcal_mol", np.nan) for r in sys_rows]
 
-    # Subtle horizontal guide lines connecting reference to predictions
+    # Subtle horizontal guide lines connecting reference, gas-phase, and solvated predictions
     for i in range(len(sys_rows)):
-        pts = [v for v in (ref_vals[i], gqc_vals[i], mace_vals[i], gxtb_vals[i]) if np.isfinite(v)]
+        pts = [v for v in (ref_vals[i], gqc_vals[i], gqc_cpcm_vals[i], mace_vals[i], gxtb_vals[i]) if np.isfinite(v)]
         ax_b.plot([min(pts), max(pts)], [yb[i], yb[i]], color="#CBD5E1", linewidth=1.1, zorder=2)
 
-    ax_b.scatter(ref_vals, yb, s=56, marker="D", color=COLORS["r2scan3c"], edgecolor=COLORS["dark"], linewidth=0.55, label="DFT Ref. (r$^2$SCAN-3c+gCP / †$\\omega$B97X-3c)", zorder=4)
-    ax_b.scatter(gqc_vals, yb, s=66, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c", zorder=6)
-    ax_b.scatter(mace_vals, yb, s=52, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0", zorder=5)
+    # Highlight the DMA C-PCM solvation shift on Milo '23 (y=7)
+    ax_b.annotate(
+        "",
+        xy=(gqc_cpcm_vals[7] + 0.35, yb[7]),
+        xytext=(gqc_vals[7] - 0.35, yb[7]),
+        arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=1.35, ls="-"),
+        zorder=5,
+    )
+
+    ax_b.scatter(ref_vals, yb, s=54, marker="D", color=COLORS["r2scan3c"], edgecolor=COLORS["dark"], linewidth=0.55, label="DFT Ref. (gas)", zorder=4)
+    ax_b.scatter(gqc_vals, yb, s=64, marker="o", color=COLORS["gqc"], edgecolor="white", linewidth=0.65, label="GQC-Rxn-3c (gas)", zorder=6)
+    ax_b.scatter(gqc_cpcm_vals, yb, s=54, marker="s", facecolor="white", edgecolor=COLORS["gqc"], linewidth=1.35, label="GQC-Rxn-3c + C-PCM", zorder=7)
+    ax_b.scatter(mace_vals, yb, s=50, marker="^", color=COLORS["mace"], edgecolor="none", alpha=0.90, label="MACE-OMOL-0", zorder=5)
     gx_y = [yb[i] for i, v in enumerate(gxtb_vals) if np.isfinite(v)]
     gx_v = [v for v in gxtb_vals if np.isfinite(v)]
-    ax_b.scatter(gx_v, gx_y, s=44, marker="v", color=COLORS["gxtb"], edgecolor="none", alpha=0.90, label="g-xTB", zorder=3)
+    ax_b.scatter(gx_v, gx_y, s=42, marker="v", color=COLORS["gxtb"], edgecolor="none", alpha=0.90, label="g-xTB", zorder=3)
 
-    # Highlight sign-inversion band for Liu '24 & Lu '19
-    ax_b.text(-8.9, 8.35, "Favours (R)", fontsize=6.9, fontweight="bold", color=COLORS["wb97mv"], ha="left")
-    ax_b.text(10.3, 8.35, "Favours (S)", fontsize=6.9, fontweight="bold", color="#9A7D0A", ha="right")
+    # Highlight sign-inversion band (bottom-right) and DMA solvation reversal (top-left)
+    ax_b.text(-8.9, 8.40, "Favours (R)", fontsize=6.9, fontweight="bold", color=COLORS["wb97mv"], ha="left")
+    ax_b.text(10.5, 8.40, "Favours (S)", fontsize=6.9, fontweight="bold", color="#9A7D0A", ha="right")
+    ax_b.annotate(
+        "DMA C-PCM ($\\varepsilon$=37.8) flips\nMilo '23 (+3.23 $\\rightarrow$ $-$2.80)\n(r$^2$SCAN-3c C-PCM: $-$1.51)",
+        xy=(gqc_cpcm_vals[7] - 0.15, yb[7] - 0.22),
+        xytext=(-4.85, 5.25),
+        fontsize=6.15,
+        fontweight="bold",
+        color=COLORS["gqc"],
+        ha="center",
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.75),
+        arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.95),
+        zorder=8,
+    )
     ax_b.annotate(
         "MACE & g-xTB invert sign\non Liu '24 & Lu '19",
         xy=(0.25, 2.5),
-        xytext=(5.45, 1.35),
-        fontsize=6.4,
+        xytext=(5.55, 1.35),
+        fontsize=6.3,
         fontweight="bold",
         color=COLORS["mace"],
         ha="center",
         bbox=dict(boxstyle="round,pad=0.24", facecolor="#FAF5FF", edgecolor="#D8B4FE", linewidth=0.7),
         arrowprops=dict(arrowstyle="->", color=COLORS["mace"], lw=0.9),
+        zorder=8,
     )
 
     ax_b.set_yticks(yb)
     ax_b.set_yticklabels([r[1] for r in sys_rows], fontsize=7.4)
-    ax_b.set_xlim(-9.3, 10.6)
-    ax_b.set_ylim(-0.6, 8.85)
+    ax_b.set_xlim(-9.3, 10.8)
+    ax_b.set_ylim(-0.6, 8.92)
     ax_b.set_xlabel("$\\Delta\\Delta E^{\\ddagger}_{R-S} = E^{\\ddagger}_R - E^{\\ddagger}_S$ (kcal mol$^{-1}$)")
-    ax_b.legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.15, columnspacing=0.75, handletextpad=0.35, frameon=True)
+    ax_b.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.8, columnspacing=0.55, handletextpad=0.25, frameon=True)
 
     # --- Panel (c): Ni(III) Catalysis Reliability Audit (UKS SCF Conv. & Sign Fidelity) ---
     ax_c = fig.add_subplot(gs[2])
@@ -1621,9 +1647,9 @@ def make_fig7() -> None:
 
     audit_box = (
         "9 Ni(III) Catalysts (78–132 atoms, UKS)\n"
-        "• GQC-Rxn-3c: 18/18 SCF, 9/9 sign\n"
-        "• MAE: 0.79 vs. MACE 2.07 / g-xTB 2.48\n"
-        "• Max |err|: 1.65 vs. 4.82 / 4.78 (kcal mol$^{-1}$)"
+        "• GQC-Rxn-3c: 18/18 SCF (gas & C-PCM), 9/9 sign\n"
+        "• MAE: 0.79 vs. MACE 2.07 / g-xTB 2.48 kcal mol$^{-1}$\n"
+        "• M06-2X/TZVP: 6/18 SCF, 2/9 sign (max err 15.1)"
     )
     ax_c.text(
         0.50,
@@ -1632,15 +1658,15 @@ def make_fig7() -> None:
         transform=ax_c.transAxes,
         ha="center",
         va="top",
-        fontsize=6.05,
+        fontsize=5.85,
         color=COLORS["dark"],
-        bbox=dict(boxstyle="round,pad=0.30", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.75),
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.75),
         zorder=6,
     )
 
     ax_c.set_xticks(xc)
     ax_c.set_xticklabels(c_labels, fontsize=6.7)
-    ax_c.set_ylim(0, 152)
+    ax_c.set_ylim(0, 160)
     ax_c.set_yticks([0, 25, 50, 75, 100])
     ax_c.set_ylabel("Reliability across 9 Catalysts (%)")
     ax_c.legend(ncol=1, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.2, frameon=True)
