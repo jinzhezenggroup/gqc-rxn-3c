@@ -23,6 +23,7 @@ def test_pyscf_plugin_spec_exact_rationals() -> None:
 
 def test_pyscf_plugin_gas_and_implicit_solvent_water() -> None:
     """Verify GQC-Rxn-3c gas-phase and ddCOSMO water energies and analytic-vs-FD forces."""
+    pytest.importorskip("pyscf")
     try:
         import pyscf.dispersion  # noqa: F401
     except ModuleNotFoundError:
