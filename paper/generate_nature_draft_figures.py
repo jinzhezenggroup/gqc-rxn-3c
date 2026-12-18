@@ -430,31 +430,41 @@ def make_nat_fig2() -> None:
         c = [float(Fraction(v)) for v in c_x_list]
         return c[0] + c[1] * u_v + c[2] * w_arr + c[3] * w_arr * u_v + c[4] * (w_arr**2) + c[5] * (u_v**2)
 
-    w_grid = np.linspace(-0.75, 0.75, 240)
+    kc_ueg = 0.6 * (6.0 * np.pi**2) ** (2.0 / 3.0)
+    gamma_x = 0.004
     for u_val, lbl, col in [
-        (0.05, "Covalent core ($u=0.05$)", COLORS["wb97mv"]),
-        (0.35, "Stretched TS ($u=0.35$)", COLORS["wb97x3c"]),
-        (0.65, "Density tail ($u=0.65$)", COLORS["gqc"]),
+        (0.01, "Covalent core ($u=0.01$)", COLORS["wb97mv"]),
+        (0.10, "Stretched TS ($u=0.10$)", COLORS["wb97x3c"]),
+        (0.35, "Density tail ($u=0.35$)", COLORS["gqc"]),
     ]:
-        ax_c.plot(w_grid, eval_gx(step1["c_x"], w_grid, u_val), color=col, ls="--", lw=1.2, alpha=0.65)
-        ax_c.plot(w_grid, eval_gx(final["c_x"], w_grid, u_val), color=col, ls="-", lw=2.1, label=lbl)
+        t_min = u_val / (4.0 * gamma_x * (1.0 - u_val))
+        w_max = (kc_ueg - t_min) / (kc_ueg + t_min)
+        w_phys = np.linspace(-1.0, w_max, 200)
+        g_s1 = eval_gx(step1["c_x"], w_phys, u_val)
+        g_s2 = eval_gx(final["c_x"], w_phys, u_val)
+        ax_c.plot(w_phys, g_s1, color=col, ls="--", lw=1.2, alpha=0.65)
+        ax_c.plot(w_phys, g_s2, color=col, ls="-", lw=2.1, label=lbl)
+        # Mark exact von Weizsäcker iso-orbital endpoint (tau = tau_W, w = w_max(u))
+        ax_c.scatter([w_max], [g_s2[-1]], color=col, edgecolor="white", s=26, lw=0.7, zorder=6)
 
     ax_c.plot([], [], color=COLORS["dark"], ls="-", lw=2.0, label="Step 2 (Force-sup.)")
     ax_c.plot([], [], color=COLORS["dark"], ls="--", lw=1.2, alpha=0.7, label="Step 1 (Energy-only)")
     ax_c.axvline(0.0, color=COLORS["muted"], ls=":", lw=0.9)
     grid_drift_gqc = float(hess["grid_smoothness_g2_vs_g4"]["gqc-rxn-3c"]["all_modes_grid_mae_cm1"])
-    ax_c.text(0.04, 0.78, "SR-X UEG ($w=0$, $c_{x,00}=9/10$)", ha="left", va="bottom", fontsize=6.0, color=COLORS["muted"])
-    ax_c.annotate(f"Adjoint force supervision\n+ exact $c_{{\\mathrm{{os}},00}}=1$ & H-norm\n(grid drift {grid_drift_gqc:.2f} cm$^{{-1}}$)",
-                  xy=(-0.38, 2.98), xytext=(-0.34, 3.68),
-                  ha="center", va="center", fontsize=6.05, fontweight="bold", color=COLORS["gqc"],
-                  bbox=dict(boxstyle="round,pad=0.24", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),
-                  arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9))
+    ax_c.text(0.04, 0.78, "SR-X UEG ($w=0$, $c_{x,00}=9/10$)", ha="left", va="bottom", fontsize=5.8, color=COLORS["muted"])
+    ax_c.annotate(
+        f"Physical domain $w \\leq w_{{\\max}}(u)$\n(dots: $\\tau=\\tau_W$ bound)\nGrid drift {grid_drift_gqc:.2f} cm$^{{-1}}$",
+        xy=(-0.574, 1.787), xytext=(0.30, 2.02),
+        ha="center", va="center", fontsize=5.9, fontweight="bold", color=COLORS["gqc"],
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),
+        arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9),
+    )
 
-    ax_c.set_xlim(-0.75, 0.75)
-    ax_c.set_ylim(0.70, 4.35)
+    ax_c.set_xlim(-1.02, 0.96)
+    ax_c.set_ylim(0.75, 2.38)
     ax_c.set_xlabel("Kinetic-Energy Coordinate $w = (K_C - t)/(K_C + t)$")
     ax_c.set_ylabel("SR-Exchange Factor $g_x(w, u)$")
-    ax_c.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.7, frameon=True, columnspacing=0.55)
+    ax_c.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.65, frameon=True, columnspacing=0.55)
 
     fig.subplots_adjust(left=0.055, right=0.985, top=0.80, bottom=0.14, wspace=0.31)
     for ext in ("png", "pdf"):
