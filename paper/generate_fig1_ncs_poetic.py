@@ -455,7 +455,7 @@ def draw_panel_a_editorial(fig) -> None:
     ax.plot([zx, zx], [0.42, 6.80], color=P["crimson"], lw=2.6, solid_capstyle="butt", zorder=4)
 
     ax.text(zx + 0.22, 6.58, "GQC-Rxn-3c", fontsize=12.8, fontweight="bold", color=P["crimson"], ha="left", va="center", zorder=4)
-    ax.text(zx + zw, 6.58, "60-line XC · 10 fitted → 72 H–La, Hf–Rn", fontsize=8.8, color=P["muted"], ha="right", va="center", zorder=4)
+    ax.text(zx + zw, 6.58, "compact XC · 10 train elem. → 72 H–La, Hf–Rn", fontsize=8.8, color=P["muted"], ha="right", va="center", zorder=4)
 
     # Exact Kohn-Sham energy equation with balanced '+' spacing and non-overlapping two-line descriptors
     ey = 5.64
@@ -607,8 +607,7 @@ def draw_bottom_half(fig) -> None:
     ax_p.tick_params(direction="out", length=4.0, width=0.9)
 
     ax_p.axhspan(0.0, 2.0, color="#EEF7F5", alpha=0.75, zorder=0)
-    ax_p.axhline(2.0, color=P["teal"], linestyle=":", linewidth=0.95, alpha=0.68, zorder=1)
-    ax_p.text(0.0072, 1.66, "Near-chemical accuracy ($\\leq 2.0$ kcal mol$^{-1}$)", fontsize=9.1, style="italic", color=P["teal"], zorder=2)
+    ax_p.axhline(2.0, color=P["teal"], linestyle=":", linewidth=1.15, alpha=0.80, zorder=1, label="Near-chemical accuracy ($\\leq 2.0$ kcal mol$^{-1}$)")
 
     ax_p.plot([0.072, 21.22, 110.23], [2.18, 1.82, 1.55], color=P["crimson"], lw=1.85, zorder=3, label="Global Pareto frontier")
     ax_p.plot([0.30, 21.22, 110.23], [3.95, 1.82, 1.55], color="#475569", lw=1.40, ls="--", zorder=3, label="Self-consistent electronic-structure frontier")
@@ -639,13 +638,13 @@ def draw_bottom_half(fig) -> None:
             zorder=6,
         )
 
-    ax_p.scatter([21.22], [1.82], s=360, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=1.05, zorder=8)
-    ax_p.scatter([26.21], [1.82], s=76, facecolor="white", edgecolor=P["crimson"], marker="o", linewidth=1.80, zorder=7)
+    ax_p.scatter([21.22], [1.82], s=250, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=0.95, zorder=7)
+    ax_p.scatter([22.98], [1.82], s=66, facecolor="white", edgecolor=P["crimson"], marker="o", linewidth=1.85, zorder=8)
     ax_p.annotate(
         "GQC-Rxn-3c (16 exact rationals)\n"
-        "1.82 kcal mol$^{-1}$ · ★ 21.2 s CUDA / ○ 26.2 s gpu4pyscf\n"
-        "2.4× vs. $\\omega$B97X-3c | 5.2× vs. $\\omega$B97M-V | 7.6× vs. Skala-1.1",
-        xy=(21.22, 2.02),
+        "1.82 kcal mol$^{-1}$ · ○ 23.0 s gpu4pyscf / ★ 21.2 s CUDA\n"
+        "2.2× vs. $\\omega$B97X-3c | 4.8× vs. $\\omega$B97M-V | 7.0× vs. Skala-1.1",
+        xy=(22.98, 2.02),
         xytext=(0.72, 6.45),
         fontsize=8.7,
         fontweight="bold",
@@ -718,9 +717,9 @@ def draw_bottom_half(fig) -> None:
 
     ax_h.axvline(3.5, color="#475569", lw=1.25, ls="--", zorder=6)
     ax_h.plot([-0.42, 3.42], [-0.74, -0.74], color=P["crimson"], lw=1.40, clip_on=False)
-    ax_h.text(1.5, -0.88, "27/28 lower + 1 tied (BH9 vs M06-2X)", fontsize=8.5, fontweight="bold", color=P["crimson"], ha="center", va="bottom", clip_on=False)
+    ax_h.text(1.5, -0.86, "26/28 lower (1.05–4.91×)\n+ 2 near-equal (1.01×)", fontsize=8.0, fontweight="bold", color=P["crimson"], ha="center", va="bottom", linespacing=1.08, clip_on=False)
     ax_h.plot([3.58, 5.42], [-0.74, -0.74], color="#64748B", lw=1.15, clip_on=False)
-    ax_h.text(4.5, -0.88, "5.2–7.6× slower", fontsize=9.0, style="italic", color="#475569", ha="center", va="bottom", clip_on=False)
+    ax_h.text(4.5, -0.86, "4.8–7.0×\nslower", fontsize=8.3, style="italic", color="#475569", ha="center", va="bottom", linespacing=1.08, clip_on=False)
 
     for i in range(ratios.shape[0]):
         for j in range(ratios.shape[1]):

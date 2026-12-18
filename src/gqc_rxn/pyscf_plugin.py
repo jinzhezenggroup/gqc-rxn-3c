@@ -109,11 +109,26 @@ def evaluate_gqc_rxn3c(
 
     Parameters
     ----------
+    grid_level:
+        PySCF quadrature grid level (default ``2`` for fast screening; production
+        benchmark manifests in the paper use ``grid_level=3``).
+    use_gpu:
+        Use GPU4PySCF for SCF energy evaluation. Analytic nuclear forces with
+        ``use_gpu=True`` raise ``NotImplementedError`` because GPU4PySCF's
+        ``get_exc_full_response`` instantiates a fresh ``NumInt`` that bypasses
+        instance-level custom ``eval_xc_eff`` hooks; use ``use_gpu=False`` (CPU
+        PySCF) or native GenerativeQC CUDA for analytic forces.
     solvent_eps:
         Optional static dielectric constant (e.g., ``78.355`` for water or ``7.58``
         for THF). When provided, attaches a continuum solvent wrapper (``ddCOSMO`` on
         CPU or ``PCM`` / C-PCM on GPU4PySCF) seamlessly to the GQC-Rxn-3c SCF object.
     """
+    if use_gpu and compute_forces:
+        raise NotImplementedError(
+            "GPU4PySCF analytic nuclear gradients bypass instance-level custom "
+            "eval_xc_eff hooks inside get_exc_full_response; use use_gpu=False "
+            "(CPU PySCF) or native GenerativeQC CUDA for analytic GQC-Rxn-3c forces."
+        )
     mol = build_gqc_rxn3c_mol(symbols, coords_angstrom, charge=charge, spin=spin)
     mf = build_pyscf_rxn3c_calculator(
         mol, GQC_RXN_3C_FROZEN_SPEC, grid_level=grid_level, use_gpu=use_gpu
@@ -140,26 +155,31 @@ def evaluate_gqc_rxn3c(
     coords_bohr = np.asarray(mol.atom_coords(unit="Bohr"), dtype=np.float64)
 
     g_d4: np.ndarray | None = None
-    try:
-        from pyscf.dispersion import dftd4
-
-        d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
-        d4.set_param(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val)
-        res_d4 = d4.get_dispersion(grad=compute_forces)
-        e_d4 = float(res_d4["energy"])
+    if len(z_arr) < 2:
+        e_d4 = 0.0
         if compute_forces:
-            g_d4 = np.asarray(res_d4["gradient"], dtype=np.float64)
-    except ModuleNotFoundError:
-        from dftd4.interface import DampingParam, DispersionModel
+            g_d4 = np.zeros_like(coords_bohr, dtype=np.float64)
+    else:
+        try:
+            from pyscf.dispersion import dftd4
 
-        model = DispersionModel(z_arr.astype(np.int32), coords_bohr, charge=float(charge))
-        res_d4 = model.get_dispersion(
-            DampingParam(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val),
-            grad=compute_forces,
-        )
-        e_d4 = float(res_d4["energy"])
-        if compute_forces:
-            g_d4 = np.asarray(res_d4["gradient"], dtype=np.float64)
+            d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+            d4.set_param(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val)
+            res_d4 = d4.get_dispersion(grad=compute_forces)
+            e_d4 = float(res_d4["energy"])
+            if compute_forces:
+                g_d4 = np.asarray(res_d4["gradient"], dtype=np.float64)
+        except ModuleNotFoundError:
+            from dftd4.interface import DampingParam, DispersionModel
+
+            model = DispersionModel(z_arr.astype(np.int32), coords_bohr, charge=float(charge))
+            res_d4 = model.get_dispersion(
+                DampingParam(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val),
+                grad=compute_forces,
+            )
+            e_d4 = float(res_d4["energy"])
+            if compute_forces:
+                g_d4 = np.asarray(res_d4["gradient"], dtype=np.float64)
 
     srb = SRBParams(
         s_srb=float(Fraction(GQC_RXN_3C_FROZEN_SPEC["srb_weights"][0][1])),

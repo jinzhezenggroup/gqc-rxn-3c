@@ -1832,7 +1832,7 @@ def make_fig7() -> None:
     ax_a.set_xticklabels(tm_xlabels, fontsize=7.9)
     ax_a.set_ylim(0, 9.6)
     ax_a.set_ylabel("Mean Absolute Error (kcal mol$^{-1}$)")
-    ax_a.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=5.65, columnspacing=0.55, handlelength=0.95, handletextpad=0.30)
+    ax_a.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.01), fontsize=6.25, columnspacing=0.80, handlelength=1.05, handletextpad=0.35)
 
     # --- Panel (b): Asymmetric Ni(III) Enantioselectivity (78–132a UKS) ---
     ax_b = fig.add_subplot(gs[1])
@@ -1902,7 +1902,7 @@ def make_fig7() -> None:
     )
     ax_b.annotate(
         "MACE & g-xTB invert sign\non Liu '24 & Lu '19",
-        xy=(0.25, 2.5),
+        xy=(mace_vals[2] + 0.15, yb[2]),
         xytext=(5.55, 1.35),
         fontsize=6.3,
         fontweight="bold",

@@ -417,7 +417,7 @@ def make_nat_fig2() -> None:
     ax_b.set_ylim(-4, 48)
     ax_b.set_xlabel("Reduced Pair Distance $R / (R_{0,A} + R_{0,B})$")
     ax_b.set_ylabel("Radial SRB Force (m$E_\\mathrm{h}$ bohr$^{-1}$)")
-    ax_b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.6, frameon=True, columnspacing=0.55)
+    ax_b.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=5.6, frameon=True, columnspacing=1.15, handlelength=1.45)
 
     # =========================================================================
     # Panel (c): Exact Force-Supervised Bounded Exchange Factor g_x(w, u)

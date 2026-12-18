@@ -28,6 +28,27 @@ def test_pyscf_plugin_spec_exact_rationals() -> None:
     assert len(GQC_RXN_3C_FROZEN_SPEC["srb_weights"]) == 1
 
 
+def test_pyscf_plugin_gpu_forces_guard() -> None:
+    """Reject use_gpu=True with compute_forces=True to prevent silent wB97M-V gradient fallback."""
+    with pytest.raises(NotImplementedError, match="GPU4PySCF analytic nuclear gradients"):
+        evaluate_gqc_rxn3c(
+            ["H", "H"],
+            [[0.0, 0.0, 0.0], [0.0, 0.0, 0.74]],
+            use_gpu=True,
+            compute_forces=True,
+        )
+
+
+def test_pyscf_plugin_single_atom_hydrogen() -> None:
+    """Verify single-atom evaluation works cleanly with zero D4/SRB terms."""
+    pytest.importorskip("pyscf")
+    res = evaluate_gqc_rxn3c(["H"], [[0.0, 0.0, 0.0]], charge=0, spin=1, grid_level=3)
+    assert res.converged
+    assert res.e_d4_eh == 0.0
+    assert res.e_srb_eh == 0.0
+    assert abs(res.energy_eh - (-0.4995717)) < 1.0e-5
+
+
 def test_pyscf_plugin_gas_and_implicit_solvent_water() -> None:
     """Verify GQC-Rxn-3c gas-phase and ddCOSMO water energies and analytic-vs-FD forces."""
     pytest.importorskip("pyscf")

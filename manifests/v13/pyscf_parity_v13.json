@@ -26,7 +26,14 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -77.2254526707,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0006,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 3.4e-05,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 1.4e-05,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 2.2e-05,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 5.6e-05,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 4.6953,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.0331
     },
     {
       "id": "CH3CHO_RKS",
@@ -47,7 +54,14 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -155.6462165292,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0012,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 0.000557,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 0.00025,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 0.000248,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 0.000489,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 15.0482,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.1366
     },
     {
       "id": "FCH3F_anion_TS",
@@ -68,7 +82,14 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -242.0045587354,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0018,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 0.000182,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 8.1e-05,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 4.7e-05,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 0.000142,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 7.8887,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.0458
     },
     {
       "id": "CH3_radical_UKS",
@@ -89,7 +110,14 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -40.3356528316,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0004,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 6.6e-05,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 3.6e-05,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 8e-06,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 6.9e-05,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 6.5768,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.0125
     },
     {
       "id": "CH3I_ECP_RKS",
@@ -110,7 +138,14 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -338.751082819,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0035,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 0.000433,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 0.00019,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 0.00048,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 0.000885,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 6.3362,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.0247
     },
     {
       "id": "NiCO4_3dTM_RKS",
@@ -131,7 +166,18 @@
       "abs_dE_si_vs_gpu4pyscf_uEh": 0.0002,
       "plugin_gpu_converged": true,
       "energy_plugin_gpu_eh": -1972.0293230963,
-      "abs_dE_si_vs_plugin_gpu_uEh": 0.0002
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0002,
+      "abs_dE_cuda_xc_vs_cpu_uEh": 0.0112,
+      "force_max_gpu_ana_vs_cpu_mEh_bohr": 0.000477,
+      "force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 0.000341,
+      "force_max_gpu_fd_vs_cpu_mEh_bohr": 0.000328,
+      "force_max_gpu_fd_vs_gpu_ana_mEh_bohr": 0.000496,
+      "diagnostic_unpatched_gpu_grad_grid_resp_true_max_err_mEh_bohr": 6.3582,
+      "diagnostic_unpatched_gpu_grad_grid_resp_false_max_err_mEh_bohr": 0.0987
     }
-  ]
+  ],
+  "max_force_gpu_ana_vs_cpu_mEh_bohr": 0.000557,
+  "max_force_rmsd_gpu_ana_vs_cpu_mEh_bohr": 0.000341,
+  "max_force_gpu_fd_vs_cpu_mEh_bohr": 0.00048,
+  "gpu_force_parity_protocol": "GPU4PySCF 1.9.3 on RTX 5090 (grid_level=3, ma-def2-svp-pol, def2-universal-jkfit, conv_tol=1e-9). Analytic GPU forces (grid_response=True) evaluated with compiled FP64 CUDA/NVRTC exact frozen-v1.3 XC kernel and class-scoped gpu4pyscf.dft.numint.NumInt dispatch (required because gpu4pyscf.grad instantiates a fresh NumInt() inside get_exc_full_response; unpatched diagnostic errors also recorded). GPU central finite-difference forces evaluated at step=1e-4 bohr on first 2 atoms (6 coordinates) directly from converged GPU4PySCF energies."
 }

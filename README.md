@@ -1,56 +1,61 @@
-# gqc-rxn
+# GQC-Rxn-3c (`gqc-rxn`)
 
-Reaction-specialized compiled functionals and fast composite DFT built on **GenerativeQC** (`~/codes/qc`, `arXiv:2611.24744`) and benchmarked against **xTBloom** (`~/codes/xtbloom`), `g-xTB`, `r2SCAN-3c`, and `ωB97M-V/def2-TZVPD`.
+Companion code, public PySCF/GPU4PySCF interface, unit tests, figure scripts, and archived benchmark manifests for **GQC-Rxn-3c (v1.3)**—a 16-parameter analytical range-separated hybrid composite density functional for chemical reactivity across the 72-element Karlsruhe `def2` periodic-table scope (`H–La`, `Z = 1–57`, and `Hf–Rn`, `Z = 72–86`; 4f lanthanides `Ce–Lu` are explicitly guarded against silent ECP omission).
 
-> Full technical specification: [`docs/design-rfc.md`](docs/design-rfc.md) (synced from Design RFC v1.0, 2026-12-04).
+## Quick Start (Drop-In PySCF / GPU4PySCF Evaluation)
 
-## Architecture & Two-Stage Gated Strategy
+```bash
+pip install -e ".[pyscf,dev]"
+```
 
-`gqc-rxn` decouples reaction dataset pipelines, GPU `DF-CCSD(T)/CBS` label generation, parameter fitting, and benchmark evaluation from the `GenerativeQC` compiler/runtime repository (`~/codes/qc`):
+```python
+from gqc_rxn.pyscf_plugin import evaluate_gqc_rxn3c
 
-1. **Stage 1 — `GQC-Rxn-3c`** (zero compiler-backend rewrite):
-   Range-separated exact exchange (`COSX`/`DF-JK`) + compact reaction-polarized basis (`def2-mSVP` / `def2-mTZVPP`) + audited low-order mGGA/B97 expansion + `D4`/`rVV10` + `gCP`/`SRB`.
-2. **Stage 2 — `GQC-Rxn-XC`** (conditional gate only):
-   Triggered **only** if frozen `GQC-Rxn-3c` leaves irreducible open-shell / bond-stretching / SIE residuals (`> 2.0 kcal/mol` on `RSE43`/`SIE4x4`/`BH76`). Compiles a physically constrained rational Padé enhancement factor (`<= 12` free parameters) through `GenerativeQC`'s `integral.expr.Graph` into native CPU/CUDA kernels.
+# Closed-shell or open-shell single-point energy + analytic forces (CPU PySCF)
+res = evaluate_gqc_rxn3c(
+    symbols=["O", "H", "H"],
+    coords_angstrom=[[0.0, 0.0, 0.1173], [0.0, 0.7572, -0.4692], [0.0, -0.7572, -0.4692]],
+    charge=0,
+    spin=0,
+    grid_level=3,          # production benchmark grid (grid_level=2 for fast screening)
+    compute_forces=True,   # analytic nuclear forces on CPU PySCF; GPU energies via use_gpu=True
+    solvent_eps=78.355,    # optional implicit solvent (ddCOSMO on CPU, C-PCM on GPU4PySCF)
+)
+print(res.energy_eh, res.converged, res.forces_eh_bohr.shape)
+```
 
-## Phase-1 Scope & Quantitative Targets
+> **Note on GPU forces**: `evaluate_gqc_rxn3c(..., use_gpu=True)` accelerates SCF energies (including C-PCM) on GPU4PySCF, whereas `use_gpu=True, compute_forces=True` raises `NotImplementedError` because GPU4PySCF's `get_exc_full_response` instantiates a fresh `NumInt` that ignores instance-level custom XC hooks. Use `use_gpu=False` (CPU PySCF) or native CUDA kernels in [GenerativeQC](https://github.com/njzjz/GenerativeQC) for analytic forces.
 
-- **Elements (11 main-group core)**: `H, B, C, N, O, F, Si, P, S, Cl, Br`
-- **Reaction barriers**: Held-out BH9 MAE `<= 1.8 kcal/mol`; GMTKN55 barrier subsets within `<= 0.4 kcal/mol` of triple-zeta RSH
-- **Path forces & TS geometry**: Path nuclear force RMSE `<= 0.0025 Eh/bohr`; TS saddle optimization convergence with unique imaginary frequency `>= 95%`
-- **Throughput & robustness**: `15x–50x` speedup over `ωB97M-V/def2-TZVPD` on RTX 5090 (`30–100` atoms, E+F); default SCF convergence `>= 99.5%` (RKS and UKS tracked separately)
+## Frozen v1.3 Specification Summary
+
+- **Orbital / auxiliary / ECP**: `ma-def2-svp-pol` (`def2-svp` on H, `ma-def2-svp` on `Z >= 2`) + `def2-universal-jkfit` + Karlsruhe `def2-ECP` (`Z >= 37`, 72 elements `H–La` and `Hf–Rn`).
+- **Functional form**: Range-separated hybrid meta-GGA (`omega = 3/10 bohr^-1`, `c_x_sr = 1/10`, `c_x_lr = 1`, exact short-range exchange UEG `c_x,00 = 9/10`, exact opposite-spin UEG `c_os,00 = 1`, polynomial degree `i + j <= 2`, 14 fitted semilocal rationals) + DFT-D4 (`s6 = s9 = 1`, `a1 = 9/20`, `a2 = 9/2`, fitted `s8 = 217/771`) + monotonic `Z_val` single-scale 1-SRB (`eta = 9/2`, `z_exp = 1`, fitted `s1 = 5171/523000`).
+- **Exact frozen manifest**: [`manifests/v13/gqc_rxn_3c_v13_frozen.json`](manifests/v13/gqc_rxn_3c_v13_frozen.json) (frozen 2026-12-11, commit `8fdb3d3`).
 
 ## Repository Layout
 
 ```text
 gqc-rxn/
-├── AGENTS.md                  # Engineering disciplines & agent workflow rules
-├── docs/
-│   └── design-rfc.md          # Design RFC v1.0 specification & milestones M0–M4
 ├── src/gqc_rxn/
-│   ├── constants.py           # Phase-1 elements, unit conversions, gate thresholds
-│   ├── constraints.py         # Exact Fraction normalization & Stage-2 physical limits
-│   ├── gates.py               # Machine-checkable M1/M2/Stage-2 gate evaluators
-│   ├── spec.py                # Deterministic GQC-Rxn-3c method candidate schema
-│   └── splits.py              # Zero-leakage reaction-family split manifest & verifier
-├── tests/                     # Day-1 pytest suite for invariants and gates
+│   ├── pyscf_plugin.py             # Public PySCF/GPU4PySCF calculator + 72-element & GPU-force guards
+│   ├── rxn3c_model.py              # Exact rational XC, Gill–Toulouse erf, PW92 spin split, 1-SRB, def2 scope
+│   ├── m1_screen.py                # Step-1 fixed-density bounded Ridge & PySCF calculator builder
+│   ├── m2_adjoint.py               # Step-2 Cholesky-whitened directional finite-difference CPKS adjoint
+│   ├── cc300_unified_audit.py      # Unified atom-pooled & frame-averaged CC300 force audit
+│   ├── pub_hessian_bench.py        # 12-TS Eckart-projected (3N-5 / 3N-6) Hessian & smoothness audit
+│   └── pub_*.py                    # Benchmark runners (GMTKN55, W4-17, HMGB11, Dip146/Pol130, TM, Ni(III))
+├── manifests/
+│   ├── v13/                        # All frozen v1.3 benchmark, bootstrap, prospective, ablation & parity JSONs
+│   └── pub/                        # Baseline manifests & autonomous_discovery_ledger.json
+├── paper/                          # Publication figure generation scripts and outputs
+├── tests/                          # Automated pytest unit test suite
 └── pyproject.toml
 ```
 
-## Quick Start
+## Running Tests & Linting
 
 ```bash
-pip install -e ".[dev]"
 ruff check src tests
-pytest
+ruff format --check src tests
+PYTHONPATH=src pytest -q
 ```
-
-## Milestones
-
-| Milestone | Window | Core Deliverable |
-| --- | --- | --- |
-| **M0** | Week 1 | Repo & pytest setup, zero-leakage split freeze, 4 baselines on RTX 5090, `GQC-Rxn-CC300` GPU `DF-CCSD(T)/CBS` labeling |
-| **M1** | Weeks 2–3 | `GQC-Rxn-3c` candidate plumbing + fixed-density bounded ridge pre-screening + Top-3 SCF replay |
-| **M2** | Weeks 4–5 | Self-consistent CPKS adjoint force fine-tuning + 50-TS saddle optimization & Hessian validation |
-| **M3** | Weeks 6–7 | Residual diagnostics & conditional `GQC-Rxn-XC` rational symbolic compilation |
-| **M4** | Week 8 | AOT promotion into `GenerativeQC` + single-shot unsealing of 60% BH9 and 100% GMTKN55 blind sets |

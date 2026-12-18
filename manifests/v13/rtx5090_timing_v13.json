@@ -1,0 +1,78 @@
+{
+  "schema": "gqc-rxn.rtx5090-timing-v13.v1",
+  "version": "GQC-Rxn-3c v1.3 (frozen exact rational specification)",
+  "species_id": "BH9::BH9_02_68P",
+  "n_atoms": 45,
+  "grid_level": 2,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "pyscf_version": "2.14.0",
+  "gpu4pyscf_version": "1.9.3",
+  "protocol": "Cold-density DF-RKS E+F (grid_response=True, conv_tol=1e-9, def2-universal-jkfit, ma-def2-svp-pol) + D4 + 1-SRB on RTX 5090 after single H2O CUDA/NVRTC warmup.",
+  "runs": [
+    {
+      "mode": "compiled_cuda_xc_run1",
+      "xc_backend": "Compiled FP64 CUDA/NVRTC exact frozen-v1.3 B97M-RSH kernel (zero host transfer)",
+      "basis": "ma-def2-svp-pol",
+      "auxbasis": "def2-universal-jkfit",
+      "n_atoms": 45,
+      "nao": 589,
+      "naux": 2424,
+      "n_grid_points": 406272,
+      "scf_iters": 13,
+      "converged": true,
+      "energy_elec_eh": -1469.2811150709,
+      "energy_total_eh": -1469.4268147239,
+      "scf_e_seconds": 17.599,
+      "grad_f_seconds": 5.38,
+      "disp_srb_seconds": 0.013,
+      "total_ef_seconds": 22.997
+    },
+    {
+      "mode": "compiled_cuda_xc_run2",
+      "xc_backend": "Compiled FP64 CUDA/NVRTC exact frozen-v1.3 B97M-RSH kernel (zero host transfer)",
+      "basis": "ma-def2-svp-pol",
+      "auxbasis": "def2-universal-jkfit",
+      "n_atoms": 45,
+      "nao": 589,
+      "naux": 2424,
+      "n_grid_points": 406272,
+      "scf_iters": 13,
+      "converged": true,
+      "energy_elec_eh": -1469.2811150709,
+      "energy_total_eh": -1469.4268147239,
+      "scf_e_seconds": 17.572,
+      "grad_f_seconds": 5.389,
+      "disp_srb_seconds": 0.013,
+      "total_ef_seconds": 22.98
+    },
+    {
+      "mode": "python_numpy_xc_hook",
+      "xc_backend": "Python/NumPy custom XC callback via host-device transfer (exact frozen-v1.3)",
+      "basis": "ma-def2-svp-pol",
+      "auxbasis": "def2-universal-jkfit",
+      "n_atoms": 45,
+      "nao": 589,
+      "naux": 2424,
+      "n_grid_points": 406272,
+      "scf_iters": 13,
+      "converged": true,
+      "energy_elec_eh": -1469.2811150596,
+      "energy_total_eh": -1469.4268147126,
+      "scf_e_seconds": 24.387,
+      "grad_f_seconds": 6.094,
+      "disp_srb_seconds": 0.013,
+      "total_ef_seconds": 30.498,
+      "parity_vs_compiled_cuda_xc": {
+        "abs_dE_uEh": 0.011284,
+        "max_dF_mEh_bohr": 3.6e-05
+      }
+    }
+  ],
+  "historical_v11_reference_note": {
+    "source_manifest": "manifests/v11/gqc_native_cuda_grid2_timing.json",
+    "generativeqc_native_cuda_v11_auto_ef_s": 21.222,
+    "generativeqc_native_cuda_v11_fp64_ef_s": 22.386,
+    "gpu4pyscf_v11_ef_s": 26.21,
+    "explanation": "The archived 21.22 s (GenerativeQC native CUDA auto) / 22.39 s (FP64) timings were measured using GenerativeQC's AOT-compiled v1.1 kernel (identical 16-term degree-2 B97M-RSH DAG, ma-def2-svp-pol basis, def2-universal-jkfit auxiliary basis, and 406,264-point Treutler grid-2). The local GenerativeQC build still embeds v1.1 rational constants; live frozen-v1.3 GPU4PySCF timings are measured directly above with both a compiled FP64 CUDA/NVRTC XC kernel and the Python/NumPy XC hook."
+  }
+}

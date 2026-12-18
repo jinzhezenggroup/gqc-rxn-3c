@@ -5,7 +5,7 @@
     "gqc-rxn-3c": {
       "n_total": 12,
       "n_converged": 10,
-      "n_exact_first_order_saddle": 10,
+      "n_exact_first_order_saddle": 9,
       "mean_rmsd_angstrom": 0.01724,
       "median_rmsd_angstrom": 0.01091,
       "mean_bond_mad_pm": 1.562,
@@ -25,7 +25,8 @@
           "relaxation_dE_kcal_mol": -0.0094,
           "final_fmax_eh_bohr": 3e-06,
           "wall_seconds": 178.77,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "INV24::H2O_TS",
@@ -40,7 +41,8 @@
           "relaxation_dE_kcal_mol": -0.0,
           "final_fmax_eh_bohr": 0.001875,
           "wall_seconds": 47.43,
-          "error": "FrequencyError: Gram-Schmidt orthogonalization failed after 100 iterations"
+          "error": "FrequencyError: Gram-Schmidt orthogonalization failed after 100 iterations",
+          "is_linear_d_inf_h": true
         },
         {
           "species_id": "INV24::H2S_TS",
@@ -55,22 +57,25 @@
           "relaxation_dE_kcal_mol": -0.0,
           "final_fmax_eh_bohr": 0.003103,
           "wall_seconds": 76.0,
-          "error": "FrequencyError: Gram-Schmidt orthogonalization failed after 100 iterations"
+          "error": "FrequencyError: Gram-Schmidt orthogonalization failed after 100 iterations",
+          "is_linear_d_inf_h": true
         },
         {
           "species_id": "INV24::SO2_TS",
           "n_atoms": 3,
           "converged": true,
           "n_evals": 26,
-          "n_imag_opt": 1,
-          "imag_freq_opt_cm1": -741.6199,
+          "n_imag_opt": 2,
+          "imag_freq_opt_cm1": -741.6206,
           "rmsd_vs_ref_angstrom": 0.01263,
           "active_bond_mad_pm": 1.547,
           "n_close_pairs": 2,
           "relaxation_dE_kcal_mol": -0.3223,
           "final_fmax_eh_bohr": 0.000226,
-          "wall_seconds": 392.3,
-          "error": null
+          "wall_seconds": 105.93,
+          "error": null,
+          "is_linear_d_inf_h": true,
+          "saddle_order_note": "Strictly linear D_inf_h triatomic (O-S-O angle ~180 deg); under corrected 3N-5 principal-inertia projection, retains doubly degenerate Pi_u bending imaginary modes (n_imag=2, matching CCSD(T)/def2-TZVP second-order linear inversion saddle)."
         },
         {
           "species_id": "PX13::hf_2_ts",
@@ -85,7 +90,8 @@
           "relaxation_dE_kcal_mol": -0.0221,
           "final_fmax_eh_bohr": 3e-06,
           "wall_seconds": 308.17,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "PX13::h2o_2_ts",
@@ -100,7 +106,8 @@
           "relaxation_dE_kcal_mol": -0.0051,
           "final_fmax_eh_bohr": 3e-06,
           "wall_seconds": 750.88,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "PX13::nh3_2_ts",
@@ -115,7 +122,8 @@
           "relaxation_dE_kcal_mol": -0.3649,
           "final_fmax_eh_bohr": 5e-06,
           "wall_seconds": 1498.93,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "BH76::fch3fts",
@@ -130,7 +138,8 @@
           "relaxation_dE_kcal_mol": -0.0869,
           "final_fmax_eh_bohr": 7.3e-05,
           "wall_seconds": 1118.14,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "BH76::hoch3fts",
@@ -145,7 +154,8 @@
           "relaxation_dE_kcal_mol": -0.0817,
           "final_fmax_eh_bohr": 7e-06,
           "wall_seconds": 1664.44,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "BHDIV10::ts10",
@@ -160,7 +170,8 @@
           "relaxation_dE_kcal_mol": -0.0555,
           "final_fmax_eh_bohr": 2.9e-05,
           "wall_seconds": 1071.98,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "BHPERI::13ts_1a",
@@ -175,7 +186,8 @@
           "relaxation_dE_kcal_mol": -0.0573,
           "final_fmax_eh_bohr": 1.3e-05,
           "wall_seconds": 5450.69,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         },
         {
           "species_id": "BHPERI::TS1",
@@ -190,9 +202,19 @@
           "relaxation_dE_kcal_mol": -0.2679,
           "final_fmax_eh_bohr": 1.9e-05,
           "wall_seconds": 5097.78,
-          "error": null
+          "error": null,
+          "is_linear_d_inf_h": false
         }
-      ]
+      ],
+      "n_nonlinear_total": 9,
+      "n_linear_total": 3,
+      "n_nonlinear_converged": 9,
+      "n_linear_second_order_saddle_converged": 1,
+      "nonlinear_mean_rmsd_angstrom": 0.01775,
+      "nonlinear_median_rmsd_angstrom": 0.0099,
+      "nonlinear_mean_bond_mad_pm": 1.564,
+      "nonlinear_mean_abs_relaxation_kcal_mol": 0.1056,
+      "nonlinear_max_abs_relaxation_kcal_mol": 0.3649
     }
   }
 }
