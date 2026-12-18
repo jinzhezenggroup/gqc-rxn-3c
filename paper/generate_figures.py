@@ -803,7 +803,7 @@ def make_fig3() -> None:
     w97m_mae = cc_w97m["force_mae_eh_bohr"] * 1000.0
     bar_note = (
         f"Unified frame-avg. MAE: GQC {gqc_mae:.2f} vs. MACE {mace_mae:.2f}, $\\omega$B97M-V {w97m_mae:.2f}\n"
-        "CC300 Path Barriers MAE (166, kcal mol$^{-1}$)\n"
+        "CC300 Fixed-Geom. Path $\\Delta E$ MAE (166, kcal mol$^{-1}$)\n"
         f"• GQC-Rxn-3c: {cc_unified['gqc-rxn-3c_v13']['path_barriers_kcal_mol']['mae']:.2f} | MACE: {cc_unified['mace-omol-0']['path_barriers_kcal_mol']['mae']:.2f} | Skala-1.1: {cc_unified['skala-1.1_tzvp']['path_barriers_kcal_mol']['mae']:.2f}\n"
         f"• $\\omega$B97M-V/TZD: {cc_w97m['path_barriers_kcal_mol']['mae']:.2f} | M06-2X: {cc_unified['m062x-d3_tzvp']['path_barriers_kcal_mol']['mae']:.2f} | r$^2$SCAN-3c (+gCP): {cc_unified['r2scan-3c_with_gcp']['path_barriers_kcal_mol']['mae']:.2f}"
     )
