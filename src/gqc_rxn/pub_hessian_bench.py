@@ -79,7 +79,14 @@ def _eckart_tr_basis(coords_bohr: np.ndarray, masses_amu: np.ndarray) -> np.ndar
     inertia = np.zeros((3, 3), dtype=np.float64)
     for m, r in zip(masses_amu, rel, strict=True):
         inertia += m * (np.dot(r, r) * np.eye(3) - np.outer(r, r))
-    _, eigvecs = np.linalg.eigh(inertia)
+    eigvals, eigvecs = np.linalg.eigh(inertia)
+    i_max = float(np.max(eigvals)) if eigvals.size else 0.0
+    # Relative principal-moment threshold (I_min <= 1e-6 * I_max) identifies linear
+    # molecules even when benchmark geometries carry ~1e-5 A numerical noise along
+    # the transverse axes (e.g. INV24::SO2_TS), projecting 5 TR modes (3N-5 internal)
+    # instead of falsely normalizing numerical noise into a 6th rotational vector.
+    linear_inertia_tol = 1.0e-6 * max(i_max, 1.0e-12)
+    rot_norm_tol = 1.0e-6 * max(math.sqrt(max(i_max, 0.0)), 1.0e-12)
 
     vecs: list[np.ndarray] = []
     # 3 translational modes
@@ -87,14 +94,16 @@ def _eckart_tr_basis(coords_bohr: np.ndarray, masses_amu: np.ndarray) -> np.ndar
         v = np.zeros((n_atoms, 3), dtype=np.float64)
         v[:, axis] = sqrt_m
         vecs.append(v.reshape(-1))
-    # Up to 3 rotational modes along principal axes
+    # Up to 3 rotational modes along principal axes with non-vanishing moment of inertia
     for col in range(3):
+        if float(eigvals[col]) <= linear_inertia_tol:
+            continue
         u = eigvecs[:, col]
         v = np.zeros((n_atoms, 3), dtype=np.float64)
         for i in range(n_atoms):
             v[i] = sqrt_m[i] * np.cross(u, rel[i])
         flat = v.reshape(-1)
-        if np.linalg.norm(flat) > 1.0e-8:
+        if np.linalg.norm(flat) > rot_norm_tol:
             vecs.append(flat)
 
     mat = np.column_stack(vecs)
@@ -151,6 +160,8 @@ def hessian_to_frequencies_cm1(
     real_modes = [f for f in vib_freqs if f >= -10.0]
     return {
         "n_tr": n_tr,
+        "is_linear": bool(n_tr == 5),
+        "n_internal": len(vib_freqs),
         "trans_residual_cm1": [round(x, 4) for x in trans_residual_freqs],
         "max_abs_trans_cm1": round(max(abs(x) for x in trans_residual_freqs), 4),
         "tr_residual_cm1": [round(x, 4) for x in tr_residual_freqs],
@@ -158,6 +169,7 @@ def hessian_to_frequencies_cm1(
         "internal_freqs_cm1": [round(x, 4) for x in vib_freqs],
         "n_imag": len(imag_modes),
         "imag_freq_cm1": round(vib_freqs[0], 4) if vib_freqs else None,
+        "imag_freqs_cm1": [round(x, 4) for x in imag_modes],
         "real_freqs_cm1": [round(x, 4) for x in real_modes],
     }
 
@@ -455,7 +467,16 @@ def summarize_frequency_fidelity(
     pred_results: dict[str, dict[str, Any]],
     sids: tuple[str, ...] = CCSDT_TS_PANEL,
 ) -> dict[str, Any]:
-    """Summarize TS imaginary-mode and real harmonic-mode errors vs CCSD(T) reference."""
+    """Summarize TS imaginary-mode and real harmonic-mode errors vs CCSD(T) reference.
+
+    Saddle-index fidelity checks exact equality ``pred["n_imag"] == ref["n_imag"]``
+    (correctly handling both degenerate linear ``D_inf_h`` bending saddles and
+    second-order fixed-geometry saddles such as ``BH76::hoch3fts``). Real-mode
+    statistics strictly exclude all imaginary modes (``freq < -10 cm^-1``) from both
+    reference and prediction, matching positive real modes by frequency ordering
+    (aligning the top ``min(n_ref_real, n_pred_real)`` bound modes if a method flips
+    a soft secondary saddle mode to positive).
+    """
     imag_errs: list[float] = []
     imag_rel_errs: list[float] = []
     real_errs: list[float] = []
@@ -472,20 +493,46 @@ def summarize_frequency_fidelity(
         err_imag = p_imag - r_imag
         imag_errs.append(err_imag)
         imag_rel_errs.append(abs(err_imag) / max(abs(r_imag), 1.0) * 100.0)
-        if int(p["n_imag"]) == 1:
+        r_n_imag = int(r["n_imag"])
+        p_n_imag = int(p["n_imag"])
+        saddle_match = p_n_imag == r_n_imag
+        if saddle_match:
             n_saddle_ok += 1
 
-        r_all = np.asarray(r["internal_freqs_cm1"][1:], dtype=np.float64)
-        p_all = np.asarray(p["internal_freqs_cm1"][1:], dtype=np.float64)
-        if r_all.shape == p_all.shape and r_all.size > 0:
-            real_errs.extend((p_all - r_all).tolist())
+        # Strictly exclude ALL imaginary modes (< -10 cm^-1) from real-mode error stats.
+        r_real = np.sort(
+            np.asarray(
+                r.get("real_freqs_cm1") or [f for f in r["internal_freqs_cm1"] if f >= -10.0],
+                dtype=np.float64,
+            )
+        )
+        p_real = np.sort(
+            np.asarray(
+                p.get("real_freqs_cm1") or [f for f in p["internal_freqs_cm1"] if f >= -10.0],
+                dtype=np.float64,
+            )
+        )
+        n_match = min(int(r_real.size), int(p_real.size))
+        if n_match > 0:
+            # Align the top n_match highest-frequency real modes so a sign-flipped
+            # low-frequency saddle mode does not shift all genuine bound modes by 1.
+            r_matched = r_real[-n_match:]
+            p_matched = p_real[-n_match:]
+            diffs = p_matched - r_matched
+            real_errs.extend(diffs.tolist())
+            ts_real_mae = round(float(np.mean(np.abs(diffs))), 2)
+        else:
+            ts_real_mae = 0.0
 
         per_ts[sid] = {
             "ref_imag_cm1": r_imag,
             "pred_imag_cm1": p_imag,
             "err_imag_cm1": round(err_imag, 2),
-            "pred_n_imag": int(p["n_imag"]),
-            "real_mae_cm1": round(float(np.mean(np.abs(p_all - r_all))), 2) if r_all.size else 0.0,
+            "ref_n_imag": r_n_imag,
+            "pred_n_imag": p_n_imag,
+            "saddle_index_exact": saddle_match,
+            "n_real_matched": n_match,
+            "real_mae_cm1": ts_real_mae,
         }
 
     ie = np.asarray(imag_errs, dtype=np.float64)

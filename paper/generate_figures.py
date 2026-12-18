@@ -519,6 +519,10 @@ def make_fig2() -> None:
     b_m06 = load_json("pub/m062x/m062x_d3_tzvp_blind_merged.json")
     b_skala = load_json("pub/ai_tb/skala_tzvp_blind.json")
     b_mace = load_json("pub/ai_tb/mace_omol_blind.json")
+    audits = load_json("v13/review_remediation_audits_v13.json")
+    r2s_gmtkn6_complete = audits["r2scan3c_gcp_backfill_bh9_and_gmtkn55_6"][
+        "gmtkn55_6_official_r2scan3c_with_gcp_167"
+    ]["by_subset_mae_kcal_mol"]
 
     cy_gqc = load_json("v13/CYCLO70_BH_v13.json")
     cy_w97x = load_json("pub/large/CYCLO70_BH_wb97x-3c.json")
@@ -548,12 +552,19 @@ def make_fig2() -> None:
         ("BHDIV10\n(10)", lambda d: d["metrics_by_dataset"]["BHDIV10"]["blind_test"]["all"]["mae_kcal_mol"], "BHDIV10", v11["by_dataset"]["BHDIV10"]["mae"]),
         ("WCPT18\n(18)", lambda d: d["metrics_by_dataset"]["WCPT18"]["blind_test"]["all"]["mae_kcal_mol"], "WCPT18", v11["by_dataset"]["WCPT18"]["mae"]),
         ("BH76-UKS\n(56)", lambda d: d["metrics_by_dataset"]["BH76"]["blind_test"]["uks"]["mae_kcal_mol"], "BH76::uks", v11["by_dataset_and_spin"]["BH76::uks"]["mae"]),
-        ("BH76-RKS*\n(20)", lambda d: d["metrics_by_dataset"]["BH76"]["blind_test"]["rks"]["mae_kcal_mol"], "BH76::rks", v11["by_dataset_and_spin"]["BH76::rks"]["mae"]),
+        ("BH76-RKS\n(20)", lambda d: d["metrics_by_dataset"]["BH76"]["blind_test"]["rks"]["mae_kcal_mol"], "BH76::rks", v11["by_dataset_and_spin"]["BH76::rks"]["mae"]),
+    ]
+
+    # Use complete 24/24 official r2SCAN-3c (+gCP) on INV24 (2.04 vs 23/24 1.34 in m0 summary)
+    # so Panel (a) matches the complete 167/167 GMTKN55-6 mean (5.06) in Fig. 1c and Table 3.
+    r2s_vals = [
+        r2s_gmtkn6_complete["INV24"] if k == "INV24" else fn(b_r2s)
+        for _, fn, k, _ in benchmarks
     ]
 
     methods_order = [
         ("g-xTB", COLORS["gxtb"], [fn(b_gxtb) for _, fn, _, _ in benchmarks]),
-        ("r$^2$SCAN-3c", COLORS["r2scan3c"], [fn(b_r2s) for _, fn, _, _ in benchmarks]),
+        ("r$^2$SCAN-3c (+gCP)", COLORS["r2scan3c"], r2s_vals),
         ("$\\omega$B97X-3c", COLORS["wb97x3c"], [fn(b_w97x) for _, fn, _, _ in benchmarks]),
         ("Skala-1.1/TZVP", COLORS["skala"], [b_skala["metrics"][k]["mae"] for _, _, k, _ in benchmarks]),
         ("MACE-OMOL-0", COLORS["mace"], [b_mace["metrics"][k]["mae"] for _, _, k, _ in benchmarks]),
@@ -708,14 +719,8 @@ def make_fig2() -> None:
 def make_fig3() -> None:
     """Build Fig. 3: CC300 blind force fidelity across 8 methods & BH9 MAE vs RMSE."""
     v11 = load_json("v13/v13_blind_eval_final.json")
-    cc_gxtb = load_json("pub/ai_tb/gxtb_cc300.json")
-    cc_r2s = load_json("pub/backfill/cc300_blind_r2scan3c.json")
-    cc_w97x = load_json("pub/cc300/cc300_blind_wb97x3c.json")
-    cc_m06 = load_json("pub/m062x/m062x_d3_tzvp_cc300.json")
+    cc_unified = load_json("v13/cc300_unified_aggregation_v13.json")["methods"]
     cc_w97m = load_json("pub/cc300/cc300_blind_wb97mv.json")
-    cc_aim = load_json("pub/ai_tb/aimnet2_rxn_cc300.json")
-    cc_mace = load_json("pub/ai_tb/mace_omol_cc300.json")
-    cc_skala = load_json("pub/ai_tb/skala_tzvp_cc300.json")
     b_mace = load_json("pub/ai_tb/mace_omol_blind.json")
     b_aim_rxn = load_json("pub/ai_tb/aimnet2_rxn_blind.json")
     b_gxtb = load_json("m0_baselines/gxtb_summary.json")
@@ -728,10 +733,10 @@ def make_fig3() -> None:
     fig = plt.figure(figsize=(13.0, 5.55))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.34, 1.0], wspace=0.25)
 
-    # --- Panel (a): 5 IRC Roles + Overall Force RMSE/MAE across 6 methods ---
+    # --- Panel (a): 5 IRC Roles + Overall Force RMSE/MAE (strictly unified frame-averaged) ---
     ax_a = fig.add_subplot(gs[0])
     style_axes(ax_a, grid_axis="y")
-    set_panel_title(ax_a, "a", "Held-out CC300 reaction-path nuclear forces (415 frames)", pad=52)
+    set_panel_title(ax_a, "a", "Held-out CC300 reaction-path nuclear forces (415 frames)", pad=46)
 
     roles = ["R", "pre_TS", "TS", "post_TS", "P"]
     role_labels = ["Reactant\n(R)", "pre-TS", "Transition\nstate (TS)", "post-TS", "Product\n(P)", "Overall\nRMSE", "Overall\nMAE"]
@@ -742,20 +747,21 @@ def make_fig3() -> None:
             d["force_mae_eh_bohr"] * 1000,
         ]
 
+    # All 8 methods use the identical frame-averaged aggregation formula from
+    # manifests/v13/cc300_unified_aggregation_v13.json (and archived frame-averaged wB97M-V).
     series_cc = [
-        ("g-xTB", COLORS["gxtb"], role_vals(cc_gxtb)),
-        ("r$^2$SCAN-3c", COLORS["r2scan3c"], role_vals(cc_r2s)),
-        ("$\\omega$B97X-3c", COLORS["wb97x3c"], role_vals(cc_w97x)),
-        ("AIMNet2-rxn", COLORS["aimnet"], role_vals(cc_aim)),
-        ("M06-2X-D3(0)/TZVP", COLORS["m062x"], role_vals(cc_m06)),
+        ("g-xTB", COLORS["gxtb"], role_vals(cc_unified["gxtb"]["frame_averaged"])),
+        ("r$^2$SCAN-3c (+gCP)", COLORS["r2scan3c"], role_vals(cc_unified["r2scan-3c_with_gcp"]["frame_averaged"])),
+        ("$\\omega$B97X-3c", COLORS["wb97x3c"], role_vals(cc_unified["wb97x-3c"]["frame_averaged"])),
+        ("M06-2X-D3(0)/TZVP", COLORS["m062x"], role_vals(cc_unified["m062x-d3_tzvp"]["frame_averaged"])),
         ("$\\omega$B97M-V/TZVPD", COLORS["wb97mv"], role_vals(cc_w97m)),
-        ("MACE-OMOL-0", COLORS["mace"], role_vals(cc_mace)),
-        ("GQC-Rxn-3c", COLORS["gqc"], role_vals(v11["cc300_blind"])),
-        ("Skala-1.1/TZVP", COLORS["skala"], role_vals(cc_skala)),
+        ("MACE-OMOL-0", COLORS["mace"], role_vals(cc_unified["mace-omol-0"]["frame_averaged"])),
+        ("GQC-Rxn-3c", COLORS["gqc"], role_vals(cc_unified["gqc-rxn-3c_v13"]["frame_averaged"])),
+        ("Skala-1.1/TZVP", COLORS["skala"], role_vals(cc_unified["skala-1.1_tzvp"]["frame_averaged"])),
     ]
 
     x = np.arange(len(role_labels))
-    w = 0.094
+    w = 0.102
     offsets = (np.arange(len(series_cc)) - (len(series_cc) - 1) / 2) * w
     for idx, (lbl, col, vals) in enumerate(series_cc):
         is_gqc = "GQC" in lbl
@@ -785,18 +791,21 @@ def make_fig3() -> None:
                     zorder=6,
                 )
 
-    ax_a.axvline(4.5, ymin=0.0, ymax=0.76, color="#94A3B8", linestyle=":", linewidth=1.1, zorder=1)
+    ax_a.axvline(4.5, ymin=0.0, ymax=0.74, color="#94A3B8", linestyle=":", linewidth=1.1, zorder=1)
     ax_a.set_xticks(x)
     ax_a.set_xticklabels(role_labels, fontsize=8.0)
     ax_a.set_ylim(0, 10.6)
-    ax_a.set_ylabel("Nuclear Force Error (m$E_{\\mathrm{h}}$ bohr$^{-1}$)")
-    ax_a.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.015), fontsize=6.75, columnspacing=0.95)
+    ax_a.set_ylabel("Nuclear Force Error (m$E_{\\mathrm{h}}$ bohr$^{-1}$, frame-avg.)")
+    ax_a.legend(ncol=4, loc="lower center", bbox_to_anchor=(0.5, 1.015), fontsize=6.55, columnspacing=0.85, handletextpad=0.35)
 
+    gqc_mae = cc_unified["gqc-rxn-3c_v13"]["frame_averaged"]["force_mae_mEh_bohr"]
+    mace_mae = cc_unified["mace-omol-0"]["frame_averaged"]["force_mae_mEh_bohr"]
+    w97m_mae = cc_w97m["force_mae_eh_bohr"] * 1000.0
     bar_note = (
+        f"Unified frame-avg. MAE: GQC {gqc_mae:.2f} vs. MACE {mace_mae:.2f}, $\\omega$B97M-V {w97m_mae:.2f}\n"
         "CC300 Path Barriers MAE (166, kcal mol$^{-1}$)\n"
-        f"• GQC-Rxn-3c: {v11['cc300_blind']['path_barriers_kcal_mol']['mae']:.2f} | Skala-1.1/TZVP: {cc_skala['path_barriers_kcal_mol']['mae']:.2f}\n"
-        f"• $\\omega$B97M-V/TZVPD: {cc_w97m['path_barriers_kcal_mol']['mae']:.2f} | M06-2X-D3/TZ: {cc_m06['path_barriers_kcal_mol']['mae']:.2f}\n"
-        f"• $\\omega$B97X-3c: {cc_w97x['path_barriers_kcal_mol']['mae']:.2f} | r$^2$SCAN-3c: {cc_r2s['path_barriers_kcal_mol']['mae']:.2f} | g-xTB: {cc_gxtb['path_barriers_kcal_mol']['mae']:.2f}"
+        f"• GQC-Rxn-3c: {cc_unified['gqc-rxn-3c_v13']['path_barriers_kcal_mol']['mae']:.2f} | MACE: {cc_unified['mace-omol-0']['path_barriers_kcal_mol']['mae']:.2f} | Skala-1.1: {cc_unified['skala-1.1_tzvp']['path_barriers_kcal_mol']['mae']:.2f}\n"
+        f"• $\\omega$B97M-V/TZD: {cc_w97m['path_barriers_kcal_mol']['mae']:.2f} | M06-2X: {cc_unified['m062x-d3_tzvp']['path_barriers_kcal_mol']['mae']:.2f} | r$^2$SCAN-3c (+gCP): {cc_unified['r2scan-3c_with_gcp']['path_barriers_kcal_mol']['mae']:.2f}"
     )
     ax_a.text(
         0.985,
@@ -814,7 +823,7 @@ def make_fig3() -> None:
     # --- Panel (b): Tail-Error Robustness (BH9 MAE vs RMSE) ---
     ax_b = fig.add_subplot(gs[1])
     style_axes(ax_b, grid_axis="y")
-    set_panel_title(ax_b, "b", "Barrier error tails: MAE vs. RMSE (BH9 held-out)", pad=52)
+    set_panel_title(ax_b, "b", "Barrier error tails: MAE vs. RMSE (BH9 held-out)", pad=46)
 
     tail_methods = [
         ("r$^2$SCAN-\n3c", b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["mae_kcal_mol"], b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["rmse_kcal_mol"], COLORS["r2scan3c"]),
@@ -1037,116 +1046,469 @@ def make_fig4() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Figure 5: Full GMTKN55 WTMAD-2 (Clean 2-Way vs wB97X-3c, 21/49 Wins!)
+# Figure 5: Matched 40-Set GMTKN55 WTMAD-2 + Full 55/55 H-Rn + All 40 Ratios
 # ---------------------------------------------------------------------------
 def make_fig5() -> None:
-    """Build Fig. 5: GMTKN55 WTMAD-2 categories (complete 55/55 H-Rn) & subset ratios."""
-    g_v11 = load_json("v13/gmtkn55_hrn_55set_v13.json")
+    """Build Fig. 5: Matched 40-set GMTKN55 WTMAD-2, full 55/55 H-Rn, and all 40 subset ratios."""
+    from decimal import Decimal, ROUND_HALF_UP
+    from matplotlib.lines import Line2D
+
+    audit = load_json("v13/statistical_audit_bootstrap_v13.json")["gmtkn55_harmonization"]
+    g_v13 = load_json("v13/gmtkn55_hrn_55set_v13.json")
     g_w97x_49 = load_json("pub/gmtkn55/gmtkn55_wb97x3c.json")
-    g_55 = load_json("pub/reviewer_audits/gmtkn55_55set_complete.json")["methods"]["wb97x-3c"]
+    g_55_w97x = load_json("pub/reviewer_audits/gmtkn55_55set_complete.json")["methods"]["wb97x-3c"]
 
-    fig = plt.figure(figsize=(12.6, 6.2))
-    gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.38], wspace=0.33)
+    # Strictly matched 40 complete shared subsets (39 complete Phase-1 + BH76RC; N = 1,076 identical reactions)
+    cohort_40 = audit["cohorts"]["shared_40_complete"]
+    shared_40_keys: list[str] = list(cohort_40["subsets"])
+    n_rxns_40 = int(cohort_40["n_reactions"])
+    c40_5782 = cohort_40["avg_57p8167"]
+    c40_5684 = cohort_40["avg_56p84"]
 
-    # --- Panel (a): Category-Level WTMAD-2 Comparison (exact 57.82 weight matching Table S8a) ---
-    ax_a = fig.add_subplot(gs[0])
+    # Full 55/55 H-Rn coverage for GQC-Rxn-3c (1,505 reactions; 2,442/2,442 species converged)
+    c55_5782 = audit["cohorts"]["full_55_hrn"]["avg_57p8167"]["gqc-rxn-3c_v13"]
+    c55_5684 = audit["cohorts"]["full_55_hrn"]["avg_56p84"]["gqc-rxn-3c_v13"]
+    n_rxns_55 = int(g_v13["n_reactions_evaluated"])
+    n_sp_conv = int(g_v13["scf_convergence"]["rks"]["converged"]) + int(g_v13["scf_convergence"]["uks"]["converged"])
+    n_sp_tot = int(g_v13["n_species_total"])
+
+    def fmt2(val: float) -> str:
+        """Format to 2 decimal places using standard half-up rounding (matches 4.39514 -> 4.40)."""
+        return str(Decimal(str(val)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+    # Count matched subsets per category from the 40-set cohort for transparent axis labels
+    s1 = g_v13["by_subset"]
+    s2 = dict(g_w97x_49["by_subset"])
+    s2["BH76RC"] = {"mae_kcal_mol": float(g_55_w97x["bh76rc_mae_kcal_mol"]), "category": "basic_small"}
+
+    cat_totals_55 = {
+        "barriers": 7,
+        "nci_inter": 12,
+        "nci_intra": 9,
+        "basic_small": 18,
+        "large_isom": 9,
+    }
+    cat_counts_40 = {
+        cat: sum(1 for k in shared_40_keys if s1[k]["category"] == cat)
+        for cat in cat_totals_55
+    }
+
+    fig = plt.figure(figsize=(14.2, 6.75))
+    gs_main = fig.add_gridspec(1, 2, width_ratios=[1.02, 1.56], wspace=0.23)
+
+    # =========================================================================
+    # Panel (a): Strictly Matched 40-Set Category WTMAD-2 + Full 55/55 H-Rn
+    # =========================================================================
+    ax_a = fig.add_subplot(gs_main[0])
     style_axes(ax_a, grid_axis="x")
-    set_panel_title(ax_a, "a", "GMTKN55 WTMAD-2 by category (55/55 H–Rn)", pad=9)
 
-    cats = [
-        ("barriers", "Barrier Heights"),
-        ("nci_inter", "Intermol. NCI"),
-        ("nci_intra", "Intramol. NCI"),
-        ("basic_small", "Basic & Small"),
-        ("large_isom", "Large & Isom."),
-        ("overall", "Overall WTMAD-2"),
+    cats_40 = [
+        ("barriers", f"Barrier Heights\n({cat_counts_40['barriers']}/{cat_totals_55['barriers']} sets)"),
+        ("nci_inter", f"Intermol. NCI\n({cat_counts_40['nci_inter']}/{cat_totals_55['nci_inter']} sets)"),
+        ("nci_intra", f"Intramol. NCI\n({cat_counts_40['nci_intra']}/{cat_totals_55['nci_intra']} sets)"),
+        ("basic_small", f"Basic & Small\n({cat_counts_40['basic_small']}/{cat_totals_55['basic_small']} sets)"),
+        ("large_isom", f"Large & Isom.\n({cat_counts_40['large_isom']}/{cat_totals_55['large_isom']} sets)"),
+        ("overall", f"Overall (40 sets)\n(N = {n_rxns_40:,})"),
     ]
 
-    y = np.arange(len(cats))
+    # Exact category WTMAD-2 (57.82 weight) for matched 40 complete shared subsets
+    v_w97x_40 = [
+        c40_5782["wb97x-3c"]["wtmad2_overall"]
+        if k == "overall"
+        else c40_5782["wb97x-3c"]["wtmad2_by_category"][k]
+        for k, _ in cats_40
+    ]
+    v_gqc_40 = [
+        c40_5782["gqc-rxn-3c_v13"]["wtmad2_overall"]
+        if k == "overall"
+        else (
+            float(g_v13["wtmad2_by_category"]["barriers"])
+            if k == "barriers"
+            else c40_5782["gqc-rxn-3c_v13"]["wtmad2_by_category"][k]
+        )
+        for k, _ in cats_40
+    ]
+
+    y_40 = np.arange(len(cats_40), dtype=float)
+    y_55 = 6.72  # Visually separated bottom row for full 55/55 H-Rn coverage
     h = 0.34
-    v_w97x = [g_55["wtmad2_55set_avg5782"] if k == "overall" else g_55["wtmad2_55set_by_category_avg5782"][k] for k, _ in cats]
-    v_v11 = [g_v11["wtmad2_overall"] if k == "overall" else g_v11["wtmad2_by_category"][k] for k, _ in cats]
 
-    b1 = ax_a.barh(y - h / 2, v_w97x, height=h, color=COLORS["wb97x3c"], label="$\\omega$B97X-3c (50/55 subsets)", zorder=2)
-    b2 = ax_a.barh(y + h / 2, v_v11, height=h, color=COLORS["gqc"], edgecolor=COLORS["dark"], linewidth=0.75, label="GQC-Rxn-3c (55/55 H–Rn)", zorder=3)
+    # Subtle highlight behind Barrier Heights (GQC-Rxn-3c advantage) and bottom full-55/55 band
+    ax_a.axhspan(-0.48, 0.48, color="#FEF2F2", alpha=0.72, zorder=0)
+    ax_a.axhspan(5.72, 7.45, color="#F4F6F9", alpha=0.95, zorder=0)
 
-    for bar, val in zip(b1, v_w97x):
-        ax_a.text(val + 0.22, bar.get_y() + bar.get_height() / 2, f"{val:.2f}", va="center", ha="left", fontsize=7.8, color=COLORS["wb97x3c"])
-    for bar, val in zip(b2, v_v11):
-        ax_a.text(val + 0.22, bar.get_y() + bar.get_height() / 2, f"{val:.2f}", va="center", ha="left", fontsize=7.8, fontweight="bold", color=COLORS["gqc"])
-
-    ax_a.axhline(4.5, color="#95A5A6", linestyle=":", linewidth=1.0)
-    ax_a.set_yticks(y)
-    ax_a.set_yticklabels([lbl for _, lbl in cats], fontsize=8.6)
-    ax_a.invert_yaxis()
-    ax_a.set_xlim(0, 14.5)
-    ax_a.set_xlabel("WTMAD-2 (kcal mol$^{-1}$, 57.82 weight; 100% SCF conv.)")
-    ax_a.legend(loc="upper right", fontsize=7.5)
-
-    # --- Panel (b): Diverging Subset-Level MAE Ratio Map (all 50 shared subsets incl. BH76RC) ---
-    ax_b = fig.add_subplot(gs[1])
-    style_axes(ax_b, grid_axis="x")
-
-    s1 = g_v11["by_subset"]
-    s2 = dict(g_w97x_49["by_subset"])
-    s2["BH76RC"] = {"mae_kcal_mol": float(g_55["bh76rc_mae_kcal_mol"])}
-
-    shared_keys = [k for k in s1 if k in s2]
-    win_keys = sorted(
-        [k for k in shared_keys if s1[k]["mae_kcal_mol"] < s2[k]["mae_kcal_mol"]],
-        key=lambda k: s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"],
+    b_w97x = ax_a.barh(
+        y_40 - h / 2,
+        v_w97x_40,
+        height=h,
+        color=COLORS["wb97x3c"],
+        edgecolor="none",
+        label="$\\omega$B97X-3c (40 complete sets)",
+        zorder=2,
     )
-    set_panel_title(ax_b, "b", f"Subset MAE ratios vs. $\\omega$B97X-3c ({len(win_keys)}/{len(shared_keys)} lower MAE)", pad=9)
-    top_wins = win_keys[:15]
-    outliers = ["SIE4x4", "BSR36", "YBDE18", "PCONF21"]
-    selected = top_wins + [k for k in outliers if k in s1 and k in s2]
+    b_gqc = ax_a.barh(
+        y_40 + h / 2,
+        v_gqc_40,
+        height=h,
+        color=COLORS["gqc"],
+        edgecolor=COLORS["dark"],
+        linewidth=0.7,
+        label="GQC-Rxn-3c (40 complete / 55 full)",
+        zorder=3,
+    )
 
-    ratios = [math.log2(s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"]) for k in selected]
-    bar_colors = [COLORS["teal"] if r < 0 else COLORS["gqc"] for r in ratios]
+    # Annotate matched 40-set bars (show both 57.82 and Goerigk-2017 56.84 weights on Overall)
+    w97x_40_5684 = c40_5684["wb97x-3c"]["wtmad2_overall"]
+    gqc_40_5684 = c40_5684["gqc-rxn-3c_v13"]["wtmad2_overall"]
+    for idx_r, (bar_w, vw, bar_g, vg) in enumerate(zip(b_w97x, v_w97x_40, b_gqc, v_gqc_40)):
+        txt_w = f"{fmt2(vw)} ({fmt2(w97x_40_5684)}†)" if idx_r == 5 else fmt2(vw)
+        txt_g = f"{fmt2(vg)} ({fmt2(gqc_40_5684)}†)" if idx_r == 5 else fmt2(vg)
+        ax_a.text(
+            vw + 0.18,
+            bar_w.get_y() + bar_w.get_height() / 2,
+            txt_w,
+            va="center",
+            ha="left",
+            fontsize=7.6,
+            color=COLORS["wb97x3c"],
+            zorder=4,
+        )
+        ax_a.text(
+            vg + 0.18,
+            bar_g.get_y() + bar_g.get_height() / 2,
+            txt_g,
+            va="center",
+            ha="left",
+            fontsize=7.7,
+            fontweight="bold",
+            color=COLORS["gqc"],
+            zorder=4,
+        )
 
-    y2 = np.arange(len(selected))
-    ax_b.axvline(0.0, color=COLORS["dark"], linewidth=1.0)
-    ax_b.barh(y2, ratios, height=0.68, color=bar_colors, alpha=0.88, edgecolor="none", zorder=3)
-
-    for idx, (k, r) in enumerate(zip(selected, ratios)):
-        m_g = s1[k]["mae_kcal_mol"]
-        m_w = s2[k]["mae_kcal_mol"]
-        txt = f"{m_g:.2f} vs. {m_w:.2f}"
-        if r < 0:
-            ax_b.text(r - 0.08, idx, txt, va="center", ha="right", fontsize=7.0, fontweight="bold", color=COLORS["teal"])
-        else:
-            ax_b.text(r + 0.08, idx, txt, va="center", ha="left", fontsize=7.0, color=COLORS["gqc"])
-
-    ax_b.axhline(len(top_wins) - 0.5, color="#95A5A6", linestyle="--", linewidth=1.0)
-
-    ax_b.text(
-        0.16,
-        4.2,
-        f"Lower MAE for GQC-Rxn-3c ({len(win_keys)}/{len(shared_keys)})\nBarriers (4.40 vs. 5.22), AHB21 (5.4$\\times$),\nDARC (4.1$\\times$), HEAVYSB11 (3.7$\\times$),\nG21IP, G21EA, DIPCS10 & BH76RC",
-        fontsize=6.4,
-        fontweight="bold",
-        color=COLORS["teal"],
-        ha="left",
+    # Subtle delta callout next to Barrier Heights win
+    ax_a.text(
+        13.60,
+        0.0,
+        "Barriers: −0.82\n(5/7 subsets lower)",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#E8F8F5", edgecolor=COLORS["teal"], linewidth=0.8),
-    )
-    ax_b.text(
-        -0.18,
-        16.8,
-        "Double-zeta & 10% SR-HF boundary\n(no gCP; SIE4x4 delocalization)",
-        fontsize=6.7,
+        ha="right",
+        fontsize=6.9,
         fontweight="bold",
         color=COLORS["gqc"],
-        ha="right",
-        va="center",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="#FDEDEC", edgecolor=COLORS["gqc"], linewidth=0.8),
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#F5B7B1", linewidth=0.75),
+        zorder=5,
     )
 
-    ax_b.set_yticks(y2)
-    ax_b.set_yticklabels(selected, fontsize=7.8)
-    ax_b.invert_yaxis()
-    ax_b.set_xlim(-3.9, 4.75)
-    ax_b.set_xlabel("$\\log_2\\!\\left(\\mathrm{MAE}_{\\mathrm{GQC\u2011Rxn\u20113c}} / \\mathrm{MAE}_{\\omega\\mathrm{B97X\u20113c}}\\right)$  (negative favours GQC-Rxn-3c)")
+    # Section dividers: dotted between categories & 40-set overall; solid above full 55/55 H-Rn
+    ax_a.axhline(4.50, color="#95A5A6", linestyle=":", linewidth=1.0, zorder=2)
+    ax_a.axhline(5.72, color="#64748B", linestyle="-", linewidth=1.05, zorder=2)
+    ax_a.text(
+        0.22,
+        6.00,
+        f"Full 55/55 H–Rn ({n_rxns_55:,} rxns; {n_sp_conv:,}/{n_sp_tot:,} SCF conv.)",
+        va="center",
+        ha="left",
+        fontsize=7.15,
+        fontweight="bold",
+        color=COLORS["dark"],
+        zorder=4,
+    )
+
+    # Full 55/55 H-Rn bars: published r2SCAN-3c+gCP (7.50, 56.84 weight) vs GQC-Rxn-3c (6.60 / 6.49†)
+    r2s_lit_55 = 7.50
+    gqc_55_5782 = float(g_v13["wtmad2_overall"])
+    gqc_55_5684 = float(c55_5684["wtmad2_overall"])
+
+    b_r2s_55 = ax_a.barh(
+        [y_55 - h / 2],
+        [r2s_lit_55],
+        height=h,
+        color=COLORS["r2scan3c"],
+        edgecolor=COLORS["dark"],
+        linewidth=0.55,
+        hatch="///",
+        alpha=0.88,
+        label="r$^2$SCAN-3c+gCP (lit., 55/55)",
+        zorder=2,
+    )
+    b_gqc_55 = ax_a.barh(
+        [y_55 + h / 2],
+        [gqc_55_5782],
+        height=h,
+        color=COLORS["gqc"],
+        edgecolor=COLORS["dark"],
+        linewidth=0.85,
+        zorder=3,
+    )
+    ax_a.text(
+        r2s_lit_55 + 0.18,
+        b_r2s_55[0].get_y() + b_r2s_55[0].get_height() / 2,
+        f"{r2s_lit_55:.2f}† (lit.)",
+        va="center",
+        ha="left",
+        fontsize=7.5,
+        color="#9A6300",
+        fontweight="bold",
+        zorder=4,
+    )
+    ax_a.text(
+        gqc_55_5782 + 0.18,
+        b_gqc_55[0].get_y() + b_gqc_55[0].get_height() / 2,
+        f"{fmt2(gqc_55_5782)} ({fmt2(gqc_55_5684)}†)",
+        va="center",
+        ha="left",
+        fontsize=7.7,
+        fontweight="bold",
+        color=COLORS["gqc"],
+        zorder=4,
+    )
+
+    all_y_ticks = list(y_40) + [y_55]
+    all_y_labels = [lbl for _, lbl in cats_40] + [f"Full 55/55 H–Rn\n(N = {n_rxns_55:,})"]
+    ax_a.set_yticks(all_y_ticks)
+    ax_a.set_yticklabels(all_y_labels, fontsize=8.0)
+    # Bold the Barrier Heights and Overall / Full-55 tick labels for quick scanning
+    for tick_i, tick_lbl in enumerate(ax_a.get_yticklabels()):
+        if tick_i in (0, 5, 6):
+            tick_lbl.set_fontweight("bold")
+    ax_a.set_ylim(7.45, -0.58)
+    ax_a.set_xlim(0, 14.0)
+    ax_a.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
+    ax_a.set_xlabel("WTMAD-2 (kcal mol$^{-1}$, 57.82 wt.; †Goerigk 56.84 wt.)", labelpad=6)
+
+    # =========================================================================
+    # Panel (b): ALL 40 Complete Shared Subsets (Zero Cherry-Picking, 2-Column)
+    # =========================================================================
+    # Sort all 40 complete shared subsets strictly by MAE(GQC-Rxn-3c) / MAE(wB97X-3c)
+    rows_40 = sorted(
+        [
+            (
+                s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"],
+                math.log2(s1[k]["mae_kcal_mol"] / s2[k]["mae_kcal_mol"]),
+                k,
+                s1[k]["category"] == "barriers",
+                s1[k]["mae_kcal_mol"],
+                s2[k]["mae_kcal_mol"],
+            )
+            for k in shared_40_keys
+        ],
+        key=lambda t: t[0],
+    )
+    gqc_wins = [r for r in rows_40 if r[0] < 1.0]
+    w97x_wins = [r for r in rows_40 if r[0] >= 1.0]
+
+    gs_b = gs_main[1].subgridspec(1, 2, wspace=0.39)
+    ax_bl = fig.add_subplot(gs_b[0])
+    ax_br = fig.add_subplot(gs_b[1])
+
+    # Shared log2 span (3.63 log2 units on each side) so horizontal distance per 2x factor is identical
+    span = 3.45
+    pad_zero = 0.18
+
+    def plot_ratio_column(
+        ax: mpl.axes.Axes,
+        subset_rows: list[tuple[float, float, str, bool, float, float]],
+        color: str,
+        side: str,
+        sub_title: str,
+    ) -> None:
+        """Plot one half (20 subsets) of the 40-subset diverging lollipop chart."""
+        style_axes(ax, grid_axis="x")
+        n_rows = len(subset_rows)
+        ys = np.arange(n_rows, dtype=float)
+
+        # Subtle alternating row bands for effortless horizontal eye tracking across 20 rows
+        for r_idx in range(0, n_rows, 2):
+            ax.axhspan(r_idx - 0.5, r_idx + 0.5, color="#F8FAFC", alpha=0.85, zorder=0)
+        # Subtle highlight band on the 7 barrier subsets
+        for r_idx, row in enumerate(subset_rows):
+            if row[3]:
+                ax.axhspan(
+                    r_idx - 0.5,
+                    r_idx + 0.5,
+                    color="#FEF2F2" if side == "left" else "#EBF5FB",
+                    alpha=0.85,
+                    zorder=0,
+                )
+
+        # Parity reference line at ratio = 1.0 (log2 = 0)
+        ax.axvline(0.0, color=COLORS["dark"], linestyle="--", linewidth=1.05, zorder=2)
+
+        for r_idx, (ratio, lr, name, is_bar, _mg, _mw) in enumerate(subset_rows):
+            ax.plot(
+                [0.0, lr],
+                [r_idx, r_idx],
+                color=color,
+                linewidth=2.3 if is_bar else 1.75,
+                solid_capstyle="round",
+                zorder=3,
+            )
+            ax.scatter(
+                [lr],
+                [r_idx],
+                s=46 if is_bar else 30,
+                marker="D" if is_bar else "o",
+                color=color,
+                edgecolor=COLORS["dark"] if is_bar else "white",
+                linewidth=0.75 if is_bar else 0.5,
+                zorder=4,
+            )
+            if side == "left":
+                ax.text(
+                    lr - 0.13,
+                    r_idx,
+                    f"{ratio:.2f}×",
+                    va="center",
+                    ha="right",
+                    fontsize=7.3,
+                    fontweight="bold" if is_bar else "normal",
+                    color=color,
+                    zorder=5,
+                )
+            else:
+                ax.text(
+                    lr + 0.13,
+                    r_idx,
+                    f"{ratio:.2f}×",
+                    va="center",
+                    ha="left",
+                    fontsize=7.3,
+                    fontweight="bold" if is_bar else "normal",
+                    color=color,
+                    zorder=5,
+                )
+
+        ax.set_yticks(ys)
+        y_labels = [f"{r[2]} ★" if r[3] else r[2] for r in subset_rows]
+        ax.set_yticklabels(y_labels, fontsize=7.65)
+        for tick_lbl, row in zip(ax.get_yticklabels(), subset_rows):
+            if row[3]:
+                tick_lbl.set_fontweight("bold")
+                tick_lbl.set_color(COLORS["dark"])
+        ax.set_ylim(n_rows - 0.5, -0.5)
+
+        if side == "left":
+            ax.set_xlim(-span, pad_zero)
+            ax.set_xticks([-2.0, -1.0, 0.0])
+            ax.set_xticklabels(["0.25×", "0.5×", "1×"], fontsize=7.9)
+        else:
+            ax.set_xlim(-pad_zero, span)
+            ax.set_xticks([0.0, 1.0, 2.0])
+            ax.set_xticklabels(["1×", "2×", "4×"], fontsize=7.9)
+
+        ax.set_title(sub_title, loc="center", pad=6.5, fontsize=8.35, fontweight="bold", color=color)
+
+    plot_ratio_column(
+        ax_bl,
+        gqc_wins,
+        COLORS["gqc"],
+        side="left",
+        sub_title=f"GQC-Rxn-3c lower MAE ({len(gqc_wins)}/{len(rows_40)})",
+    )
+    plot_ratio_column(
+        ax_br,
+        w97x_wins,
+        COLORS["wb97x3c"],
+        side="right",
+        sub_title=f"$\\omega$B97X-3c lower MAE ({len(w97x_wins)}/{len(rows_40)})",
+    )
+
+    # Compact, non-overlapping annotations placed in the open diagonal corners of each half
+    ax_bl.text(
+        -3.34,
+        16.2,
+        "★ Barrier subsets (7/7)\n5/7 lower MAE vs. $\\omega$B97X-3c\nWTMAD-2: 4.40 vs. 5.22",
+        ha="left",
+        va="center",
+        fontsize=6.65,
+        fontweight="bold",
+        color=COLORS["gqc"],
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#FEF2F2", edgecolor="#F5B7B1", linewidth=0.75),
+        zorder=6,
+    )
+    ax_br.text(
+        3.34,
+        3.6,
+        "DZ + 10% SR-HF boundary\n(no gCP): conformers &\nintermol. dispersion\n(PCONF21, S22, BSR36)",
+        ha="right",
+        va="center",
+        fontsize=6.65,
+        color=COLORS["wb97mv"],
+        bbox=dict(boxstyle="round,pad=0.28", facecolor="#EBF5FB", edgecolor="#AED6F1", linewidth=0.75),
+        zorder=6,
+    )
+
+    # Reserve generous top margin so overarching panel titles, legends, and sub-titles never collide
+    fig.subplots_adjust(top=0.805, bottom=0.115, left=0.105, right=0.985)
+    fig.canvas.draw()
+    pos_a = ax_a.get_position()
+    pos_bl = ax_bl.get_position()
+    pos_br = ax_br.get_position()
+
+    # Align overarching panel titles (a, b) on the exact same horizontal baseline
+    fig.text(
+        pos_a.x0,
+        0.958,
+        "a  GMTKN55 WTMAD-2: matched 40 sets & full 55/55 H–Rn",
+        ha="left",
+        va="top",
+        fontsize=9.9,
+        fontweight="bold",
+        color=COLORS["dark"],
+    )
+    fig.text(
+        pos_bl.x0 - 0.035,
+        0.958,
+        f"b  All {len(rows_40)} complete shared subsets: MAE(GQC-Rxn-3c) / MAE($\\omega$B97X-3c)",
+        ha="left",
+        va="top",
+        fontsize=9.9,
+        fontweight="bold",
+        color=COLORS["dark"],
+    )
+
+    # Place Panel (a) legend cleanly between title 'a' and top of ax_a
+    ax_a.legend(
+        loc="lower center",
+        bbox_to_anchor=(0.50, 1.055),
+        ncol=2,
+        fontsize=6.9,
+        columnspacing=0.9,
+        handlelength=1.3,
+        frameon=True,
+    )
+
+    # Place Panel (b) legend centered cleanly across both sub-columns between title 'b' and sub-titles
+    legend_handles_b = [
+        Line2D([0], [0], marker="D", color="none", markerfacecolor="white", markeredgecolor=COLORS["dark"], markeredgewidth=1.0, markersize=5.4, label="Barrier subset (★)"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=COLORS["gqc"], markeredgecolor="white", markersize=5.6, label="GQC-Rxn-3c < 1×"),
+        Line2D([0], [0], marker="o", color="none", markerfacecolor=COLORS["wb97x3c"], markeredgecolor="white", markersize=5.6, label="$\\omega$B97X-3c > 1×"),
+        Line2D([0], [0], color=COLORS["dark"], linestyle="--", linewidth=1.05, label="Parity (1×)"),
+    ]
+    mid_b = 0.5 * (pos_bl.x0 + pos_br.x1)
+    fig.legend(
+        handles=legend_handles_b,
+        loc="center",
+        bbox_to_anchor=(mid_b, 0.892),
+        ncol=4,
+        fontsize=7.0,
+        columnspacing=1.05,
+        handletextpad=0.35,
+        frameon=True,
+        facecolor="white",
+        edgecolor="#CBD5E0",
+    )
+
+    # Centered shared x-axis label underneath both sub-columns of Panel (b), aligned with ax_a xlabel
+    fig.text(
+        mid_b,
+        0.056,
+        "Subset MAE Ratio, $\\mathrm{MAE}_{\\mathrm{GQC\\text{-}Rxn\\text{-}3c}} \\,/\\, \\mathrm{MAE}_{\\omega\\mathrm{B97X\\text{-}3c}}$  ($\\log_2$ scale; $< 1\\times$ favours GQC-Rxn-3c)",
+        ha="center",
+        va="center",
+        fontsize=9.1,
+        color=COLORS["dark"],
+    )
 
     save_figure(fig, "fig5_gmtkn55_applicability")
 
@@ -1561,7 +1923,7 @@ def make_fig7() -> None:
     # --- Panel (c): Ni(III) Catalysis Reliability Audit (UKS SCF Conv. & Sign Fidelity) ---
     ax_c = fig.add_subplot(gs[2])
     style_axes(ax_c, grid_axis="y")
-    set_panel_title(ax_c, "c", "Ni(III) UKS convergence & sign fidelity", pad=38)
+    set_panel_title(ax_c, "c", "Ni(III) UKS convergence & DFT sign agreement", pad=38)
 
     # Compute exact SCF convergence (out of 18 TSs) and overall sign fidelity (out of 9 catalysts)
     ca_methods_raw = [
@@ -1611,7 +1973,7 @@ def make_fig7() -> None:
         color=sign_colors,
         edgecolor=COLORS["dark"],
         linewidth=0.55,
-        label="Enantiomeric Sign (9 cats.)",
+        label="DFT-Consensus Sign (9 cats.)",
         zorder=4,
     )
     ax_c.axhline(100.0, color=COLORS["dark"], linestyle="--", linewidth=0.85, alpha=0.65, zorder=2)

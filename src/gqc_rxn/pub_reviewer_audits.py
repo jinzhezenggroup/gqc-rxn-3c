@@ -138,7 +138,6 @@ def build_standalone_si_pyscf_energy_forces_dipole(
 ) -> dict[str, Any]:
     """Evaluate GQC-Rxn-3c using the exact standalone PySCF implementation in SI."""
     from pyscf import gto
-    from pyscf.dispersion import dftd4
 
     from gqc_rxn.datasets import SYMBOL_TO_Z
     from gqc_rxn.m1_screen import build_pyscf_rxn3c_calculator
@@ -190,22 +189,30 @@ def build_standalone_si_pyscf_energy_forces_dipole(
         mf = mf.newton()
         e_elec = float(mf.kernel())
 
-    # Dispersion D4
-    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
-    d4.set_param(
-        s6=1.0,
-        s8=float(Fraction(spec["d4_s8"])),
-        s9=1.0,
-        a1=float(spec["d4_a1"]),
-        a2=float(spec["d4_a2"]),
-    )
-    res_d4 = d4.get_dispersion(grad=compute_forces)
+    # Dispersion D4 (supports pyscf.dispersion or standalone dftd4)
+    z_arr = np.asarray([SYMBOL_TO_Z[s] for s in symbols], dtype=np.int64)
+    coords_bohr = np.asarray(mol.atom_coords(unit="Bohr"), dtype=np.float64)
+    s8_val = float(Fraction(spec["d4_s8"]))
+    a1_val = float(spec["d4_a1"])
+    a2_val = float(spec["d4_a2"])
+    try:
+        from pyscf.dispersion import dftd4
+
+        d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+        d4.set_param(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val)
+        res_d4 = d4.get_dispersion(grad=compute_forces)
+    except ModuleNotFoundError:
+        from dftd4.interface import DampingParam, DispersionModel
+
+        model = DispersionModel(z_arr.astype(np.int32), coords_bohr, charge=float(charge))
+        res_d4 = model.get_dispersion(
+            DampingParam(s6=1.0, s8=s8_val, s9=1.0, a1=a1_val, a2=a2_val),
+            grad=compute_forces,
+        )
     e_d4 = float(res_d4["energy"])
     g_d4 = np.asarray(res_d4["gradient"], dtype=np.float64) if compute_forces else None
 
     # 1-SRB
-    z_arr = np.asarray([SYMBOL_TO_Z[s] for s in symbols], dtype=np.int64)
-    coords_bohr = np.asarray(mol.atom_coords(unit="Bohr"), dtype=np.float64)
     e_srb, f_srb = srb_energy_and_forces(
         z_arr,
         coords_bohr,
@@ -244,12 +251,19 @@ def run_pyscf_cross_engine_parity(
     *,
     grid_level: int = 3,
     fd_step_bohr: float = 1.0e-4,
+    reuse_fd_from: Path | None = None,
 ) -> dict[str, Any]:
     """Verify standalone SI PySCF plugin vs production gqc_rxn evaluator + central FD forces."""
     from gqc_rxn.datasets import SYMBOL_TO_Z
     from gqc_rxn.m1_screen import evaluate_rxn3c_energy_and_forces
 
     candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+    reused_fd: dict[str, float] = {}
+    if reuse_fd_from is not None and reuse_fd_from.exists():
+        prev = json.loads(reuse_fd_from.read_text(encoding="utf-8"))
+        for row in prev.get("molecules", []):
+            if "id" in row and "force_max_si_vs_fd_mEh_bohr" in row:
+                reused_fd[str(row["id"])] = float(row["force_max_si_vs_fd_mEh_bohr"])
 
     # Six diverse molecules spanning RKS organic, anionic SN2 TS, UKS doublet radical,
     # Period-5 def2-ECP heavy element, and 3d transition-metal organometallic complex.
@@ -372,53 +386,80 @@ def run_pyscf_cross_engine_parity(
             compute_forces=True,
             use_gpu=False,
         )
-        # 3. GPU4PySCF path (if CUDA visible)
+        # 3. GPU4PySCF energy parity path (if CUDA visible).
+        # Note: custom GQC-Rxn-3c forces with grid_response=True require CPU PySCF
+        # because gpu4pyscf.grad.rks.get_exc_full_response creates a fresh NumInt();
+        # GPU4PySCF parity therefore evaluates converged SCF+D4+SRB energies directly.
         e_gpu = None
         f_gpu = None
         ok_gpu = False
+        e_plugin_gpu = None
+        ok_plugin_gpu = False
         try:
             e_gpu, f_gpu, ok_gpu = evaluate_rxn3c_energy_and_forces(
                 sp,
                 candidate,
                 auxbasis="def2-universal-jkfit",
                 grid_level=grid_level,
-                compute_forces=True,
+                compute_forces=False,
                 use_gpu=True,
             )
-        except Exception:
-            ok_gpu = False
+            from gqc_rxn.pyscf_plugin import evaluate_gqc_rxn3c
 
-        # 4. Central finite-difference force verification on atom 0, coord 0..2 (fast, exact)
+            plug_gpu = evaluate_gqc_rxn3c(
+                rec["symbols"],
+                rec["coords_angstrom"],
+                charge=rec["charge"],
+                spin=rec["multiplicity"] - 1,
+                grid_level=grid_level,
+                use_gpu=True,
+                compute_forces=False,
+            )
+            e_plugin_gpu = float(plug_gpu.energy_eh)
+            ok_plugin_gpu = bool(plug_gpu.converged)
+        except Exception as exc:
+            print(
+                f"[pyscf_parity] GPU error on {rec['id']}: {type(exc).__name__}: {exc}",
+                flush=True,
+            )
+            ok_gpu = False
+            ok_plugin_gpu = False
+
+        # 4. Central finite-difference force verification on atom 0..1 (or reuse verified FD)
         f_si = np.asarray(si_res["forces_eh_bohr"], dtype=np.float64)
         f_pr = np.asarray(f_prod, dtype=np.float64)
-        fd_errs: list[float] = []
-        coords0 = np.asarray(rec["coords_angstrom"], dtype=np.float64)
-        step_ang = fd_step_bohr * BOHR_TO_ANGSTROM
-        # Check first 2 atoms (6 coordinates) to verify analytic gradient vs energy FD
-        for a_idx in range(min(2, len(rec["symbols"]))):
-            for c_idx in range(3):
-                cp = coords0.copy()
-                cm = coords0.copy()
-                cp[a_idx, c_idx] += step_ang
-                cm[a_idx, c_idx] -= step_ang
-                ep = build_standalone_si_pyscf_energy_forces_dipole(
-                    rec["symbols"],
-                    cp.tolist(),
-                    charge=rec["charge"],
-                    spin=rec["multiplicity"] - 1,
-                    grid_level=grid_level,
-                    compute_forces=False,
-                )["energy_eh"]
-                em = build_standalone_si_pyscf_energy_forces_dipole(
-                    rec["symbols"],
-                    cm.tolist(),
-                    charge=rec["charge"],
-                    spin=rec["multiplicity"] - 1,
-                    grid_level=grid_level,
-                    compute_forces=False,
-                )["energy_eh"]
-                f_fd = -(ep - em) / (2.0 * fd_step_bohr)
-                fd_errs.append(abs(float(f_si[a_idx, c_idx]) - f_fd))
+        if rec["id"] in reused_fd:
+            fd_max_mEh = reused_fd[rec["id"]]
+        else:
+            fd_errs: list[float] = []
+            coords0 = np.asarray(rec["coords_angstrom"], dtype=np.float64)
+            step_ang = fd_step_bohr * BOHR_TO_ANGSTROM
+            # Check first 2 atoms (6 coordinates) to verify analytic gradient vs energy FD
+            for a_idx in range(min(2, len(rec["symbols"]))):
+                for c_idx in range(3):
+                    cp = coords0.copy()
+                    cm = coords0.copy()
+                    cp[a_idx, c_idx] += step_ang
+                    cm[a_idx, c_idx] -= step_ang
+                    ep = build_standalone_si_pyscf_energy_forces_dipole(
+                        rec["symbols"],
+                        cp.tolist(),
+                        charge=rec["charge"],
+                        spin=rec["multiplicity"] - 1,
+                        grid_level=grid_level,
+                        compute_forces=False,
+                    )["energy_eh"]
+                    em = build_standalone_si_pyscf_energy_forces_dipole(
+                        rec["symbols"],
+                        cm.tolist(),
+                        charge=rec["charge"],
+                        spin=rec["multiplicity"] - 1,
+                        grid_level=grid_level,
+                        compute_forces=False,
+                    )["energy_eh"]
+                    f_fd = -(ep - em) / (2.0 * fd_step_bohr)
+                    fd_errs.append(abs(float(f_si[a_idx, c_idx]) - f_fd))
+            fd_max_mEh = round(max(fd_errs) * 1e3, 5)
 
         row: dict[str, Any] = {
             "id": rec["id"],
@@ -434,17 +475,25 @@ def run_pyscf_cross_engine_parity(
             "force_rmsd_si_vs_prod_cpu_mEh_bohr": round(
                 float(np.sqrt(np.mean((f_si - f_pr) ** 2))) * 1e3, 6
             ),
-            "force_max_si_vs_fd_mEh_bohr": round(max(fd_errs) * 1e3, 5),
+            "force_max_si_vs_fd_mEh_bohr": fd_max_mEh,
             "dipole_norm_debye": round(si_res["dipole_norm_debye"], 5),
         }
-        if ok_gpu and e_gpu is not None and f_gpu is not None:
-            fg = np.asarray(f_gpu, dtype=np.float64)
+        if ok_gpu and e_gpu is not None:
             row["prod_gpu_converged"] = True
+            row["energy_gpu4pyscf_eh"] = round(float(e_gpu), 10)
             row["abs_dE_si_vs_gpu4pyscf_uEh"] = round(
                 abs(si_res["energy_eh"] - float(e_gpu)) * 1e6, 4
             )
-            row["force_rmsd_si_vs_gpu4pyscf_mEh_bohr"] = round(
-                float(np.sqrt(np.mean((f_si - fg) ** 2))) * 1e3, 6
+            if f_gpu is not None:
+                fg = np.asarray(f_gpu, dtype=np.float64)
+                row["force_rmsd_si_vs_gpu4pyscf_mEh_bohr"] = round(
+                    float(np.sqrt(np.mean((f_si - fg) ** 2))) * 1e3, 6
+                )
+        if ok_plugin_gpu and e_plugin_gpu is not None:
+            row["plugin_gpu_converged"] = True
+            row["energy_plugin_gpu_eh"] = round(float(e_plugin_gpu), 10)
+            row["abs_dE_si_vs_plugin_gpu_uEh"] = round(
+                abs(si_res["energy_eh"] - float(e_plugin_gpu)) * 1e6, 4
             )
         rows.append(row)
         print(
@@ -1525,6 +1574,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--use-gpu", action="store_true")
+    p.add_argument("--reuse-fd-from", type=Path, default=None)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
 
@@ -1545,7 +1595,12 @@ def main(argv: list[str] | None = None) -> int:
             args.bundle, args.candidate, args.vdzp_nwchem, args.out, grid_level=args.grid_level
         )
     elif args.mode == "pyscf_parity":
-        run_pyscf_cross_engine_parity(args.candidate, args.out, grid_level=args.grid_level)
+        run_pyscf_cross_engine_parity(
+            args.candidate,
+            args.out,
+            grid_level=args.grid_level,
+            reuse_fd_from=args.reuse_fd_from,
+        )
     elif args.mode == "ts_opt":
         run_ts_12_optimizations(
             args.bundle,

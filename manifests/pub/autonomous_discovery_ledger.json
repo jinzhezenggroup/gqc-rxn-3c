@@ -1,9 +1,9 @@
 {
   "schema": "gqc-rxn.autonomous-discovery-ledger.v1",
   "method_name": "GQC-Rxn-3c",
-  "final_version": "v1.2 (frozen 17 exact rational parameters + 5 fixed physical hyperparameters)",
+  "final_version": "v1.3 (frozen 16 continuously fitted exact rational parameters + 2 fixed UEG limits + 5 discrete simple-fraction physical hyperparameters)",
   "agent_environment": {
-    "cli": "Antigravity (agy v1.5.27)",
+    "cli": "Antigravity (agy v1.5.27-v1.5.29)",
     "reasoning_models": [
       "Gemini 4 Carbon (High, prerelease) — initial architecture scoping alongside Gemini 4 Neon",
       "Gemini 4 Neon (High, prerelease) — architecture scoping, parametrization, adjoint fitting, failure diagnosis, physical redesign, and full periodic-table verification"
@@ -60,7 +60,7 @@
       "milestone_prompt": "Noted restriction to 11 main-group elements, lack of transition metals, and 3.11 pm third-row bond contraction; asked whether a single unified functional is preferable.",
       "autonomous_reasoning": [
         "Traced anionic BH76-RKS SN2 barrier error (6.70 kcal/mol; all-BH76 3.52) to missing diffuse valence tails on heavy atoms, while avoiding hydrogen diffuse shells that induce linear dependence in large hydrocarbons -> formulated ma-def2-svp-pol.",
-        "Analytically differentiated the radial 4-SRB (Z_A Z_B)^{3/2} force profile and discovered a 22.7x radial force surge from C-C to Cl-Cl (34.5 mEh/bohr) -> eliminated 3 free parameters (20 -> 17) via single-scale linear 1-SRB (eta=9/2).",
+        "Analytically differentiated the radial 4-SRB (Z_A Z_B)^{3/2} force profile and discovered a 22.7x prefactor surge (17.23x radial force surge at matched reduced distance u = R/R0) from C-C to Cl-Cl -> eliminated 3 free parameters (20 -> 17) via single-scale linear 1-SRB (eta=9/2).",
         "Coupled CC300 path forces with W4-17-train equilibrium zero-force anchors in adjoint refinement, softening exchange kinetic curvature (c_x,20: 0.58 -> 0.32)."
       ],
       "outcome": "17-parameter v1.1: anionic BH76-RKS 6.70 -> 0.90 kcal/mol (-87%, all-BH76 3.52 -> 1.81), W4-17 all-bond MAD 1.12 -> 0.83 pm (3rd-row 3.11 -> 2.36 pm), BH9 held-out MAE 2.11 -> 1.74 kcal/mol, H-Rn & 3d-5d coverage unlocked."
@@ -75,6 +75,35 @@
         "Replaced Z_eff with monotonic periodic-table valence electron count Z_val and propagated s_1 analytically via exact C-C equivalence (9/4 * 306/75727 = 1377/151454) — zero extra parameters, zero XC refitting, zero training on heavy elements or transition metals."
       ],
       "outcome": "17-parameter v1.2: HMGB11 Period 3-6 bond MAD plunges 10.4x (22.59 -> 2.17 pm, Br2 -0.14 pm, Pb2Me6 -4.12 pm); HEAVYSB11 plunges 4.3x (13.46 -> 3.16 kcal/mol); W4-17-val all-bond MAD improves 0.83 -> 0.72 pm (3rd-row 2.36 -> 1.65 pm); MOR41 drops 44% (6.07 -> 3.42 kcal/mol, max 8.0); ROST61 drops (6.61 -> 5.37 kcal/mol, beating wB97X-3c); MOBH28 max tightens (7.3 -> 6.1 kcal/mol); Ni(III) stays 9/9 with MAE 0.90 kcal/mol vs r2SCAN-3c (+gCP)."
+    },
+    {
+      "stage": "Stage V",
+      "title": "Opposite-spin UEG limit and 1-electron norm closure (v1.2 -> v1.3, 17 -> 16 parameters)",
+      "milestone_prompt": "Audit full 55/55 GMTKN55 per-subset outliers and resolve the ionization-potential / electron-affinity failure (DIPCS10 63.52, G21IP 32.67, G21EA 30.01 kcal/mol) without adding ionization or heavy-element training data.",
+      "autonomous_reasoning": [
+        "Decomposed the systematic ~30 kcal/mol per-electron error on DIPCS10 (2e IP: 63.52 kcal/mol), G21IP (1e IP: 32.67 kcal/mol), and G21EA (1e EA: 30.01 kcal/mol) to an unconstrained correlation baseline drift (c_os,00 = 536/445 = 1.2045, c_ss,00 = 1913/902 = 2.1208) hidden from electron-number-conserving reaction training sets.",
+        "Enforced the exact opposite-spin uniform electron gas (UEG) limit c_os,00 = 1 (compressing continuously fitted exact rational parameters 17 -> 16, paired with 2 exact UEG limits c_x,00 = 9/10 and c_os,00 = 1 and 5 discrete simple-fraction physical hyperparameters) and introduced a single basis-matched 1-electron H-atom energy norm E(H) = E_UHF(H) inside H-whitened implicit adjoint refinement (m2_adjoint.py).",
+        "Preserved the monotonic Z_val 1-SRB formulation and zero-leakage main-group training set with zero ionization-potential, electron-affinity, heavy-element, or transition-metal training data."
+      ],
+      "outcome": "16-parameter v1.3: DIPCS10 plunges 12.0x (63.52 -> 5.27 kcal/mol), G21IP 8.5x (32.67 -> 3.86 kcal/mol), G21EA 9.8x (30.01 -> 3.07 kcal/mol); full 55/55 H-Rn GMTKN55 WTMAD-2 improves 7.30 -> 6.60 (57.82 weight; 7.18 -> 6.49 at 56.84); zero-shot transition metals improve across all four suites (MOBH28 2.11 -> 1.54, max 4.76; MOR41 3.42 -> 1.98, max 5.10; ROST61 5.37 -> 4.44 kcal/mol; Ni(III) 18/18 gas + C-PCM(DMA), 9/9 sign fidelity, MAE 0.79 kcal/mol vs r2SCAN-3c+gCP); geometries tighten (W4-17-val 0.72 -> 0.65 pm, HMGB11 2.17 -> 2.04 pm, HEAVYSB11 3.16 -> 1.44 kcal/mol) while retaining held-out reactivity (BH9 518 barriers 1.82 kcal/mol, GMTKN55-6 1.80 kcal/mol, CC300 blind force RMSE 3.94 mEh/bohr, 100% SCF convergence)."
     }
-  ]
+  ],
+  "search_and_compute_budget": {
+    "candidates_screened": {
+      "stage_ii_step_a_def2svp_ridge_grid": 320,
+      "stage_iii_step_a_ma_def2svp_pol_ridge_grid": 160,
+      "self_consistent_scf_and_adjoint_refinements_stages_ii_to_v": 15,
+      "stage_iv_analytical_zval_closure_refits": 0,
+      "stage_v_v13_candidates_evaluated": 2,
+      "total_candidates_screened_stages_i_to_v": 495
+    },
+    "approximate_compute_budget_gpu_hours": {
+      "hardware": "NVIDIA GeForce RTX 5090 (32 GB) / RTX PRO 6000 (96 GB) GPU nodes and AMD EPYC CPU nodes via Slurm",
+      "cc300_df_ccsdt_cbs_reference_labeling": 12,
+      "parameter_screening_and_adjoint_fitting_stages_ii_to_v": 8,
+      "external_baselines_and_full_verification_benchmarks": 65,
+      "total_approximate_gpu_hours": 85,
+      "note": "Over 75% of total compute was devoted to matched external baseline sweeps (wB97M-V/TZVPD, wB97X-3c, r2SCAN-3c, M06-2X-D3, Skala-1.1) and comprehensive H-La/Hf-Rn, 3d-5d, Ni(III), and Hessian verification; parameter fitting itself required ~8 GPU-hours across all stages."
+    }
+  }
 }

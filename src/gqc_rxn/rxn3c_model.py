@@ -50,19 +50,71 @@ COVALENT_RADIUS_BOHR: dict[int, float] = {
 }
 
 
+# Karlsruhe def2-ECP / ma-def2-svp-pol element support:
+# 72 elements covering H-La (Z=1..57) and Hf-Rn (Z=72..86).
+# 4f lanthanides Ce-Lu (Z=58..71) are NOT covered by Karlsruhe def2-ECP and would
+# silently fall back to unphysical all-electron 58-71e calculations in PySCF.
+LANTHANIDE_4F_Z_MIN: int = 58
+LANTHANIDE_4F_Z_MAX: int = 71
+SUPPORTED_DEF2_ELEMENT_Z: frozenset[int] = frozenset(range(1, 58)) | frozenset(range(72, 87))
+
+
+def validate_def2_elements(symbols: Sequence[str]) -> None:
+    """Validate that all element symbols belong to the 72 Karlsruhe ``def2-ECP`` elements.
+
+    Covers H-La (``Z = 1..57``) and Hf-Rn (``Z = 72..86``). Explicitly rejects 4f
+    lanthanides Ce-Lu (``58 <= Z <= 71``) so PySCF never silently falls back to
+    unphysical all-electron 58-71e calculations when ``def2-ECP`` is absent.
+    """
+    unsupported_lanthanides: list[str] = []
+    unsupported_other: list[str] = []
+    for sym in sorted({str(s) for s in symbols}):
+        z = SYMBOL_TO_Z.get(sym)
+        if z is None or z < 1 or z > 86:
+            unsupported_other.append(sym)
+        elif LANTHANIDE_4F_Z_MIN <= z <= LANTHANIDE_4F_Z_MAX:
+            unsupported_lanthanides.append(f"{sym}(Z={z})")
+    if unsupported_lanthanides:
+        bad = ", ".join(unsupported_lanthanides)
+        raise ValueError(
+            f"Unsupported 4f lanthanide element(s) {bad}: GQC-Rxn-3c's Karlsruhe "
+            "ma-def2-svp-pol / def2-ECP basis covers the 72 elements H-La (Z=1-57) "
+            "and Hf-Rn (Z=72-86) and does not support 4f lanthanides Ce-Lu (Z=58-71) "
+            "without dedicated lanthanide ECP/basis sets (preventing silent fallback "
+            "to unphysical all-electron 58-71e calculations)."
+        )
+    if unsupported_other:
+        bad = ", ".join(unsupported_other)
+        raise ValueError(
+            f"Unsupported element(s) {bad}: GQC-Rxn-3c covers only the 72 elements "
+            "H-La (Z=1-57) and Hf-Rn (Z=72-86)."
+        )
+
+
 def def2_ecp_core_electrons(z: int) -> int:
-    """Return number of core electrons replaced by Karlsruhe ``def2-ECP`` (0 for Z <= 36)."""
+    """Return number of core electrons replaced by Karlsruhe ``def2-ECP`` (0 for Z <= 36).
+
+    Matches PySCF's Karlsruhe ``def2-svp`` / ``def2-ECP`` definitions across the 72
+    supported elements: 0 for H-Kr (Z=1-36), 28 for Rb-Xe (Z=37-54), 46 for Cs-La
+    (Z=55-57), and 60 for Hf-Rn (Z=72-86). Raises ``ValueError`` for 4f lanthanides
+    Ce-Lu (Z=58-71) and elements outside Z=1..86.
+    """
+    if z < 1 or z > 86:
+        raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
     if z <= 36:
         return 0
     if z <= 54:
         return 28  # Rb-Xe: [Ar] 3d10 core
-    if z <= 56:
-        return 46  # Cs-Ba: [Kr] 4d10 core
+    if z <= 57:
+        return 46  # Cs-La: [Kr] 4d10 core (46e Karlsruhe def2-ECP)
     if z <= 71:
-        return 28  # La-Lu: def2-ECP 28-electron core
-    if z <= 86:
-        return 60  # Hf-Rn: [Kr] 4d10 4f14 core
-    raise ValueError(f"Unsupported atomic number Z={z} outside H-Rn (1..86)")
+        sym = _Z_TO_SYM.get(z, f"Z={z}")
+        raise ValueError(
+            f"Unsupported 4f lanthanide {sym} (Z={z}): Karlsruhe def2-ECP covers the "
+            "72 elements H-La (Z=1-57) and Hf-Rn (Z=72-86) and does not provide "
+            "def2-ECP definitions for Ce-Lu (Z=58-71)."
+        )
+    return 60  # Hf-Rn: [Kr] 4d10 4f14 core
 
 
 def effective_srb_nuclear_charge(z: int) -> float:
@@ -623,9 +675,17 @@ def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, s
     In PySCF, ``"ma-def2-svp"`` drops hydrogen p-polarization (2 AOs/H instead of 5),
     matching ``ma-def2-SV(P)``.  The ``"ma-def2-svp-pol"`` alias restores ``def2-svp``
     on hydrogen while applying Truhlar's minimal diffuse s/p augmentation
-    (``ma-def2-svp``, +4 AOs/atom) to all non-hydrogen elements across H-Rn.
+    (``ma-def2-svp``, +4 AOs/atom) to all supported non-hydrogen elements across the
+    72-element Karlsruhe domain H-La (Z=1-57) and Hf-Rn (Z=72-86).
+
+    Raises ``ValueError`` for 4f lanthanides Ce-Lu (``58 <= Z <= 71``) on
+    ``ma-def2-svp-pol`` / Karlsruhe ``def2`` bases to prevent silent fallback to
+    unphysical all-electron calculations without lanthanide ECPs.
     """
-    if basis.lower() == "ma-def2-svp-pol":
+    basis_low = basis.lower()
+    if basis_low == "ma-def2-svp-pol" or "def2" in basis_low:
+        validate_def2_elements(symbols)
+    if basis_low == "ma-def2-svp-pol":
         return {
             el: ("def2-svp" if el == "H" else "ma-def2-svp")
             for el in sorted({str(sym) for sym in symbols})
@@ -634,8 +694,15 @@ def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, s
 
 
 def resolve_pyscf_ecp(basis: str, symbols: Sequence[str]) -> dict[str, str] | None:
-    """Return Karlsruhe ``def2-ECP`` dict for ``Z >= 37`` (``None`` if all ``Z <= 36``)."""
+    """Return Karlsruhe ``def2-ECP`` dict for supported ``Z >= 37`` (``None`` if all ``Z <= 36``).
+
+    Explicitly rejects 4f lanthanides Ce-Lu (``58 <= Z <= 71``) with ``ValueError``
+    because Karlsruhe ``def2-ECP`` covers only the 72 elements H-La (Z=1-57) and
+    Hf-Rn (Z=72-86); without this guard, PySCF silently omits the ECP and runs an
+    unphysical all-electron 58-71e calculation.
+    """
     del basis
+    validate_def2_elements(symbols)
     heavy = sorted({str(sym) for sym in symbols if SYMBOL_TO_Z.get(str(sym), 0) >= 37})
     if not heavy:
         return None

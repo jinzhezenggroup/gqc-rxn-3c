@@ -4,7 +4,7 @@
   "fd_step_bohr": 0.0001,
   "n_molecules": 6,
   "max_abs_dE_cpu_uEh": 0.0,
-  "max_abs_dE_gpu_uEh": null,
+  "max_abs_dE_gpu_uEh": 0.0002,
   "max_fd_force_err_mEh_bohr": 0.00022,
   "molecules": [
     {
@@ -18,9 +18,15 @@
       "prod_cpu_converged": true,
       "energy_si_eh": -77.2254526708,
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
-      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 8e-06,
+      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 7e-06,
       "force_max_si_vs_fd_mEh_bohr": 0.0,
-      "dipole_norm_debye": 2.12495
+      "dipole_norm_debye": 2.12495,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -77.2254526707,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -77.2254526707,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
     },
     {
       "id": "CH3CHO_RKS",
@@ -33,9 +39,15 @@
       "prod_cpu_converged": true,
       "energy_si_eh": -155.6462165292,
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
-      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 0.000157,
+      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 0.00016,
       "force_max_si_vs_fd_mEh_bohr": 0.00022,
-      "dipole_norm_debye": 2.85381
+      "dipole_norm_debye": 2.85381,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -155.6462165292,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -155.6462165292,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
     },
     {
       "id": "FCH3F_anion_TS",
@@ -50,7 +62,13 @@
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
       "force_rmsd_si_vs_prod_cpu_mEh_bohr": 2.1e-05,
       "force_max_si_vs_fd_mEh_bohr": 1e-05,
-      "dipole_norm_debye": 5e-05
+      "dipole_norm_debye": 5e-05,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -242.0045587354,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -242.0045587354,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
     },
     {
       "id": "CH3_radical_UKS",
@@ -65,7 +83,13 @@
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
       "force_rmsd_si_vs_prod_cpu_mEh_bohr": 4e-06,
       "force_max_si_vs_fd_mEh_bohr": 0.0,
-      "dipole_norm_debye": 4e-05
+      "dipole_norm_debye": 4e-05,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -40.3356528316,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -40.3356528316,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
     },
     {
       "id": "CH3I_ECP_RKS",
@@ -80,7 +104,13 @@
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
       "force_rmsd_si_vs_prod_cpu_mEh_bohr": 0.000195,
       "force_max_si_vs_fd_mEh_bohr": 6e-05,
-      "dipole_norm_debye": 1.55117
+      "dipole_norm_debye": 1.55117,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -338.751082819,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -338.751082819,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0
     },
     {
       "id": "NiCO4_3dTM_RKS",
@@ -93,9 +123,15 @@
       "prod_cpu_converged": true,
       "energy_si_eh": -1972.0293230965,
       "abs_dE_si_vs_prod_cpu_uEh": 0.0,
-      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 6.2e-05,
+      "force_rmsd_si_vs_prod_cpu_mEh_bohr": 5.7e-05,
       "force_max_si_vs_fd_mEh_bohr": 0.00013,
-      "dipole_norm_debye": 0.0
+      "dipole_norm_debye": 0.0,
+      "prod_gpu_converged": true,
+      "energy_gpu4pyscf_eh": -1972.0293230963,
+      "abs_dE_si_vs_gpu4pyscf_uEh": 0.0002,
+      "plugin_gpu_converged": true,
+      "energy_plugin_gpu_eh": -1972.0293230963,
+      "abs_dE_si_vs_plugin_gpu_uEh": 0.0002
     }
   ]
 }

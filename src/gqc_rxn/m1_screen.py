@@ -967,8 +967,6 @@ def evaluate_rxn3c_energy_and_forces(
     use_gpu: bool = False,
 ) -> tuple[float, np.ndarray | None, bool]:
     """Evaluate total self-consistent ``GQC-Rxn-3c`` energy (Eh) and optional forces (Eh/bohr)."""
-    from pyscf.dispersion import dftd4
-
     if use_gpu and compute_forces:
         # gpu4pyscf.grad.rks.get_exc_full_response instantiates a fresh NumInt()
         # that ignores instance-level eval_xc_eff hooks; keep GPU path energy-only.
@@ -982,22 +980,29 @@ def evaluate_rxn3c_energy_and_forces(
     )
     e_elec = _run_scf_with_safe_fallback(mf)
 
-    # D4 energy and optional analytic gradient.
+    # D4 energy and optional analytic gradient (supports pyscf.dispersion or standalone dftd4).
     s8 = float(Fraction(candidate["d4_s8"]))
-    d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
-    d4.set_param(
-        s6=1.0,
-        s8=s8,
-        s9=1.0,
-        a1=float(candidate["d4_a1"]),
-        a2=float(candidate["d4_a2"]),
-    )
-    d4_res = d4.get_dispersion(grad=compute_forces)
+    a1 = float(candidate["d4_a1"])
+    a2 = float(candidate["d4_a2"])
+    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
+    coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
+    try:
+        from pyscf.dispersion import dftd4
+
+        d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
+        d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
+        d4_res = d4.get_dispersion(grad=compute_forces)
+    except ModuleNotFoundError:
+        from dftd4.interface import DampingParam, DispersionModel
+
+        model = DispersionModel(z.astype(np.int32), coords_bohr, charge=float(sp.get("charge", 0)))
+        d4_res = model.get_dispersion(
+            DampingParam(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2),
+            grad=compute_forces,
+        )
     e_d4 = float(d4_res["energy"])
 
     # Smooth pairwise SRB energy and analytic forces.
-    z = np.asarray(sp["atomic_numbers"], dtype=np.int64)
-    coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
     z_exp = float(candidate.get("srb_z_exp", 1.5))
     z_mode = str(candidate.get("srb_z_mode", "z_eff"))
     e_srb = 0.0

@@ -1,9 +1,11 @@
-"""Drop-in PySCF/GPU4PySCF calculator interface for GQC-Rxn-3c (H-Rn, RKS/UKS + implicit solvent).
+"""Drop-in PySCF/GPU4PySCF calculator interface for GQC-Rxn-3c (H-La, Hf-Rn; RKS/UKS + solvent).
 
 Provides a minimal, reproducible public entry point so any user can evaluate
 GQC-Rxn-3c single-point energies and analytic nuclear forces directly inside
 standard PySCF or GPU4PySCF—including optional ddCOSMO / PCM implicit solvation—
-without requiring custom C++ compilation.
+without requiring custom C++ compilation. Covers the 72 Karlsruhe ``def2-ECP``
+elements H-La (Z=1-57) and Hf-Rn (Z=72-86); 4f lanthanides Ce-Lu (Z=58-71) raise
+``ValueError`` rather than silently falling back to unphysical all-electron runs.
 """
 
 from __future__ import annotations
@@ -16,7 +18,12 @@ import numpy as np
 
 from gqc_rxn.datasets import SYMBOL_TO_Z
 from gqc_rxn.m1_screen import build_pyscf_rxn3c_calculator, resolve_pyscf_basis
-from gqc_rxn.rxn3c_model import SRBParams, resolve_pyscf_ecp, srb_energy_and_forces
+from gqc_rxn.rxn3c_model import (
+    SRBParams,
+    resolve_pyscf_ecp,
+    srb_energy_and_forces,
+    validate_def2_elements,
+)
 
 # Exact frozen rational definition of GQC-Rxn-3c v1.3 (16 continuous fitted
 # parameters paired with fixed physical limits: exchange UEG c_x[0] = 1 - c_x_sr = 9/10,
@@ -57,12 +64,19 @@ def build_gqc_rxn3c_mol(
     charge: int = 0,
     spin: int = 0,
 ) -> Any:
-    """Build a PySCF ``Mole`` with ``ma-def2-svp-pol`` and Karlsruhe ``def2-ECP`` (Z >= 37)."""
-    from pyscf import gto
+    """Build a PySCF ``Mole`` with ``ma-def2-svp-pol`` and Karlsruhe ``def2-ECP``.
 
+    Supports the 72 elements H-La (``Z = 1..57``) and Hf-Rn (``Z = 72..86``);
+    raises ``ValueError`` for 4f lanthanides Ce-Lu (``58 <= Z <= 71``) or
+    elements outside ``Z = 1..86``.
+    """
     unique_syms = sorted(set(symbols))
+    validate_def2_elements(unique_syms)
     basis = resolve_pyscf_basis("ma-def2-svp-pol", unique_syms)
     ecp = resolve_pyscf_ecp("ma-def2-svp-pol", unique_syms)
+
+    from pyscf import gto
+
     atoms = [
         (sym, (float(c[0]), float(c[1]), float(c[2])))
         for sym, c in zip(symbols, coords_angstrom, strict=True)

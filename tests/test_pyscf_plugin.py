@@ -5,7 +5,14 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from gqc_rxn.pyscf_plugin import GQC_RXN_3C_FROZEN_SPEC, evaluate_gqc_rxn3c
+from gqc_rxn.datasets import SYMBOL_TO_Z
+from gqc_rxn.pyscf_plugin import GQC_RXN_3C_FROZEN_SPEC, build_gqc_rxn3c_mol, evaluate_gqc_rxn3c
+from gqc_rxn.rxn3c_model import (
+    SUPPORTED_DEF2_ELEMENT_Z,
+    def2_ecp_core_electrons,
+    resolve_pyscf_basis,
+    resolve_pyscf_ecp,
+)
 
 
 def test_pyscf_plugin_spec_exact_rationals() -> None:
@@ -69,3 +76,57 @@ def test_pyscf_plugin_gas_and_implicit_solvent_water() -> None:
     e_m = evaluate_gqc_rxn3c(symbols, c_m, grid_level=2, solvent_eps=78.355).energy_eh
     fd_fz = -(e_p - e_m) / (2.0 * h_ang * 1.8897261246257702)
     assert abs(res_solv.forces_eh_bohr[0, 2] - fd_fz) < 1.0e-4
+
+
+def test_lanthanide_ce_lu_rejected_pure_python() -> None:
+    """Reject 4f lanthanides Ce-Lu (Z=58-71) in pure Python while accepting all 72 def2 elements."""
+    z_to_sym = {z: sym for sym, z in SYMBOL_TO_Z.items()}
+    assert len(SUPPORTED_DEF2_ELEMENT_Z) == 72
+
+    # All 14 4f lanthanides (Ce..Lu) must raise ValueError cleanly.
+    for z in range(58, 72):
+        sym = z_to_sym[z]
+        with pytest.raises(ValueError, match="4f lanthanide"):
+            resolve_pyscf_ecp("ma-def2-svp-pol", [sym])
+        with pytest.raises(ValueError, match="4f lanthanide"):
+            resolve_pyscf_basis("ma-def2-svp-pol", ["O", sym])
+        with pytest.raises(ValueError, match="4f lanthanide"):
+            def2_ecp_core_electrons(z)
+        with pytest.raises(ValueError, match="4f lanthanide"):
+            build_gqc_rxn3c_mol([sym], [[0.0, 0.0, 0.0]], spin=z % 2)
+
+    # Boundary elements La (Z=57, 46e ECP) and Hf (Z=72, 60e ECP) must be accepted.
+    assert def2_ecp_core_electrons(36) == 0
+    assert def2_ecp_core_electrons(37) == 28
+    assert def2_ecp_core_electrons(54) == 28
+    assert def2_ecp_core_electrons(55) == 46
+    assert def2_ecp_core_electrons(57) == 46
+    assert def2_ecp_core_electrons(72) == 60
+    assert def2_ecp_core_electrons(86) == 60
+    assert resolve_pyscf_ecp("ma-def2-svp-pol", ["La", "Hf"]) == {
+        "Hf": "def2-svp",
+        "La": "def2-svp",
+    }
+
+
+def test_pyscf_all_72_supported_elements_basis_and_ecp() -> None:
+    """Verify exact basis load, nelec, and ncore_ecp across all 72 H-La / Hf-Rn elements."""
+    pytest.importorskip("pyscf")
+    z_to_sym = {z: sym for sym, z in SYMBOL_TO_Z.items()}
+
+    for z in sorted(SUPPORTED_DEF2_ELEMENT_Z):
+        sym = z_to_sym[z]
+        mol = build_gqc_rxn3c_mol([sym], [[0.0, 0.0, 0.0]], charge=0, spin=z % 2)
+        expected_ncore = def2_ecp_core_electrons(z)
+        ncore_actual = z - int(mol.nelectron)
+        assert mol.nao > 0, f"Zero AOs loaded for {sym} (Z={z})"
+        assert ncore_actual == expected_ncore, (
+            f"ECP core mismatch for {sym} (Z={z}): got {ncore_actual}, expected {expected_ncore}"
+        )
+        assert int(mol.nelectron) == z - expected_ncore
+
+    # Confirm Ce-Lu still raise ValueError even when PySCF is installed.
+    for z in range(58, 72):
+        sym = z_to_sym[z]
+        with pytest.raises(ValueError, match="4f lanthanide"):
+            build_gqc_rxn3c_mol([sym], [[0.0, 0.0, 0.0]], charge=0, spin=z % 2)

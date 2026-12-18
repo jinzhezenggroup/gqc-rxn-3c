@@ -304,6 +304,7 @@ def make_nat_fig2() -> None:
     """Nature-grade Fig. 2: (a) Unit-clean v1.0->v1.3 % reduction, (b) Analytic radial SRB force curves, (c) Force-supervised g_x(w,u)."""
     step1 = load_json("v13/cand_v13_step1.json")
     final = load_json("v13/gqc_rxn_3c_v13_frozen.json")
+    hess = load_json("v13/hessian_v13_corrected.json")
 
     fig = plt.figure(figsize=(15.0, 4.95))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.18, 1.05, 1.05], wspace=0.31)
@@ -319,7 +320,7 @@ def make_nat_fig2() -> None:
         ("DIPCS10 Double IP\n(v1.2→v1.3, kcal mol$^{-1}$)", 63.52, 5.27),
         ("HMGB11 P3–P6 Bonds\n(v1.1→v1.3 $Z_{\\mathrm{val}}$, pm)", 22.59, 2.04),
         ("G21EA Electron Affin.\n(v1.2→v1.3, kcal mol$^{-1}$)", 30.00, 3.07),
-        ("BH76-RKS Anionic S$_N$2\n(v1.0→v1.3, kcal mol$^{-1}$)", 6.70, 0.90),
+        ("BH76-RKS (16 anionic 0.87)\n(v1.0→v1.3, kcal mol$^{-1}$)", 6.70, 0.90),
         ("MOR41 3d–5d TM\n(v1.1→v1.3, kcal mol$^{-1}$)", 6.07, 1.98),
         ("W4-17 All Bonds\n(v1.0→v1.3, pm)", 1.12, 0.65),
         ("Free Fitted Parameters\n(v1.0→v1.3, count)", 20.0, 16.0),
@@ -441,8 +442,9 @@ def make_nat_fig2() -> None:
     ax_c.plot([], [], color=COLORS["dark"], ls="-", lw=2.0, label="Step 2 (Force-sup.)")
     ax_c.plot([], [], color=COLORS["dark"], ls="--", lw=1.2, alpha=0.7, label="Step 1 (Energy-only)")
     ax_c.axvline(0.0, color=COLORS["muted"], ls=":", lw=0.9)
-    ax_c.text(0.04, 0.78, "UEG ($w=0$, $c_{x,00}=9/10$)", ha="left", va="bottom", fontsize=6.1, color=COLORS["muted"])
-    ax_c.annotate("Adjoint force supervision\n+ exact $c_{\\mathrm{os},00}=1$ & H-norm\n(grid drift 1.30 cm$^{-1}$)",
+    grid_drift_gqc = float(hess["grid_smoothness_g2_vs_g4"]["gqc-rxn-3c"]["all_modes_grid_mae_cm1"])
+    ax_c.text(0.04, 0.78, "SR-X UEG ($w=0$, $c_{x,00}=9/10$)", ha="left", va="bottom", fontsize=6.0, color=COLORS["muted"])
+    ax_c.annotate(f"Adjoint force supervision\n+ exact $c_{{\\mathrm{{os}},00}}=1$ & H-norm\n(grid drift {grid_drift_gqc:.2f} cm$^{{-1}}$)",
                   xy=(-0.38, 2.98), xytext=(-0.34, 3.68),
                   ha="center", va="center", fontsize=6.05, fontweight="bold", color=COLORS["gqc"],
                   bbox=dict(boxstyle="round,pad=0.24", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),
