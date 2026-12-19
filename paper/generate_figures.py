@@ -1409,7 +1409,7 @@ def make_fig5() -> None:
     ax_bl.text(
         -3.34,
         16.2,
-        "★ Barrier subsets (7/7)\n5/7 lower MAE vs. $\\omega$B97X-3c\nWTMAD-2: 4.40 vs. 5.22",
+        "★ Barrier subsets (7/7)\n5/7 lower MAE vs. $\\omega$B97X-3c\nWTMAD-2: 4.32 vs. 5.13",
         ha="left",
         va="center",
         fontsize=6.65,
