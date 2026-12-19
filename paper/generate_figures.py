@@ -1050,7 +1050,8 @@ def make_fig4() -> None:
 # ---------------------------------------------------------------------------
 def make_fig5() -> None:
     """Build Fig. 5: Matched 40-set GMTKN55 WTMAD-2, full 55/55 H-Rn, and all 40 subset ratios."""
-    from decimal import Decimal, ROUND_HALF_UP
+    from decimal import ROUND_HALF_UP, Decimal
+
     from matplotlib.lines import Line2D
 
     audit = load_json("v13/statistical_audit_bootstrap_v13.json")["gmtkn55_harmonization"]
@@ -1760,8 +1761,8 @@ def make_fig7() -> None:
     ca_mace = {s["system"]: s for s in ca_mace_raw["systems"]}
     ca_gxtb = {s["system"]: s for s in ca_gxtb_raw["systems"]}
 
-    fig = plt.figure(figsize=(14.6, 5.20))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.10, 1.22, 1.00], wspace=0.31)
+    fig = plt.figure(figsize=(14.8, 5.20))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.08, 1.22, 1.08], wspace=0.31)
 
     # --- Panel (a): Zero-Refit 3d–5d Transition-Metal Benchmarks ---
     ax_a = fig.add_subplot(gs[0])
@@ -1923,7 +1924,7 @@ def make_fig7() -> None:
     # --- Panel (c): Ni(III) Catalysis Reliability Audit (UKS SCF Conv. & Sign Fidelity) ---
     ax_c = fig.add_subplot(gs[2])
     style_axes(ax_c, grid_axis="y")
-    set_panel_title(ax_c, "c", "Ni(III) UKS convergence & DFT sign agreement", pad=38)
+    set_panel_title(ax_c, "c", "Ni(III) UKS SCF & DFT sign fidelity", pad=38)
 
     # Compute exact SCF convergence (out of 18 TSs) and overall sign fidelity (out of 9 catalysts)
     ca_methods_raw = [

@@ -23,7 +23,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, LightSource, TwoSlopeNorm
+from matplotlib.colors import LightSource, LinearSegmentedColormap, TwoSlopeNorm
 from matplotlib.patches import FancyArrowPatch, Rectangle
 from mpl_toolkits.mplot3d import proj3d
 
@@ -328,7 +328,7 @@ def draw_panel_a_editorial(fig) -> None:
     ax.plot([0.18, 0.18], [0.22, 1.56], color=P["blue_dark"], lw=2.3, solid_capstyle="butt", zorder=6)
     ax.text(0.38, 1.38, "Human physical constraints", fontsize=10.2, fontweight="bold", color=P["ink"], ha="left", va="center")
     ax.text(0.38, 0.88, "Closed-form KS (0 NN) · exact $p/q$", fontsize=9.1, color=P["muted"], ha="left", va="center")
-    ax.text(0.38, 0.40, "$\\Delta N_{\\mathrm{param}} \\leq 0$ · family-split holdout", fontsize=9.1, color=P["muted"], ha="left", va="center")
+    ax.text(0.38, 0.40, "Stage III–V $\\Delta N_{\\mathrm{param}} \\leq 0$ · family split", fontsize=9.1, color=P["muted"], ha="left", va="center")
 
     # Subtle flow arrow Zone 1 -> Zone 2
     draw_arrow(ax, 4.92, 3.62, 5.40, 3.62, col="#64748B", lw=1.35, ms=9.5)

@@ -357,7 +357,8 @@ def make_nat_fig2() -> None:
     style_ax(ax_b, "both")
     panel_title(ax_b, "b", "Radial SRB force: $Z^{3/2}$ → $Z_{\\mathrm{eff}}$ → $Z_{\\mathrm{val}}$", pad=52)
 
-    srb4_terms = [(2.0, -23.0 / 452000.0), (3.5, 27.0 / 26920.0), (4.5, -373.0 / 192250.0), (5.5, 47.0 / 49150.0)]
+    # Exact frozen v1.0 4-SRB weights from manifests/m2/m2_step_b_final.json
+    srb4_terms = [(2.0, -23.0 / 424000.0), (3.5, 901.0 / 860000.0), (4.5, -177.0 / 88000.0), (5.5, 92.0 / 97875.0)]
     srb1_s_v11 = 306.0 / 75727.0
     srb1_s_v13 = 5171.0 / 523000.0
     srb1_eta = 4.5
@@ -367,24 +368,24 @@ def make_nat_fig2() -> None:
     z_val = {"C": 4, "Cl": 7, "Br": 7, "I": 7}
     u = np.linspace(0.75, 1.45, 300)
 
-    def force_z15(ea: str, eb: str) -> np.ndarray:
+    def force_z15(ea: str, eb: str, u_arr: np.ndarray | float = u) -> np.ndarray:
         r0 = r_cov[ea] + r_cov[eb]
         pref = (z_eff[ea] * z_eff[eb]) ** 1.5
-        dE = np.zeros_like(u)
+        dE = np.zeros_like(u_arr, dtype=float)
         for eta, sm in srb4_terms:
-            dE += sm * eta * 1.5 * np.sqrt(u) * np.exp(-eta * (u ** 1.5))
+            dE += sm * eta * 1.5 * np.sqrt(u_arr) * np.exp(-eta * (u_arr ** 1.5))
         return (pref / r0) * dE * 1000.0
 
-    def force_1srb_zeff(ea: str, eb: str) -> np.ndarray:
+    def force_1srb_zeff(ea: str, eb: str, u_arr: np.ndarray | float = u) -> np.ndarray:
         r0 = r_cov[ea] + r_cov[eb]
         pref = (z_eff[ea] * z_eff[eb]) ** 1.0
-        dE = srb1_s_v11 * srb1_eta * 1.5 * np.sqrt(u) * np.exp(-srb1_eta * (u ** 1.5))
+        dE = srb1_s_v11 * srb1_eta * 1.5 * np.sqrt(u_arr) * np.exp(-srb1_eta * (u_arr ** 1.5))
         return (pref / r0) * dE * 1000.0
 
-    def force_1srb_zval(ea: str, eb: str) -> np.ndarray:
+    def force_1srb_zval(ea: str, eb: str, u_arr: np.ndarray | float = u) -> np.ndarray:
         r0 = r_cov[ea] + r_cov[eb]
         pref = (z_val[ea] * z_val[eb]) ** 1.0
-        dE = srb1_s_v13 * srb1_eta * 1.5 * np.sqrt(u) * np.exp(-srb1_eta * (u ** 1.5))
+        dE = srb1_s_v13 * srb1_eta * 1.5 * np.sqrt(u_arr) * np.exp(-srb1_eta * (u_arr ** 1.5))
         return (pref / r0) * dE * 1000.0
 
     ax_b.axhline(0.0, color=COLORS["dark"], lw=0.75, ls=":", alpha=0.65)
@@ -395,11 +396,10 @@ def make_nat_fig2() -> None:
     ax_b.plot(u, force_1srb_zval("Cl", "Cl"), color=COLORS["wb97x3c"], ls="-", lw=1.7, label="v1.3 $Z_{\\mathrm{val}}$ Cl–Cl (7)", zorder=4)
     ax_b.plot(u, force_1srb_zval("C", "C"), color=COLORS["teal"], ls=":", lw=1.8, label="v1.3 $Z_{\\mathrm{val}}$ C–C (4)", zorder=4)
 
-    cl_old = float(force_z15("Cl", "Cl")[np.argmin(np.abs(u - 1.00))])
-    br_v11_eq = float(force_1srb_zeff("Br", "Br")[np.argmin(np.abs(u - 1.00))])
-    idx_br_vis = int(np.argmin(np.abs(u - 1.12)))
-    br_v11_vis = float(force_1srb_zeff("Br", "Br")[idx_br_vis])
-    br_v13 = float(force_1srb_zval("Br", "Br")[np.argmin(np.abs(u - 1.00))])
+    cl_old = float(force_z15("Cl", "Cl", 1.0))
+    br_v11_eq = float(force_1srb_zeff("Br", "Br", 1.0))
+    br_v11_vis = float(force_1srb_zeff("Br", "Br", 1.12))
+    br_v13 = float(force_1srb_zval("Br", "Br", 1.0))
     ax_b.annotate(f"v1.0 Cl–Cl ($u=1$): {cl_old:.1f}\nv1.1 Br–Br ($u=1$): {br_v11_eq:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$",
                   xy=(1.12, br_v11_vis), xytext=(1.28, 36.5),
                   fontsize=5.85, fontweight="bold", color=COLORS["m062x"], ha="center",
