@@ -1112,21 +1112,17 @@ def make_fig5() -> None:
         ("overall", f"Overall (40 sets)\n(N = {n_rxns_40:,})"),
     ]
 
-    # Exact category WTMAD-2 (57.82 weight) for matched 40 complete shared subsets
+    # Exact category WTMAD-2 (Goerigk-2017 standard 56.84 weight) for matched 40 complete shared subsets
     v_w97x_40 = [
-        c40_5782["wb97x-3c"]["wtmad2_overall"]
+        c40_5684["wb97x-3c"]["wtmad2_overall"]
         if k == "overall"
-        else c40_5782["wb97x-3c"]["wtmad2_by_category"][k]
+        else c40_5684["wb97x-3c"]["wtmad2_by_category"][k]
         for k, _ in cats_40
     ]
     v_gqc_40 = [
-        c40_5782["gqc-rxn-3c_v13"]["wtmad2_overall"]
+        c40_5684["gqc-rxn-3c_v13"]["wtmad2_overall"]
         if k == "overall"
-        else (
-            float(g_v13["wtmad2_by_category"]["barriers"])
-            if k == "barriers"
-            else c40_5782["gqc-rxn-3c_v13"]["wtmad2_by_category"][k]
-        )
+        else c40_5684["gqc-rxn-3c_v13"]["wtmad2_by_category"][k]
         for k, _ in cats_40
     ]
 
@@ -1158,16 +1154,12 @@ def make_fig5() -> None:
         zorder=3,
     )
 
-    # Annotate matched 40-set bars (show both 57.82 and Goerigk-2017 56.84 weights on Overall)
-    w97x_40_5684 = c40_5684["wb97x-3c"]["wtmad2_overall"]
-    gqc_40_5684 = c40_5684["gqc-rxn-3c_v13"]["wtmad2_overall"]
-    for idx_r, (bar_w, vw, bar_g, vg) in enumerate(zip(b_w97x, v_w97x_40, b_gqc, v_gqc_40)):
-        txt_w = f"{fmt2(vw)} ({fmt2(w97x_40_5684)}†)" if idx_r == 5 else fmt2(vw)
-        txt_g = f"{fmt2(vg)} ({fmt2(gqc_40_5684)}†)" if idx_r == 5 else fmt2(vg)
+    # Annotate matched 40-set bars (unified Goerigk-2017 56.84 weight matching Table 3)
+    for bar_w, vw, bar_g, vg in zip(b_w97x, v_w97x_40, b_gqc, v_gqc_40):
         ax_a.text(
             vw + 0.18,
             bar_w.get_y() + bar_w.get_height() / 2,
-            txt_w,
+            fmt2(vw),
             va="center",
             ha="left",
             fontsize=7.6,
@@ -1177,7 +1169,7 @@ def make_fig5() -> None:
         ax_a.text(
             vg + 0.18,
             bar_g.get_y() + bar_g.get_height() / 2,
-            txt_g,
+            fmt2(vg),
             va="center",
             ha="left",
             fontsize=7.7,
@@ -1186,11 +1178,11 @@ def make_fig5() -> None:
             zorder=4,
         )
 
-    # Subtle delta callout next to Barrier Heights win
+    # Subtle delta callout next to Barrier Heights win (56.84 weight: 4.32 - 5.13 = -0.81)
     ax_a.text(
         13.60,
         0.0,
-        "Barriers: −0.82\n(5/7 subsets lower)",
+        "Barriers: −0.81\n(5/7 subsets lower)",
         va="center",
         ha="right",
         fontsize=6.9,
@@ -1215,9 +1207,8 @@ def make_fig5() -> None:
         zorder=4,
     )
 
-    # Full 55/55 H-Rn bars: published r2SCAN-3c+gCP (7.50, 56.84 weight) vs GQC-Rxn-3c (6.60 / 6.49†)
+    # Full 55/55 H-Rn bars: published r2SCAN-3c+gCP (7.50) vs GQC-Rxn-3c (6.49), both 56.84 weight
     r2s_lit_55 = 7.50
-    gqc_55_5782 = float(g_v13["wtmad2_overall"])
     gqc_55_5684 = float(c55_5684["wtmad2_overall"])
 
     b_r2s_55 = ax_a.barh(
@@ -1234,7 +1225,7 @@ def make_fig5() -> None:
     )
     b_gqc_55 = ax_a.barh(
         [y_55 + h / 2],
-        [gqc_55_5782],
+        [gqc_55_5684],
         height=h,
         color=COLORS["gqc"],
         edgecolor=COLORS["dark"],
@@ -1244,7 +1235,7 @@ def make_fig5() -> None:
     ax_a.text(
         r2s_lit_55 + 0.18,
         b_r2s_55[0].get_y() + b_r2s_55[0].get_height() / 2,
-        f"{r2s_lit_55:.2f}† (lit.)",
+        f"{r2s_lit_55:.2f} (lit.)",
         va="center",
         ha="left",
         fontsize=7.5,
@@ -1253,9 +1244,9 @@ def make_fig5() -> None:
         zorder=4,
     )
     ax_a.text(
-        gqc_55_5782 + 0.18,
+        gqc_55_5684 + 0.18,
         b_gqc_55[0].get_y() + b_gqc_55[0].get_height() / 2,
-        f"{fmt2(gqc_55_5782)} ({fmt2(gqc_55_5684)}†)",
+        fmt2(gqc_55_5684),
         va="center",
         ha="left",
         fontsize=7.7,
@@ -1275,7 +1266,7 @@ def make_fig5() -> None:
     ax_a.set_ylim(7.45, -0.58)
     ax_a.set_xlim(0, 14.0)
     ax_a.set_xticks([0, 2, 4, 6, 8, 10, 12, 14])
-    ax_a.set_xlabel("WTMAD-2 (kcal mol$^{-1}$, 57.82 wt.; †Goerigk 56.84 wt.)", labelpad=6)
+    ax_a.set_xlabel("WTMAD-2 (kcal mol$^{-1}$, Goerigk-2017 56.84 wt.)", labelpad=6)
 
     # =========================================================================
     # Panel (b): ALL 40 Complete Shared Subsets (Zero Cherry-Picking, 2-Column)
