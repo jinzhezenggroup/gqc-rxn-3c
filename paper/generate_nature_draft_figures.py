@@ -398,19 +398,19 @@ def make_nat_fig2() -> None:
 
     cl_old = float(force_z15("Cl", "Cl", 1.0))
     br_v11_eq = float(force_1srb_zeff("Br", "Br", 1.0))
-    br_v11_vis = float(force_1srb_zeff("Br", "Br", 1.12))
+    br_v11_vis = float(force_1srb_zeff("Br", "Br", 1.11))
     br_v13 = float(force_1srb_zval("Br", "Br", 1.0))
-    ax_b.annotate(f"v1.0 Cl–Cl ($u=1$): {cl_old:.1f}\nv1.1 Br–Br ($u=1$): {br_v11_eq:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$",
-                  xy=(1.12, br_v11_vis), xytext=(1.28, 36.5),
-                  fontsize=5.85, fontweight="bold", color=COLORS["m062x"], ha="center",
-                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.7),
+    ax_b.annotate(f"At 1.00 (m$E_\\mathrm{{h}}$ bohr$^{{-1}}$):\nv1.0 Cl–Cl: {cl_old:.1f}\nv1.1 Br–Br: {br_v11_eq:.1f}",
+                  xy=(1.11, br_v11_vis), xytext=(1.44, 42.6),
+                  fontsize=5.75, fontweight="bold", color=COLORS["m062x"], ha="right", va="center",
+                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.7, alpha=0.96),
                   arrowprops=dict(arrowstyle="->", color=COLORS["m062x"], lw=0.9),
                   annotation_clip=False, zorder=8)
-    ax_b.annotate(f"v1.3 $Z_{{\\mathrm{{val}}}}$ ($u=1$): {br_v13:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$\nHMGB11 22.6→2.04 pm",
+    ax_b.annotate(f"v1.3 $Z_{{\\mathrm{{val}}}}$ Br–Br (at 1.00):\n{br_v13:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$\nHMGB11 22.59→2.04 pm",
                   xy=(1.00, br_v13),
-                  xytext=(1.44, 27.5),
-                  fontsize=5.95, fontweight="bold", color=COLORS["gqc"], ha="right", va="center",
-                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),
+                  xytext=(1.44, 31.0),
+                  fontsize=5.75, fontweight="bold", color=COLORS["gqc"], ha="right", va="center",
+                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7, alpha=0.96),
                   arrowprops=dict(arrowstyle="->", color=COLORS["gqc"], lw=0.9), zorder=8)
 
     ax_b.set_xlim(0.75, 1.45)

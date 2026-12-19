@@ -34,16 +34,16 @@ All numbers below are reproducible directly from the archived JSON manifests in 
 | **CYCLO70\_BH** (130, MAE / Max, kcal/mol) | 7.90 / 13.5 | 4.88 / 9.5 | 1.62 / 5.3 | **1.22** / 3.2 | 2.39 / 8.3 | 1.60 / 4.1 | **1.61 / 5.6** |
 | **L7 Dispersion** (7, MAE / Max, kcal/mol) | 1.71 / 3.8 | 2.04 / 5.2 | 1.74 / 3.9 | 0.83 / 2.0 | 1.32 / 2.8 | 1.34 / 2.9 | **0.80 / 2.3** |
 | **CC300 Forces** (415, Frame-Avg MAE / RMSE, mEh/bohr) | 3.37 / 4.61 | 3.55 / 5.37 | 3.42 / 5.37 | 2.92 / 4.64 | 2.88 / 4.31 | **2.23** / 3.43 | **2.52 / 3.94** |
-| **W4-17-val Bonds** (211, All / 2nd-row MAD, pm) | 0.91 / 0.66 | 0.68 / 1.05 | 0.62 / 1.04 | 0.50 / 0.81 | 0.55 / 0.80 | **0.44** / 0.69 | **0.65 / 0.60** |
+| **W4-17-val Bonds** (211, All / 2nd-row MAD, pm) | 0.91§ / 0.66§ | 0.68 / 1.05 | 0.62 / 1.04 | 0.50 / 0.81 | 0.55 / 0.80 | **0.44** / 0.69 | **0.65 / 0.60** |
 | **HMGB11 Heavy Bonds** (11, Period 3–6 MAD, pm) | 1.6† | 1.6† | — | — | — | — | **2.04** |
-| **GMTKN55 55/55 WTMAD-2** (All / 7 Barriers, kcal/mol) | 7.50† / 15.34 | 5.24 / 5.13 | 5.99 / 4.54 | **3.39 / 3.45** | 53.42 / 4.45 | 2.80† / 3.46† | **6.49 / 4.32** |
+| **GMTKN55 55/55 WTMAD-2** (All / 7 Barriers, kcal/mol) | 7.50† / 15.34§ | 5.24¶ / 5.13¶ | 5.99 / 4.54 | **3.39 / 3.45** | 53.42 / 4.45 | 2.80† / 3.46† | **6.49 / 4.32** |
 | **MOBH28 TM Barriers** (56, MAE / Max, kcal/mol) | 2.62 / 9.0 | 3.05 / 9.1 | 2.43 / 10.8 | 1.65 / 6.1 | 3.19 / 14.7 | 1.94‡ / 9.1 | **1.54 / 4.8** |
 | **MOR41 Closed-Shell TM** (41, MAE / Max, kcal/mol) | 3.83 / 12.5 | 3.39 / 10.9 | 6.36 / 19.1 | **1.95** / 4.8 | 4.51 / 18.3 | 3.18‡ / 8.3 | **1.98 / 5.1** |
 | **ROST61 Open-Shell TM** (61, MAE, kcal/mol) | **2.99** | 5.64 | 7.08 | 2.78† | 4.83 | 3.38† | **4.44** |
-| **Prospective GSCDB Barriers** (Core 60 / All 160, kcal/mol) | 5.30 / 5.11 | 3.74 / 2.68 | 3.22 / 2.79 | **2.26 / 2.59** | 3.19 / 2.83 | — | **3.45 / 3.47** |
+| **Prospective GSCDB Barriers** (Core 60 / Matched 158, kcal/mol) | 5.30 / 4.97 | 3.74 / 2.68 | 3.22 / 2.81 | **2.26 / 2.60** | 3.19 / 2.83 | — | **3.45 / 3.47** |
 | **RTX 5090 E+F Wall Time** (45-atom, grid 2, s) | 15.60 | 50.17 | 45.50 | 110.23 | 0.072 | 161.22 | **22.98** |
 
-> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11). ‡ Converged subset for Skala-1.1/def2-TZVP (46/56 MOBH28, 35/41 MOR41). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
+> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11). ‡ Converged subset for Skala-1.1/def2-TZVP (46/56 MOBH28, 35/41 MOR41). § r²SCAN-3c evaluated without gCP on W4-17-val and GMTKN55 7-barrier subsets (see Main Text Table 3 footnote a). ¶ ωB97X-3c GMTKN55 covers 40 complete + 10 partial subsets (1,329 reactions; head-to-head 40-subset matched WTMAD-2 is 5.73 vs 7.08, 20–20 ties; see Main Text Table 3 footnote a). Prospective GSCDB Matched 158 denotes the 158/160 barriers converged across all six methods (GQC-Rxn-3c skips two `TRIP50` UKS paths; all-160 baseline MAEs are in Table S10b). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
 
 ---
 
@@ -81,7 +81,7 @@ print(f"E = {res.energy_eh:.10f} Eh | converged = {res.converged} | F shape = {r
 
 > **Important notes on element scope & GPU forces**:
 > 1. **72-element Karlsruhe `def2` guard**: `evaluate_gqc_rxn3c` supports `H–La` ($Z=1\text{--}57$) and `Hf–Rn` ($Z=72\text{--}86$) with `ma-def2-svp-pol` (`def2-svp` on H, `ma-def2-svp` on $Z \ge 2$), `def2-universal-jkfit`, and `def2-ECP` ($Z \ge 37$). Passing $4f$ lanthanides (`Ce–Lu`, $Z=58\text{--}71$) raises an explicit `ValueError` rather than silently running an unphysical all-electron calculation.
-> 2. **GPU force guard**: `evaluate_gqc_rxn3c(..., use_gpu=True)` accelerates SCF energies (including `C-PCM` solvation) on `gpu4pyscf`, whereas `use_gpu=True, compute_forces=True` intentionally raises `NotImplementedError` because upstream `gpu4pyscf.grad` instantiates a fresh `NumInt()` inside `get_exc_full_response` (`grid_response=True`) that drops instance-level custom XC callbacks. Use `use_gpu=False` (CPU PySCF), compiled class-scoped CUDA/NVRTC dispatch (`tests/test_pyscf_plugin.py` / `manifests/v13/pyscf_parity_v13.json`), or native CUDA kernels in [GenerativeQC](https://github.com/njzjz/GenerativeQC) for analytic forces.
+> 2. **GPU force guard**: `evaluate_gqc_rxn3c(..., use_gpu=True)` accelerates SCF energies (including `C-PCM` solvation) on `gpu4pyscf`, whereas `use_gpu=True, compute_forces=True` intentionally raises `NotImplementedError` because upstream `gpu4pyscf.grad` instantiates a fresh `NumInt()` inside `get_exc_full_response` (`grid_response=True`) that drops instance-level custom XC callbacks. Use `use_gpu=False` (CPU PySCF), the standalone class-scoped compiled FP64 CUDA/NVRTC benchmark script ([`scripts/benchmark_gpu4pyscf_v13_forces.py`](scripts/benchmark_gpu4pyscf_v13_forces.py) / [`manifests/v13/pyscf_parity_v13.json`](manifests/v13/pyscf_parity_v13.json)), or native CUDA kernels in [GenerativeQC](https://github.com/njzjz/GenerativeQC) for analytic forces.
 
 ---
 
@@ -122,6 +122,8 @@ gqc-rxn-3c/
 ├── manifests/
 │   ├── v13/                        # All frozen v1.3 benchmark, bootstrap, prospective, ablation & parity JSONs
 │   └── pub/                        # External baseline manifests & autonomous_discovery_ledger.json
+├── scripts/
+│   └── benchmark_gpu4pyscf_v13_forces.py # Standalone GPU4PySCF CUDA/NVRTC force-parity & RTX 5090 timing script
 ├── paper/
 │   ├── generate_fig1_ncs_poetic.py # Main Text Figure 1 generator
 │   ├── generate_nature_draft_figures.py # Main Text Figure 2 generator (von Weizsäcker physical domain)

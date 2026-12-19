@@ -17,11 +17,17 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-import cupy as cp
 import numpy as np
-from gpu4pyscf.dft import numint as gpu_numint
-from gpu4pyscf.dft import rks as gpu_rks
-from gpu4pyscf.dft import uks as gpu_uks
+
+# Lazily populated by _ensure_gpu_backend() so importing or running `--help`
+# succeeds cleanly on CPU-only machines without CuPy/GPU4PySCF installed.
+cp: Any = None
+gpu_numint: Any = None
+gpu_rks: Any = None
+gpu_uks: Any = None
+_CUDA_MOD: Any = None
+_RKS_KERN: Any = None
+_UKS_KERN: Any = None
 
 BOHR_TO_ANGSTROM = 0.529177210903
 from gqc_rxn.datasets import SYMBOL_TO_Z
@@ -408,17 +414,37 @@ extern "C" __global__ void gqc_rxn3c_uks_kernel(
 }
 """
 
-_CUDA_MOD = cp.RawModule(code=_CUDA_GQC_RXN3C_SRC)
-_RKS_KERN = _CUDA_MOD.get_function("gqc_rxn3c_rks_kernel")
-_UKS_KERN = _CUDA_MOD.get_function("gqc_rxn3c_uks_kernel")
+def _ensure_gpu_backend() -> None:
+    """Import CuPy/GPU4PySCF and compile the FP64 NVRTC XC kernels on first GPU use."""
+    global cp, gpu_numint, gpu_rks, gpu_uks, _CUDA_MOD, _RKS_KERN, _UKS_KERN
+    if _CUDA_MOD is not None:
+        return
+    import cupy as _cp
+    from gpu4pyscf.dft import numint as _gpu_numint
+    from gpu4pyscf.dft import rks as _gpu_rks
+    from gpu4pyscf.dft import uks as _gpu_uks
+
+    cp = _cp
+    gpu_numint = _gpu_numint
+    gpu_rks = _gpu_rks
+    gpu_uks = _gpu_uks
+    _CUDA_MOD = cp.RawModule(code=_CUDA_GQC_RXN3C_SRC)
+    _RKS_KERN = _CUDA_MOD.get_function("gqc_rxn3c_rks_kernel")
+    _UKS_KERN = _CUDA_MOD.get_function("gqc_rxn3c_uks_kernel")
+
+
+def _parse_rational(value: Any) -> float:
+    """Parse exact rational strings (e.g., '9/20') or numeric literals to float64."""
+    return float(Fraction(str(value)))
 
 
 def make_cuda_eval_xc_eff(cand: dict[str, Any]):
-    omega_val = float(Fraction(cand["omega"]))
-    c_x_sr = float(Fraction(cand["c_x_sr"]))
-    d_cx = cp.asarray([float(Fraction(v)) for v in cand["c_x"]], dtype=cp.float64)
-    d_css = cp.asarray([float(Fraction(v)) for v in cand["c_ss"]], dtype=cp.float64)
-    d_cos = cp.asarray([float(Fraction(v)) for v in cand["c_os"]], dtype=cp.float64)
+    _ensure_gpu_backend()
+    omega_val = _parse_rational(cand["omega"])
+    c_x_sr = _parse_rational(cand["c_x_sr"])
+    d_cx = cp.asarray([_parse_rational(v) for v in cand["c_x"]], dtype=cp.float64)
+    d_css = cp.asarray([_parse_rational(v) for v in cand["c_ss"]], dtype=cp.float64)
+    d_cos = cp.asarray([_parse_rational(v) for v in cand["c_os"]], dtype=cp.float64)
 
     def _cuda_eval_xc_eff(
         xc_code: Any,
@@ -479,6 +505,7 @@ def make_cuda_eval_xc_eff(cand: dict[str, Any]):
 @contextlib.contextmanager
 def patch_gpu_numint_class(eval_xc_eff_fn, omega_val: float, c_x_sr: float):
     """Context manager patching gpu4pyscf.dft.numint.NumInt so grad.get_exc_full_response uses GQC-Rxn-3c."""
+    _ensure_gpu_backend()
     cls = gpu_numint.NumInt
     orig_eval = cls.eval_xc_eff
     orig_rsh = cls.rsh_and_hybrid_coeff
@@ -497,9 +524,9 @@ def patch_gpu_numint_class(eval_xc_eff_fn, omega_val: float, c_x_sr: float):
 def compute_d4_srb(sp: dict[str, Any], mol: Any, cand: dict[str, Any], *, grad: bool = True):
     from pyscf.dispersion import dftd4
 
-    s8 = float(Fraction(cand["d4_s8"]))
-    a1 = float(cand["d4_a1"])
-    a2 = float(cand["d4_a2"])
+    s8 = _parse_rational(cand["d4_s8"])
+    a1 = _parse_rational(cand["d4_a1"])
+    a2 = _parse_rational(cand["d4_a2"])
     d4 = dftd4.DFTD4Dispersion(mol, xc="wb97m", atm=True)
     d4.set_param(s6=1.0, s8=s8, s9=1.0, a1=a1, a2=a2)
     d4_res = d4.get_dispersion(grad=grad)
@@ -512,9 +539,9 @@ def compute_d4_srb(sp: dict[str, Any], mol: Any, cand: dict[str, Any], *, grad: 
         z_arr,
         coords_bohr,
         SRBParams(
-            s_srb=float(Fraction(cand["srb_weights"][0][1])),
-            eta=float(cand["srb_weights"][0][0]),
-            z_exp=float(cand.get("srb_z_exp", 1.0)),
+            s_srb=_parse_rational(cand["srb_weights"][0][1]),
+            eta=_parse_rational(cand["srb_weights"][0][0]),
+            z_exp=_parse_rational(cand.get("srb_z_exp", 1.0)),
             z_mode=str(cand.get("srb_z_mode", "z_val")),
         ),
     )
@@ -522,6 +549,7 @@ def compute_d4_srb(sp: dict[str, Any], mol: Any, cand: dict[str, Any], *, grad: 
 
 
 def run_gpu_force_parity(cand: dict[str, Any]) -> dict[str, Any]:
+    _ensure_gpu_backend()
     test_mols = [
         {
             "id": "H2O_RKS",
@@ -750,6 +778,7 @@ def run_gpu_force_parity(cand: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_live_rtx5090_timing_v13(cand: dict[str, Any]) -> dict[str, Any]:
+    _ensure_gpu_backend()
     bundle = json.loads(BUNDLE_PATH.read_text(encoding="utf-8"))
     species_id = "BH9::BH9_02_68P"
     sp = bundle["species"][species_id]
