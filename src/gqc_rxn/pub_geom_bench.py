@@ -118,6 +118,7 @@ def _eval_method_ef_cpu(
     candidate: dict[str, Any] | None,
     vdzp_nwchem: Path | None,
     grid_level: int,
+    include_gcp: bool = True,
 ) -> tuple[float, np.ndarray, bool]:
     """Evaluate energy (Eh) and analytic forces (Eh/bohr) on CPU PySCF."""
     sp_mod = dict(sp)
@@ -251,7 +252,15 @@ def _eval_method_ef_cpu(
         d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
         res_d4 = d4.get_dispersion(grad=True)
         e_tot = e_elec + float(res_d4["energy"])
-        forces = -(g_elec + np.asarray(res_d4["gradient"], dtype=np.float64))
+        g_tot = g_elec + np.asarray(res_d4["gradient"], dtype=np.float64)
+        if include_gcp:
+            from pyscf.dispersion import gcp as pyscf_gcp
+
+            # Official r2SCAN-3c includes analytical gCP counterpoise energy & gradient.
+            res_gcp = pyscf_gcp.GCP(mol, method="r2scan3c").get_counterpoise(grad=True)
+            e_tot += float(res_gcp["energy"])
+            g_tot = g_tot + np.asarray(res_gcp["gradient"], dtype=np.float64)
+        forces = -g_tot
         return e_tot, forces, True
 
     if method == "m062x-d3":
@@ -307,12 +316,22 @@ def _eval_method_ef_cpu(
 
 
 def _opt_worker(
-    task: tuple[str, dict[str, Any], str, dict[str, Any] | None, Path | None, int, int],
+    task: tuple[Any, ...],
 ) -> dict[str, Any]:
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
-    sid, sp, method, candidate, vdzp_nwchem, grid_level, max_steps = task
+    try:
+        from pyscf import lib as pyscf_lib
+
+        pyscf_lib.num_threads(1)
+    except Exception:
+        pass
+    if len(task) == 8:
+        sid, sp, method, candidate, vdzp_nwchem, grid_level, max_steps, optimizer = task
+    else:
+        sid, sp, method, candidate, vdzp_nwchem, grid_level, max_steps = task
+        optimizer = "bfgs"
     pol = "rks" if int(sp["multiplicity"]) == 1 else "uks"
     ref_ang = np.asarray(sp["coords_angstrom"], dtype=np.float64)
     x0 = (ref_ang * ANGSTROM_TO_BOHR).reshape(-1)
@@ -339,16 +358,64 @@ def _opt_worker(
         return e, g
 
     try:
-        res = minimize(
-            _fun_and_jac,
-            x0,
-            method="BFGS",
-            jac=True,
-            options={"gtol": 1.0e-4, "maxiter": max_steps},
-        )
-        opt_ang = res.x.reshape(n, 3) / ANGSTROM_TO_BOHR
-        max_f = float(np.max(np.abs(res.jac))) if res.jac is not None else 999.0
-        conv = bool(max_f <= 3.0e-4 and eval_cache["ok"])
+        if optimizer == "geometric":
+            import tempfile
+
+            import geometric.engine
+            import geometric.molecule
+            import geometric.optimize
+
+            geom_mol = geometric.molecule.Molecule()
+            geom_mol.elem = list(sp["symbols"])
+            geom_mol.xyzs = [ref_ang.copy()]
+
+            class _W417Engine(geometric.engine.Engine):
+                def calc_new(self, coords: np.ndarray, dirname: str) -> dict[str, Any]:
+                    e_val, g_val = _fun_and_jac(np.asarray(coords, dtype=np.float64).reshape(-1))
+                    return {"energy": float(e_val), "gradient": g_val}
+
+            engine = _W417Engine(geom_mol)
+            safe_sid = sid.replace("::", "_").replace("/", "_")
+            with tempfile.TemporaryDirectory(prefix=f"w417_{safe_sid}_") as tmpd:
+                log_ini = Path(tmpd) / "geom.ini"
+                log_ini.write_text("", encoding="utf-8")
+                m_opt = geometric.optimize.run_optimizer(
+                    customengine=engine,
+                    input=str(log_ini),
+                    maxiter=max_steps,
+                    converge=[
+                        "energy",
+                        "1.0e-6",
+                        "grms",
+                        "1.5e-4",
+                        "gmax",
+                        "2.5e-4",
+                        "drms",
+                        "1.2e-3",
+                        "dmax",
+                        "1.8e-3",
+                    ],
+                    check=0,
+                    verbose=0,
+                )
+                opt_ang = np.asarray(m_opt.xyzs[-1], dtype=np.float64)
+            max_f = (
+                float(np.max(np.abs(eval_cache["last_g"])))
+                if eval_cache["last_g"] is not None
+                else 999.0
+            )
+            conv = bool(max_f <= 3.0e-4 and eval_cache["ok"])
+        else:
+            res = minimize(
+                _fun_and_jac,
+                x0,
+                method="BFGS",
+                jac=True,
+                options={"gtol": 1.0e-4, "maxiter": max_steps},
+            )
+            opt_ang = res.x.reshape(n, 3) / ANGSTROM_TO_BOHR
+            max_f = float(np.max(np.abs(res.jac))) if res.jac is not None else 999.0
+            conv = bool(max_f <= 3.0e-4 and eval_cache["ok"])
         metrics = geometry_error_metrics(list(sp["symbols"]), ref_ang, opt_ang)
         return {
             "species_id": sid,
@@ -453,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=58)
     p.add_argument("--grid-level", type=int, default=3)
     p.add_argument("--max-steps", type=int, default=80)
+    p.add_argument("--optimizer", choices=("bfgs", "geometric"), default="bfgs")
     args = p.parse_args(argv)
 
     bundle = json.loads(args.bundle.read_text(encoding="utf-8"))
@@ -463,7 +531,16 @@ def main(argv: list[str] | None = None) -> int:
 
     mols = select_w417_val_molecules(bundle)
     tasks = [
-        (sid, sp, args.method, cand, args.vdzp_nwchem, args.grid_level, args.max_steps)
+        (
+            sid,
+            sp,
+            args.method,
+            cand,
+            args.vdzp_nwchem,
+            args.grid_level,
+            args.max_steps,
+            args.optimizer,
+        )
         for sid, sp in mols
     ]
     records: list[dict[str, Any]] = []

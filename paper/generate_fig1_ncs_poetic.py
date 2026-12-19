@@ -336,7 +336,7 @@ def draw_panel_a_editorial(fig) -> None:
     # =========================================================================
     # ZONE 2 (Center, x = 5.50..10.65): Airy Parameter Compression Spine (20 -> 17 -> 17 -> 16*)
     # =========================================================================
-    ax.text(5.55, 6.72, "Autonomous analytical compression", fontsize=10.8, fontweight="bold", color=P["blue"], ha="left", va="center")
+    ax.text(5.55, 6.72, "Agent-executed analytical compression", fontsize=10.8, fontweight="bold", color=P["blue"], ha="left", va="center")
 
     px0, py0 = 6.26, 0.96
     pw, ph = 4.02, 3.74
@@ -609,18 +609,18 @@ def draw_bottom_half(fig) -> None:
     ax_p.axhspan(0.0, 2.0, color="#EEF7F5", alpha=0.75, zorder=0)
     ax_p.axhline(2.0, color=P["teal"], linestyle=":", linewidth=1.15, alpha=0.80, zorder=1, label="Near-chemical accuracy ($\\leq 2.0$ kcal mol$^{-1}$)")
 
-    ax_p.plot([0.072, 22.98, 110.23], [2.18, 1.82, 1.55], color=P["crimson"], lw=1.85, zorder=3, label="Global Pareto frontier")
-    ax_p.plot([0.30, 22.98, 110.23], [3.95, 1.82, 1.55], color="#475569", lw=1.40, ls="--", zorder=3, label="Self-consistent electronic-structure frontier")
+    ax_p.plot([0.072, 23.21, 118.71], [2.18, 1.82, 1.55], color=P["crimson"], lw=1.85, zorder=3, label="Global Pareto frontier (full-BH9)")
+    ax_p.plot([0.30, 18.23, 23.21, 118.71], [3.95, 2.61, 1.82, 1.55], color="#475569", lw=1.40, ls="--", zorder=3, label="Self-consistent electronic-structure frontier")
 
     pts = [
         ("AIMNet2-rxn*\n(4.48, 13 ms)", 0.013, 4.48, P["violet"], "v", 76, (0.036, 3.25), "center"),
         ("MACE-OMOL-0 (2.18, 72 ms)\nRMSE tail 5.46", 0.072, 2.18, P["plum"], "o", 96, (0.28, 0.76), "center"),
         ("g-xTB\n(3.95, 0.30 s)", 0.30, 3.95, P["steel"], "^", 84, (0.26, 4.92), "center"),
-        ("r$^2$SCAN-3c\n(7.62, 15.6 s;\npure mGGA)", 15.60, 7.62, P["ochre"], "D", 84, (150.0, 9.10), "center"),
-        ("$\\omega$B97X-3c\n(2.61, 50.2 s)", 50.17, 2.61, P["steel"], "s", 84, (36.0, 4.55), "center"),
-        ("M06-2X-D3/TZ\n(1.83, 45.5 s)", 45.50, 1.83, P["terracotta"], "h", 96, (10.5, 0.72), "center"),
-        ("$\\omega$B97M-V/TZD\n(1.55, 110 s)", 110.23, 1.55, P["navy"], "P", 108, (215.0, 0.72), "center"),
-        ("Skala-1.1/TZ\n(2.56, 161 s)", 161.22, 2.56, P["pine"], "X", 104, (265.0, 5.15), "center"),
+        ("r$^2$SCAN-3c\n(7.62, 16.6 s;\npure mGGA)", 16.59, 7.62, P["ochre"], "D", 84, (155.0, 9.10), "center"),
+        ("$\\omega$B97X-3c\n(2.61, 18.2 s)", 18.23, 2.61, P["steel"], "s", 84, (42.0, 4.55), "center"),
+        ("M06-2X-D3/TZ\n(1.83, 44.5 s)", 44.46, 1.83, P["terracotta"], "h", 96, (9.5, 0.72), "center"),
+        ("$\\omega$B97M-V/TZD\n(1.55, 119 s)", 118.71, 1.55, P["navy"], "P", 108, (225.0, 0.72), "center"),
+        ("Skala-1.1/TZ†\n(2.56, 174 s)", 173.75, 2.56, P["pine"], "X", 104, (285.0, 5.15), "center"),
     ]
     for lbl, tx, ty, col, mk, sz, (lx, ly), ha in pts:
         ax_p.scatter([tx], [ty], s=sz, color=col, marker=mk, edgecolor="white", linewidth=0.85, zorder=5)
@@ -638,12 +638,12 @@ def draw_bottom_half(fig) -> None:
             zorder=6,
         )
 
-    ax_p.scatter([22.98], [1.82], s=250, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=0.95, zorder=7)
+    ax_p.scatter([23.21], [1.82], s=250, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=0.95, zorder=7)
     ax_p.annotate(
         "GQC-Rxn-3c (16 exact rationals)\n"
-        "1.82 kcal mol$^{-1}$ · 23.0 s gpu4pyscf (v1.3)\n"
-        "2.2× vs. $\\omega$B97X-3c | 4.8× vs. $\\omega$B97M-V | 7.0× vs. Skala-1.1",
-        xy=(22.98, 2.02),
+        "1.82 kcal mol$^{-1}$ · 23.2 s (GPU4PySCF 1.9.3)\n"
+        "1.9× vs. M06-2X | 5.1× vs. $\\omega$B97M-V | 7.5× vs. Skala-1.1",
+        xy=(23.21, 2.02),
         xytext=(1.18, 6.45),
         fontsize=8.3,
         fontweight="bold",
@@ -722,7 +722,7 @@ def draw_bottom_half(fig) -> None:
     ax_h.plot([-0.42, 3.42], [-0.74, -0.74], color=P["crimson"], lw=1.40, clip_on=False)
     ax_h.text(1.5, -0.86, "26/28 lower (1.05–4.90×)\n+ 2 near-equal (1.00×)", fontsize=8.0, fontweight="bold", color=P["crimson"], ha="center", va="bottom", linespacing=1.08, clip_on=False)
     ax_h.plot([3.58, 5.42], [-0.74, -0.74], color="#64748B", lw=1.15, clip_on=False)
-    ax_h.text(4.5, -0.86, "4.8–7.0×\nslower", fontsize=8.3, style="italic", color="#475569", ha="center", va="bottom", linespacing=1.08, clip_on=False)
+    ax_h.text(4.5, -0.86, "5.1–7.5×\nslower", fontsize=8.3, style="italic", color="#475569", ha="center", va="bottom", linespacing=1.08, clip_on=False)
 
     for i in range(ratios.shape[0]):
         for j in range(ratios.shape[1]):

@@ -16,7 +16,7 @@ Official code, public PySCF/GPU4PySCF calculator interface, frozen datasets, ben
 **GQC-Rxn-3c (v1.3)** is a deterministic, closed-form range-separated hybrid (RSH) composite meta-GGA density functional designed for chemical reactivity across the **72-element Karlsruhe `def2` periodic-table scope** (`H–La`, $Z = 1\text{--}57$, and `Hf–Rn`, $Z = 72\text{--}86$; $4f$ lanthanides `Ce–Lu` are explicitly guarded against silent ECP omission).
 
 Key design properties:
-- **Compact analytical form**: **16 continuously fitted exact rational parameters**, **6 fixed physical hyperparameters**, and **zero neural layers inside the SCF cycle**.
+- **Compact analytical form**: **16 continuously fitted exact rational parameters**, exact UEG/D4 limits ($c_{x,\mathrm{LR}}=c_{\mathrm{os},00}=s_6=s_9=1$, $c_{x,00}=9/10$), **5 fixed/grid-screened physical hyperparameters** ($\omega, c_{x,\mathrm{SR}}, a_1, a_2, \eta$), and **zero neural layers inside the SCF cycle**.
 - **Coupled-cluster force supervision**: Jointly trained on main-group reaction energies, `DF-CCSD(T)/CBS(D,T)` reaction-path nuclear forces (`GQC-Rxn-CC300`), equilibrium zero-force anchors (`W4-17`), and a neutral H-atom energy norm via Cholesky-whitened implicit adjoint differentiation.
 - **Parameter-reducing redesign**: Three physical failure-diagnosis cycles simplified rather than expanded the functional ($20 \to 17 \to 16$ free parameters), pairing selective heavy-atom diffuse shells (`ma-def2-svp-pol`), bounded periodic-group valence-count single-scale `1-SRB` ($Z_{\mathrm{val}}$), exact short-range exchange and opposite-spin UEG limits ($c_{x,00}=9/10$, $c_{\mathrm{os},00}=1$), and neutral H-atom gauge anchoring.
 - **Physical boundedness & smoothness**: The degree $i+j \le 2$ short-range exchange enhancement factor satisfies $g_x(w, u) \in [0.881, 4.280]$ across the entire von Weizsäcker physically allowed domain $\tau_\sigma \ge \tau_{W,\sigma}$ ($[0.881, 7.170]$ on the formal coordinate rectangle), yielding $4.7\times$ lower quadrature-grid frequency jitter than M06-2X-D3(0)/def2-TZVP.
@@ -34,16 +34,16 @@ All numbers below are reproducible directly from the archived JSON manifests in 
 | **CYCLO70\_BH** (130, MAE / Max, kcal/mol) | 7.90 / 13.5 | 4.88 / 9.5 | 1.62 / 5.3 | **1.22** / 3.2 | 2.39 / 8.3 | 1.60 / 4.1 | **1.61 / 5.6** |
 | **L7 Dispersion** (7, MAE / Max, kcal/mol) | 1.71 / 3.8 | 2.04 / 5.2 | 1.74 / 3.9 | 0.83 / 2.0 | 1.32 / 2.8 | 1.34 / 2.9 | **0.80 / 2.3** |
 | **CC300 Forces** (415, Frame-Avg MAE / RMSE, mEh/bohr) | 3.37 / 4.61 | 3.55 / 5.37 | 3.42 / 5.37 | 2.92 / 4.64 | 2.88 / 4.31 | **2.23** / 3.43 | **2.52 / 3.94** |
-| **W4-17-val Bonds** (211, All / 2nd-row MAD, pm) | 0.91§ / 0.66§ | 0.68 / 1.05 | 0.62 / 1.04 | 0.50 / 0.81 | 0.55 / 0.80 | **0.44** / 0.69 | **0.65 / 0.60** |
+| **W4-17-val Bonds** (211, All / 2nd-row MAD, pm) | 1.02 / 0.79 | 0.68‡ / 1.05‡ | 0.62‡ / 1.04‡ | 0.50 / 0.81 | 0.55 / 0.80 | **0.44‡** / 0.69‡ | **0.65 / 0.60** |
 | **HMGB11 Heavy Bonds** (11, Period 3–6 MAD, pm) | 1.6† | 1.6† | — | — | — | — | **2.04** |
-| **GMTKN55 55/55 WTMAD-2** (All / 7 Barriers, kcal/mol) | 7.50† / 15.34§ | 5.24¶ / 5.13¶ | 5.99 / 4.54 | **3.39 / 3.45** | 53.42 / 4.45 | 2.80† / 3.46† | **6.49 / 4.32** |
+| **GMTKN55 55/55 WTMAD-2** (All / 7 Barriers, kcal/mol) | 7.50† / 15.34§ | 5.24¶ / 5.13¶ | 5.99 / 4.54 | **3.39 / 3.45** | 53.42¶ / 4.45¶ | 2.80† / 3.46† | **6.49 / 4.32** |
 | **MOBH28 TM Barriers** (56, MAE / Max, kcal/mol) | 2.62 / 9.0 | 3.05 / 9.1 | 2.43 / 10.8 | 1.65 / 6.1 | 3.19 / 14.7 | 1.94‡ / 9.1 | **1.54 / 4.8** |
 | **MOR41 Closed-Shell TM** (41, MAE / Max, kcal/mol) | 3.83 / 12.5 | 3.39 / 10.9 | 6.36 / 19.1 | **1.95** / 4.8 | 4.51 / 18.3 | 3.18‡ / 8.3 | **1.98 / 5.1** |
 | **ROST61 Open-Shell TM** (61, MAE, kcal/mol) | **2.99** | 5.64 | 7.08 | 2.78† | 4.83 | 3.38† | **4.44** |
-| **Prospective GSCDB Barriers** (Core 60 / Matched 158, kcal/mol) | 5.30 / 4.97 | 3.74 / 2.68 | 3.22 / 2.81 | **2.26 / 2.60** | 3.19 / 2.83 | — | **3.45 / 3.47** |
-| **RTX 5090 E+F Wall Time** (45-atom, grid 2, s) | 15.60 | 50.17 | 45.50 | 110.23 | 0.072 | 161.22 | **22.98** |
+| **Prospective GSCDB137 Barriers** (Non-TRIP50 60 / Matched 158, kcal/mol) | 5.30 / 4.97 | 3.74 / 2.68 | 3.22 / 2.81 | **2.26 / 2.60** | 3.19 / 2.83 | — | **3.45 / 3.47** |
+| **RTX 5090 E+F Wall Time** (45-atom, grid 2, s) | 16.59 | 18.23 | 44.46 | 118.71 | 0.072 | 173.75 | **23.21** |
 
-> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11). ‡ Converged subset for Skala-1.1/def2-TZVP (512/518 BH9 barriers, 46/56 MOBH28, 35/41 MOR41). § r²SCAN-3c evaluated without gCP on W4-17-val and GMTKN55 7-barrier subsets (see Main Text Table 3 footnote a). ¶ ωB97X-3c GMTKN55 covers 40 complete + 10 partial subsets (1,329 reactions; head-to-head 40-subset matched WTMAD-2 is 5.73 vs 7.08, 20–20 ties; see Main Text Table 3 footnote a). Prospective GSCDB Matched 158 denotes the 158/160 barriers converged across all six methods (GQC-Rxn-3c skips two `TRIP50` UKS paths; all-160 baseline MAEs are in Table S10b). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
+> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11 and ωB97X-3c HMGB11). ‡ Converged subset (Skala-1.1/def2-TZVP: 512/518 BH9 barriers, 56/58 W4-17, 46/56 MOBH28, 35/41 MOR41; ωB97X-3c and M06-2X-D3: 57/58 W4-17). § Official analytical gCP is included for r²SCAN-3c across every barrier, force, organic, W4-17 geometry, 12-TS Hessian, and transition-metal row; only the in-house GPU4PySCF GMTKN55 7-barrier WTMAD-2 (15.34) omits gCP (see Main Text Table 3 footnote b). ¶ Partial-coverage GMTKN55 subsets: ωB97X-3c covers 40 complete + 10 partial subsets (1,329 reactions; head-to-head 40-subset matched WTMAD-2 is 5.73 vs 7.08, 20–20 ties; see Main Text Table 3 footnote c), and MACE-OMOL-0 covers 54/55 subsets. All six DFT RTX 5090 E+F timings were measured inside the identical `GPU4PySCF 1.9.3 / PySCF 2.14.0` environment (`manifests/v13/rtx5090_timing_v13_unified_193.json`). Prospective GSCDB Matched 158 denotes the 158/160 barriers converged across all six methods (GQC-Rxn-3c skips one `TRIP50` UKS transition state, `13-TS`, excluding two barriers; all-160 baseline MAEs are in Table S10b). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
 
 ---
 
@@ -91,8 +91,8 @@ Canonical frozen manifest: [`manifests/v13/gqc_rxn_3c_v13_frozen.json`](manifest
 
 | Component | Parameter $(i, j) = (\mathrm{pow}_w, \mathrm{pow}_u)$ | Exact Rational Value | Decimal |
 | :--- | :--- | :--- | :---: |
-| **Fixed physical hyperparameters (6)** | $\omega,\; c_{x,\mathrm{SR}},\; c_{\mathrm{os},00},\; a_1,\; a_2,\; \eta$ | `3/10, 1/10, 1, 9/20, 9/2, 9/2` | `0.30, 0.10, 1.00, 0.45, 4.50, 4.50` |
-| **Fixed UEG / D4 constraints** | $c_{x,\mathrm{LR}},\; c_{x,00},\; s_6,\; s_9$ | `1, 9/10, 1, 1` | `1.00, 0.90, 1.00, 1.00` |
+| **Fixed/screened hyperparameters (5)** | $\omega,\; c_{x,\mathrm{SR}},\; a_1,\; a_2,\; \eta$ | `3/10, 1/10, 9/20, 9/2, 9/2` | `0.30, 0.10, 0.45, 4.50, 4.50` |
+| **Fixed UEG / D4 constraints** | $c_{x,\mathrm{LR}},\; c_{x,00},\; c_{\mathrm{os},00},\; s_6,\; s_9$ | `1, 9/10, 1, 1, 1` | `1.00, 0.90, 1.00, 1.00, 1.00` |
 | **Inherited B97M coordinate scales (3)** | $\gamma_x,\; \gamma_{\mathrm{ss}},\; \gamma_{\mathrm{os}}$ | `1/250, 1/5, 3/500` | `0.004, 0.200, 0.006` |
 | **Short-range exchange (5 fitted)** | $c_{x,01},\; c_{x,10},\; c_{x,11},\; c_{x,20},\; c_{x,02}$ | `1944/961, -3/19, 1114/695, 210/649, 57/23` | `+2.0229, -0.1579, +1.6029, +0.3236, +2.4783` |
 | **Same-spin correlation (5 fitted)** | $c_{\mathrm{ss},00},\; c_{\mathrm{ss},01},\; c_{\mathrm{ss},10},\; c_{\mathrm{ss},20},\; c_{\mathrm{ss},02}$ | `57/839, 157/53, -1057/209, -4009/673, -1748/401` | `+0.0679, +2.9623, -5.0574, -5.9569, -4.3591` |
@@ -123,7 +123,9 @@ gqc-rxn-3c/
 │   ├── v13/                        # All frozen v1.3 benchmark, bootstrap, prospective, ablation & parity JSONs
 │   └── pub/                        # External baseline manifests & autonomous_discovery_ledger.json
 ├── scripts/
-│   └── benchmark_gpu4pyscf_v13_forces.py # Standalone GPU4PySCF CUDA/NVRTC force-parity & RTX 5090 timing script
+│   ├── benchmark_gpu4pyscf_v13_forces.py        # GPU4PySCF CUDA/NVRTC force-parity & timing script
+│   ├── benchmark_gpu4pyscf_193_all_baselines.py # Unified same-version GPU4PySCF 1.9.3 timing across all 6 DFT methods
+│   └── run_trip50_gpu_audit_v13.py              # RTX 5090 TRIP50-BH electronic-state & Si 31-35 physical diagnosis audit
 ├── paper/
 │   ├── generate_fig1_ncs_poetic.py # Main Text Figure 1 generator
 │   ├── generate_nature_draft_figures.py # Main Text Figure 2 generator (von Weizsäcker physical domain)
@@ -142,7 +144,9 @@ gqc-rxn-3c/
 - **Paired cluster-bootstrap 95% CIs (100k resamples)**: [`manifests/v13/statistical_audit_bootstrap_v13.json`](manifests/v13/statistical_audit_bootstrap_v13.json)
 - **Unified CC300 force aggregation**: [`manifests/v13/cc300_unified_aggregation_v13.json`](manifests/v13/cc300_unified_aggregation_v13.json)
 - **BH9 3D-RMSD overlap, H-atom decomposition & r²SCAN-3c+gCP audits**: [`manifests/v13/review_remediation_audits_v13.json`](manifests/v13/review_remediation_audits_v13.json)
-- **Live frozen-v1.3 RTX 5090 timings & CPU/GPU parity**: [`manifests/v13/rtx5090_timing_v13.json`](manifests/v13/rtx5090_timing_v13.json) and [`manifests/v13/pyscf_parity_v13.json`](manifests/v13/pyscf_parity_v13.json)
+- **Unified GPU4PySCF 1.9.3 RTX 5090 timings & CPU/GPU parity**: [`manifests/v13/rtx5090_timing_v13_unified_193.json`](manifests/v13/rtx5090_timing_v13_unified_193.json) and [`manifests/v13/pyscf_parity_v13.json`](manifests/v13/pyscf_parity_v13.json)
+- **Official r²SCAN-3c (+gCP) W4-17 & 12-TS Hessians**: [`manifests/v13/w417_r2scan3c_gcp_v13.json`](manifests/v13/w417_r2scan3c_gcp_v13.json) and [`manifests/v13/hessian_r2scan3c_gcp_v13.json`](manifests/v13/hessian_r2scan3c_gcp_v13.json)
+- **TRIP50-BH electronic-state & Si 31–35 physical diagnosis**: [`manifests/v13/trip50_7rxn_stability_audit_v13.json`](manifests/v13/trip50_7rxn_stability_audit_v13.json) and [`manifests/v13/trip50_si31_35_diagnosis_v13.json`](manifests/v13/trip50_si31_35_diagnosis_v13.json)
 - **Complete 55-subset GMTKN55 & 12-TS Hessians/optimizations**: [`manifests/v13/gmtkn55_hrn_55set_v13.json`](manifests/v13/gmtkn55_hrn_55set_v13.json), [`manifests/v13/hessian_v13_corrected.json`](manifests/v13/hessian_v13_corrected.json), and [`manifests/v13/ts12_opt_v13.json`](manifests/v13/ts12_opt_v13.json)
 
 ---

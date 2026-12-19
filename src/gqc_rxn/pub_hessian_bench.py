@@ -13,7 +13,8 @@ main-group transition states from the frozen benchmark bundle:
    transition states (including pericyclic cycloaddition and electrocyclization).
 
 All DFT Hessians are computed via central finite differences of exact analytic
-forces (including ``grid_response=True``, D4/D3 dispersion, and 1-SRB forces)
+forces (including ``grid_response=True``, D4/D3 dispersion, analytical gCP for
+``r2scan-3c``, and 1-SRB forces)
 with step ``h = 5e-3 bohr``. ``CCSD(T)/def2-TZVP`` reference Hessians use the
 strictly O(h^2) symmetric central energy stencil with step ``h = 5e-3 bohr``.
 """
@@ -290,8 +291,15 @@ def _eval_dft_forces(
         d4 = dftd4.DFTD4Dispersion(mol, xc="wb97x-3c", atm=True)
         g_tot = g_tot + np.asarray(d4.get_dispersion(grad=True)["gradient"], dtype=np.float64)
     elif method == "r2scan-3c":
+        from pyscf.dispersion import gcp as pyscf_gcp
+
         d4 = dftd4.DFTD4Dispersion(mol, xc="r2scan-3c", atm=True)
         g_tot = g_tot + np.asarray(d4.get_dispersion(grad=True)["gradient"], dtype=np.float64)
+        # Official r2SCAN-3c includes analytical gCP counterpoise gradient alongside D4.
+        g_tot = g_tot + np.asarray(
+            pyscf_gcp.GCP(mol, method="r2scan3c").get_counterpoise(grad=True)["gradient"],
+            dtype=np.float64,
+        )
     elif method == "m062x-d3":
         d3 = dftd3.DFTD3Dispersion(mol, xc="m062x", version="d3zero", atm=False)
         g_tot = g_tot + np.asarray(d3.get_dispersion(grad=True)["gradient"], dtype=np.float64)
@@ -305,6 +313,12 @@ def _dft_disp_force_worker(
     os.environ["OMP_NUM_THREADS"] = "1"
     os.environ["MKL_NUM_THREADS"] = "1"
     os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    try:
+        from pyscf import lib as pyscf_lib
+
+        pyscf_lib.num_threads(1)
+    except Exception:
+        pass
     sp, method, candidate, vdzp_str, grid_level, dof_idx, delta_bohr = args
     coords_bohr = np.asarray(sp["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
     vdzp = Path(vdzp_str) if vdzp_str else None

@@ -607,7 +607,7 @@ def make_fig2() -> None:
 
     ax_a.axvline(3.5, color="#95A5A6", linestyle=":", linewidth=1.1)
     ax_a.text(1.5, 18.6, "Held-Out 60% BH9 Families", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
-    ax_a.text(7.0, 18.6, "External GMTKN55 Barrier Subsets (6-subset mean: 1.84 kcal mol$^{-1}$)", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
+    ax_a.text(7.0, 18.6, "Held-Out GMTKN55 Barrier Subsets (6-subset mean: 1.84 kcal mol$^{-1}$)", ha="center", fontsize=8.3, fontweight="bold", color=COLORS["muted"])
     ax_a.set_xticks(x)
     ax_a.set_xticklabels([b[0] for b in benchmarks], fontsize=8.1)
     ax_a.set_ylim(0, 20.0)
@@ -826,11 +826,11 @@ def make_fig3() -> None:
     set_panel_title(ax_b, "b", "Barrier error tails: MAE vs. RMSE (BH9 held-out)", pad=46)
 
     tail_methods = [
-        ("r$^2$SCAN-\n3c", b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["mae_kcal_mol"], b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["rmse_kcal_mol"], COLORS["r2scan3c"]),
+        ("r$^2$SCAN-\n3c (+gCP)", b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["mae_kcal_mol"], b_r2s["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["rmse_kcal_mol"], COLORS["r2scan3c"]),
         ("g-xTB", b_gxtb["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["mae_kcal_mol"], b_gxtb["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["rmse_kcal_mol"], COLORS["gxtb"]),
         ("AIMNet2-\nrxn*", b_aim_rxn["metrics"]["BH9_barrier"]["mae"], b_aim_rxn["metrics"]["BH9_barrier"]["rmse"], COLORS["aimnet"]),
         ("MACE-\nOMOL-0", b_mace["metrics"]["BH9_barrier"]["mae"], b_mace["metrics"]["BH9_barrier"]["rmse"], COLORS["mace"]),
-        ("Skala-\n1.1/TZ", b_skala["metrics"]["BH9_barrier"]["mae"], b_skala["metrics"]["BH9_barrier"]["rmse"], COLORS["skala"]),
+        ("Skala-\n1.1/TZ†", b_skala["metrics"]["BH9_barrier"]["mae"], b_skala["metrics"]["BH9_barrier"]["rmse"], COLORS["skala"]),
         ("$\\omega$B97X-\n3c", b_w97x["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["mae_kcal_mol"], b_w97x["bh9_observable_breakdown"]["barrier"]["blind_test"]["all"]["rmse_kcal_mol"], COLORS["wb97x3c"]),
         ("M06-2X-\nD3/TZ", b_m06["metrics"]["BH9_barrier"]["mae"], b_m06["metrics"]["BH9_barrier"]["rmse"], COLORS["m062x"]),
         ("GQC-\nRxn-3c", v11["bh9_blind_barriers"]["mae"], v11["bh9_blind_barriers"]["rmse"], COLORS["gqc"]),
@@ -863,7 +863,7 @@ def make_fig3() -> None:
         )
 
     ax_b.annotate(
-        "MACE-OMOL-0 RKS RMSE: 7.03\nSkala-1.1 RMSE: 4.04 kcal mol$^{-1}$",
+        "MACE-OMOL-0 RMSE: 5.46\nSkala-1.1† RMSE: 4.04 kcal mol$^{-1}$",
         xy=(3 + wt / 2, rmses[3] + 1.15),
         xytext=(4.35, 9.85),
         fontsize=6.5,
@@ -1421,7 +1421,7 @@ def make_fig5() -> None:
     ax_br.text(
         3.34,
         3.6,
-        "DZ + 10% SR-HF boundary\n(no gCP): conformers &\nintermol. dispersion\n(PCONF21, S22, BSR36)",
+        "DZ + 10% SR-HF boundary\n(no gCP): conformers, BSSE\n& intermol. NCI\n(PCONF21, S22, BSR36)",
         ha="right",
         va="center",
         fontsize=6.65,
@@ -1767,7 +1767,7 @@ def make_fig7() -> None:
         ("r$^2$SCAN-3c", COLORS["r2scan3c"], [tm_r2s[k] for k in tm_sets]),
         ("$\\omega$B97X-3c", COLORS["wb97x3c"], [tm_w97x[k] for k in tm_sets]),
         ("M06-2X/TZ", COLORS["m062x"], [tm_m06[k] for k in tm_sets]),
-        ("$\\omega$B97M-V/TZ", COLORS["wb97mv"], [tm_w97m[k] for k in tm_sets]),
+        ("$\\omega$B97M-V/TZD", COLORS["wb97mv"], [tm_w97m[k] for k in tm_sets]),
         ("MACE-OMOL", COLORS["mace"], [tm_mace[k] for k in tm_sets]),
         ("Skala-1.1/TZ", COLORS["skala"], [tm_sk[k] for k in tm_sets]),
         ("GQC-Rxn-3c", COLORS["gqc"], [tm_gqc[k] for k in tm_sets]),
@@ -1829,14 +1829,14 @@ def make_fig7() -> None:
     # --- Panel (b): Asymmetric Ni(III) Enantioselectivity (78–132a UKS) ---
     ax_b = fig.add_subplot(gs[1])
     style_axes(ax_b, grid_axis="both")
-    set_panel_title(ax_b, "b", "Ni(III) enantioselectivity (78–132a UKS)", pad=38)
+    set_panel_title(ax_b, "b", "Ni(III) TS ordering (78–132a UKS)", pad=38)
 
     # 8 systems with converged r2SCAN-3c + Cheng et al. (2019) (wB97X-3c verified -2.97 kcal/mol)
     sys_rows = [
         ("Reisman_JACS_2017", "Poremba '17 (118a)", ca_r2s["Reisman_JACS_2017"]["ddE_ts_R_minus_S_kcal_mol"]),
         ("Lu_ACSCatal_2021", "Cheng '21 (90a)", ca_r2s["Lu_ACSCatal_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
         ("Liu_JACS_2024", "Lan '24 (132a)*", ca_r2s["Liu_JACS_2024"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Lu_NatCommun_2019", "Cheng '19 (96a)†*", -2.97),
+        ("Lu_NatCommun_2019", "Cheng '19 (96a)§*", -2.97),
         ("Reisman_JACS_2014", "Cherney '14 (82a)", ca_r2s["Reisman_JACS_2014"]["ddE_ts_R_minus_S_kcal_mol"]),
         ("Huo_NatCommun_2021", "Huan '21 (98a)", ca_r2s["Huo_NatCommun_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
         ("Doyle_JACS_2021", "Lau '21 (78a)", ca_r2s["Doyle_JACS_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
@@ -1965,7 +1965,7 @@ def make_fig7() -> None:
         color=sign_colors,
         edgecolor=COLORS["dark"],
         linewidth=0.55,
-        label="DFT-Consensus Sign (9 cats.)",
+        label="Designated DFT Sign (9 cats.)",
         zorder=4,
     )
     ax_c.axhline(100.0, color=COLORS["dark"], linestyle="--", linewidth=0.85, alpha=0.65, zorder=2)

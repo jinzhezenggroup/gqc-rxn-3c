@@ -136,6 +136,8 @@ def _eval_one_cpu_worker(
 
         coords_bohr = np.asarray(frame["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
         vdzp_path = Path(vdzp_nwchem_str) if vdzp_nwchem_str else None
+        # Keep include_gcp=False here so cc300_unified_audit records both no-gCP
+        # (archived baseline) and official with-gCP energies/forces cleanly.
         e_tot, forces, ok = _eval_method_ef_cpu(
             frame,
             coords_bohr,
@@ -143,6 +145,7 @@ def _eval_one_cpu_worker(
             candidate=candidate,
             vdzp_nwchem=vdzp_path,
             grid_level=grid_level,
+            include_gcp=False,
         )
         wall = time.perf_counter() - t0
         if not ok:

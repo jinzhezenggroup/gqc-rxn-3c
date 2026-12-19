@@ -672,10 +672,12 @@ def evaluate_b97m_rsh_xc_vxc(
 def resolve_pyscf_basis(basis: str, symbols: Sequence[str]) -> str | dict[str, str]:
     """Resolve logical GQC-Rxn basis aliases into a PySCF ``basis`` argument.
 
-    In PySCF, ``"ma-def2-svp"`` drops hydrogen p-polarization (2 AOs/H instead of 5),
-    matching ``ma-def2-SV(P)``.  The ``"ma-def2-svp-pol"`` alias restores ``def2-svp``
-    on hydrogen while applying Truhlar's minimal diffuse s/p augmentation
-    (``ma-def2-svp``, +4 AOs/atom) to all supported non-hydrogen elements across the
+    In PySCF, ``"ma-def2-svp"`` matches Truhlar's ``ma-def2-SV(P)``, which drops
+    hydrogen p-polarization (2 AOs/H instead of 5), adds diffuse s/p shells (+4 AOs)
+    on all supported ``Z >= 2`` elements, and omits the ``def2-SVP`` f-polarization
+    shell (-7 AOs, net -3 AOs/atom) on d-block transition metals.  The
+    ``"ma-def2-svp-pol"`` alias restores ``def2-svp`` on hydrogen while applying
+    PySCF ``ma-def2-svp`` to all supported non-hydrogen elements across the
     72-element Karlsruhe domain H-La (Z=1-57) and Hf-Rn (Z=72-86).
 
     Raises ``ValueError`` for 4f lanthanides Ce-Lu (``58 <= Z <= 71``) on

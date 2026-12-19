@@ -1,0 +1,2075 @@
+{
+  "ccsdt_panel": [
+    "BH76::hcnts",
+    "INV24::H2O_TS",
+    "INV24::H2S_TS",
+    "INV24::SO2_TS",
+    "PX13::hf_2_ts",
+    "PX13::h2o_2_ts",
+    "PX13::nh3_2_ts",
+    "BH76::fch3fts",
+    "BH76::hoch3fts",
+    "BHDIV10::ts10"
+  ],
+  "fidelity_vs_ccsdt_tzvp": {
+    "r2scan-3c_grid2": {
+      "imag_mae_cm1": 125.76,
+      "imag_mare_pct": 11.43,
+      "imag_max_abs_cm1": 266.36,
+      "imag_rmse_cm1": 143.42,
+      "n_saddle_index_exact": 10,
+      "n_ts": 10,
+      "per_ts": {
+        "BH76::fch3fts": {
+          "err_imag_cm1": 145.8,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -413.5722,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 13.83,
+          "ref_imag_cm1": -559.3748,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "BH76::hcnts": {
+          "err_imag_cm1": 66.28,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1124.2352,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 7.21,
+          "ref_imag_cm1": -1190.5125,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "BH76::hoch3fts": {
+          "err_imag_cm1": 136.83,
+          "n_real_matched": 13,
+          "pred_imag_cm1": -442.2196,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 17.88,
+          "ref_imag_cm1": -579.0457,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "BHDIV10::ts10": {
+          "err_imag_cm1": 53.96,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -432.8448,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 14.78,
+          "ref_imag_cm1": -486.8041,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "INV24::H2O_TS": {
+          "err_imag_cm1": 84.46,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1625.3926,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 6.89,
+          "ref_imag_cm1": -1709.8499,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "INV24::H2S_TS": {
+          "err_imag_cm1": 149.71,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1719.434,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 8.77,
+          "ref_imag_cm1": -1869.1466,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "INV24::SO2_TS": {
+          "err_imag_cm1": -80.18,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -801.9262,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 70.75,
+          "ref_imag_cm1": -721.7416,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "PX13::h2o_2_ts": {
+          "err_imag_cm1": 220.47,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -2167.287,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 29.85,
+          "ref_imag_cm1": -2387.7556,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "PX13::hf_2_ts": {
+          "err_imag_cm1": 266.36,
+          "n_real_matched": 5,
+          "pred_imag_cm1": -2073.2272,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 55.53,
+          "ref_imag_cm1": -2339.5836,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "PX13::nh3_2_ts": {
+          "err_imag_cm1": 53.56,
+          "n_real_matched": 17,
+          "pred_imag_cm1": -1557.1,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 22.22,
+          "ref_imag_cm1": -1610.6613,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        }
+      },
+      "real_mae_cm1": 22.61,
+      "real_n_modes": 76,
+      "real_rmse_cm1": 33.34
+    },
+    "r2scan-3c_grid4": {
+      "imag_mae_cm1": 124.23,
+      "imag_mare_pct": 11.39,
+      "imag_max_abs_cm1": 254.34,
+      "imag_rmse_cm1": 140.45,
+      "n_saddle_index_exact": 10,
+      "n_ts": 10,
+      "per_ts": {
+        "BH76::fch3fts": {
+          "err_imag_cm1": 145.88,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -413.4917,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 13.78,
+          "ref_imag_cm1": -559.3748,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "BH76::hcnts": {
+          "err_imag_cm1": 66.27,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1124.2471,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 6.95,
+          "ref_imag_cm1": -1190.5125,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "BH76::hoch3fts": {
+          "err_imag_cm1": 138.34,
+          "n_real_matched": 13,
+          "pred_imag_cm1": -440.7058,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 18.07,
+          "ref_imag_cm1": -579.0457,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "BHDIV10::ts10": {
+          "err_imag_cm1": 53.89,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -432.914,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 14.88,
+          "ref_imag_cm1": -486.8041,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "INV24::H2O_TS": {
+          "err_imag_cm1": 84.44,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1625.4144,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 6.89,
+          "ref_imag_cm1": -1709.8499,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "INV24::H2S_TS": {
+          "err_imag_cm1": 149.2,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -1719.9423,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 7.92,
+          "ref_imag_cm1": -1869.1466,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "INV24::SO2_TS": {
+          "err_imag_cm1": -80.49,
+          "n_real_matched": 2,
+          "pred_imag_cm1": -802.2283,
+          "pred_n_imag": 2,
+          "real_mae_cm1": 70.06,
+          "ref_imag_cm1": -721.7416,
+          "ref_n_imag": 2,
+          "saddle_index_exact": true
+        },
+        "PX13::h2o_2_ts": {
+          "err_imag_cm1": 214.41,
+          "n_real_matched": 11,
+          "pred_imag_cm1": -2173.3467,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 29.8,
+          "ref_imag_cm1": -2387.7556,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "PX13::hf_2_ts": {
+          "err_imag_cm1": 254.34,
+          "n_real_matched": 5,
+          "pred_imag_cm1": -2085.2413,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 56.32,
+          "ref_imag_cm1": -2339.5836,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        },
+        "PX13::nh3_2_ts": {
+          "err_imag_cm1": 55.0,
+          "n_real_matched": 17,
+          "pred_imag_cm1": -1555.6615,
+          "pred_n_imag": 1,
+          "real_mae_cm1": 22.14,
+          "ref_imag_cm1": -1610.6613,
+          "ref_n_imag": 1,
+          "saddle_index_exact": true
+        }
+      },
+      "real_mae_cm1": 22.63,
+      "real_n_modes": 76,
+      "real_rmse_cm1": 33.22
+    }
+  },
+  "grid_audit_panel": [
+    "BH76::hcnts",
+    "INV24::H2O_TS",
+    "INV24::H2S_TS",
+    "INV24::SO2_TS",
+    "PX13::hf_2_ts",
+    "PX13::h2o_2_ts",
+    "PX13::nh3_2_ts",
+    "BH76::fch3fts",
+    "BH76::hoch3fts",
+    "BHDIV10::ts10",
+    "BHPERI::13ts_1a",
+    "BHPERI::TS1"
+  ],
+  "grid_smoothness_g2_vs_g4": {
+    "r2scan-3c": {
+      "all_modes_grid_mae_cm1": 1.048,
+      "all_modes_grid_max_cm1": 12.014,
+      "imag_grid_mae_cm1": 1.886,
+      "imag_grid_max_cm1": 12.014,
+      "n_modes_total": 135,
+      "n_ts": 12,
+      "per_ts": {
+        "BH76::fch3fts": {
+          "all_modes_max_diff_cm1": 1.005,
+          "imag_g2_cm1": -413.5722,
+          "imag_g4_cm1": -413.4917,
+          "imag_grid_diff_cm1": 0.081,
+          "max_abs_trans_g2_cm1": 0.1102,
+          "max_abs_trans_g4_cm1": 0.1083
+        },
+        "BH76::hcnts": {
+          "all_modes_max_diff_cm1": 0.767,
+          "imag_g2_cm1": -1124.2352,
+          "imag_g4_cm1": -1124.2471,
+          "imag_grid_diff_cm1": 0.012,
+          "max_abs_trans_g2_cm1": 0.0149,
+          "max_abs_trans_g4_cm1": 0.014
+        },
+        "BH76::hoch3fts": {
+          "all_modes_max_diff_cm1": 7.464,
+          "imag_g2_cm1": -442.2196,
+          "imag_g4_cm1": -440.7058,
+          "imag_grid_diff_cm1": 1.514,
+          "max_abs_trans_g2_cm1": 0.0035,
+          "max_abs_trans_g4_cm1": 0.0025
+        },
+        "BHDIV10::ts10": {
+          "all_modes_max_diff_cm1": 1.159,
+          "imag_g2_cm1": -432.8448,
+          "imag_g4_cm1": -432.914,
+          "imag_grid_diff_cm1": 0.069,
+          "max_abs_trans_g2_cm1": 0.0079,
+          "max_abs_trans_g4_cm1": 0.0075
+        },
+        "BHPERI::13ts_1a": {
+          "all_modes_max_diff_cm1": 1.276,
+          "imag_g2_cm1": -449.5616,
+          "imag_g4_cm1": -448.9972,
+          "imag_grid_diff_cm1": 0.564,
+          "max_abs_trans_g2_cm1": 0.0093,
+          "max_abs_trans_g4_cm1": 0.0082
+        },
+        "BHPERI::TS1": {
+          "all_modes_max_diff_cm1": 1.594,
+          "imag_g2_cm1": -711.2494,
+          "imag_g4_cm1": -711.2955,
+          "imag_grid_diff_cm1": 0.046,
+          "max_abs_trans_g2_cm1": 0.4449,
+          "max_abs_trans_g4_cm1": 0.4452
+        },
+        "INV24::H2O_TS": {
+          "all_modes_max_diff_cm1": 0.747,
+          "imag_g2_cm1": -1625.3926,
+          "imag_g4_cm1": -1625.4144,
+          "imag_grid_diff_cm1": 0.022,
+          "max_abs_trans_g2_cm1": 0.3305,
+          "max_abs_trans_g4_cm1": 0.3311
+        },
+        "INV24::H2S_TS": {
+          "all_modes_max_diff_cm1": 1.049,
+          "imag_g2_cm1": -1719.434,
+          "imag_g4_cm1": -1719.9423,
+          "imag_grid_diff_cm1": 0.508,
+          "max_abs_trans_g2_cm1": 0.021,
+          "max_abs_trans_g4_cm1": 0.0219
+        },
+        "INV24::SO2_TS": {
+          "all_modes_max_diff_cm1": 0.698,
+          "imag_g2_cm1": -801.9262,
+          "imag_g4_cm1": -802.2283,
+          "imag_grid_diff_cm1": 0.302,
+          "max_abs_trans_g2_cm1": 0.1138,
+          "max_abs_trans_g4_cm1": 0.2271
+        },
+        "PX13::h2o_2_ts": {
+          "all_modes_max_diff_cm1": 7.064,
+          "imag_g2_cm1": -2167.287,
+          "imag_g4_cm1": -2173.3467,
+          "imag_grid_diff_cm1": 6.06,
+          "max_abs_trans_g2_cm1": 0.0144,
+          "max_abs_trans_g4_cm1": 0.0165
+        },
+        "PX13::hf_2_ts": {
+          "all_modes_max_diff_cm1": 12.014,
+          "imag_g2_cm1": -2073.2272,
+          "imag_g4_cm1": -2085.2413,
+          "imag_grid_diff_cm1": 12.014,
+          "max_abs_trans_g2_cm1": 0.0032,
+          "max_abs_trans_g4_cm1": 0.0042
+        },
+        "PX13::nh3_2_ts": {
+          "all_modes_max_diff_cm1": 2.677,
+          "imag_g2_cm1": -1557.1,
+          "imag_g4_cm1": -1555.6615,
+          "imag_grid_diff_cm1": 1.438,
+          "max_abs_trans_g2_cm1": 0.0069,
+          "max_abs_trans_g4_cm1": 0.0062
+        }
+      },
+      "trans_g2_mean_max_cm1": 0.09,
+      "trans_g2_worst_cm1": 0.445,
+      "trans_g4_worst_cm1": 0.445
+    }
+  },
+  "method_note": "r2SCAN-3c with official analytical pyscf.dispersion.gcp(method=\"r2scan3c\") gradients",
+  "raw": {
+    "ccsdt_tzvp": {
+      "BH76::fch3fts": {
+        "imag_freq_cm1": -559.3748,
+        "imag_freqs_cm1": [
+          -559.3748
+        ],
+        "internal_freqs_cm1": [
+          -559.3748,
+          347.1819,
+          347.3022,
+          372.5352,
+          1086.8859,
+          1087.2393,
+          1239.6469,
+          1399.89,
+          1400.5086,
+          3193.9202,
+          3388.9224,
+          3389.2983
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 195.9627,
+        "max_abs_trans_cm1": 5.0048,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          347.1819,
+          347.3022,
+          372.5352,
+          1086.8859,
+          1087.2393,
+          1239.6469,
+          1399.89,
+          1400.5086,
+          3193.9202,
+          3388.9224,
+          3389.2983
+        ],
+        "tr_residual_cm1": [
+          -195.9627,
+          -5.0048,
+          2.7148,
+          4.1179,
+          13.2982,
+          13.3559
+        ],
+        "trans_residual_cm1": [
+          -5.0048,
+          2.7148,
+          4.1179
+        ],
+        "wall_seconds": 1241.86
+      },
+      "BH76::hcnts": {
+        "imag_freq_cm1": -1190.5125,
+        "imag_freqs_cm1": [
+          -1190.5125
+        ],
+        "internal_freqs_cm1": [
+          -1190.5125,
+          2028.9034,
+          2659.777
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 193.8909,
+        "max_abs_trans_cm1": 11.3773,
+        "n_imag": 1,
+        "n_internal": 3,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          2028.9034,
+          2659.777
+        ],
+        "tr_residual_cm1": [
+          -193.8909,
+          -138.083,
+          -128.1176,
+          -11.3773,
+          4.0748,
+          10.638
+        ],
+        "trans_residual_cm1": [
+          -11.3773,
+          4.0748,
+          10.638
+        ],
+        "wall_seconds": 18.53
+      },
+      "BH76::hoch3fts": {
+        "imag_freq_cm1": -579.0457,
+        "imag_freqs_cm1": [
+          -579.0457,
+          -252.2392
+        ],
+        "internal_freqs_cm1": [
+          -579.0457,
+          -252.2392,
+          275.8778,
+          331.0121,
+          365.7262,
+          624.3333,
+          1064.0063,
+          1095.4561,
+          1205.8798,
+          1391.7542,
+          1393.3324,
+          3185.9715,
+          3377.4964,
+          3380.2968,
+          3825.7615
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 176.7738,
+        "max_abs_trans_cm1": 5.8955,
+        "n_imag": 2,
+        "n_internal": 15,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          275.8778,
+          331.0121,
+          365.7262,
+          624.3333,
+          1064.0063,
+          1095.4561,
+          1205.8798,
+          1391.7542,
+          1393.3324,
+          3185.9715,
+          3377.4964,
+          3380.2968,
+          3825.7615
+        ],
+        "tr_residual_cm1": [
+          -176.7738,
+          -32.1147,
+          -11.6673,
+          -5.8955,
+          3.3784,
+          4.3721
+        ],
+        "trans_residual_cm1": [
+          -5.8955,
+          3.3784,
+          4.3721
+        ],
+        "wall_seconds": 2584.34
+      },
+      "BHDIV10::ts10": {
+        "imag_freq_cm1": -486.8041,
+        "imag_freqs_cm1": [
+          -486.8041
+        ],
+        "internal_freqs_cm1": [
+          -486.8041,
+          82.6662,
+          693.5844,
+          987.9013,
+          991.7106,
+          1344.5337,
+          1476.5079,
+          1486.5307,
+          2042.4739,
+          3112.1189,
+          3200.5307,
+          3241.1835
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 200.9072,
+        "max_abs_trans_cm1": 5.8182,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          82.6662,
+          693.5844,
+          987.9013,
+          991.7106,
+          1344.5337,
+          1476.5079,
+          1486.5307,
+          2042.4739,
+          3112.1189,
+          3200.5307,
+          3241.1835
+        ],
+        "tr_residual_cm1": [
+          -200.9072,
+          -129.0857,
+          -100.0185,
+          -4.9169,
+          -2.4409,
+          5.8182
+        ],
+        "trans_residual_cm1": [
+          -4.9169,
+          -2.4409,
+          5.8182
+        ],
+        "wall_seconds": 994.19
+      },
+      "INV24::H2O_TS": {
+        "imag_freq_cm1": -1709.8499,
+        "imag_freqs_cm1": [
+          -1709.8499,
+          -1709.7736
+        ],
+        "internal_freqs_cm1": [
+          -1709.8499,
+          -1709.7736,
+          4063.7496,
+          4454.3262
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 51.0583,
+        "max_abs_trans_cm1": 12.9186,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          4063.7496,
+          4454.3262
+        ],
+        "tr_residual_cm1": [
+          -51.0583,
+          -50.2563,
+          -12.4892,
+          -1.9139,
+          12.9186
+        ],
+        "trans_residual_cm1": [
+          -12.4892,
+          -1.9139,
+          12.9186
+        ],
+        "wall_seconds": 7.61
+      },
+      "INV24::H2S_TS": {
+        "imag_freq_cm1": -1869.1466,
+        "imag_freqs_cm1": [
+          -1869.1466,
+          -1868.4509
+        ],
+        "internal_freqs_cm1": [
+          -1869.1466,
+          -1868.4509,
+          2822.0462,
+          2975.5035
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 105.3611,
+        "max_abs_trans_cm1": 16.2705,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          2822.0462,
+          2975.5035
+        ],
+        "tr_residual_cm1": [
+          -105.3611,
+          -105.2448,
+          -15.9216,
+          -3.0201,
+          16.2705
+        ],
+        "trans_residual_cm1": [
+          -15.9216,
+          -3.0201,
+          16.2705
+        ],
+        "wall_seconds": 11.04
+      },
+      "INV24::SO2_TS": {
+        "imag_freq_cm1": -721.7416,
+        "imag_freqs_cm1": [
+          -721.7416,
+          -721.4161
+        ],
+        "internal_freqs_cm1": [
+          -721.7416,
+          -721.4161,
+          927.2248,
+          1308.6387
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 87.5692,
+        "max_abs_trans_cm1": 31.4274,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          927.2248,
+          1308.6387
+        ],
+        "tr_residual_cm1": [
+          -87.5692,
+          -86.5335,
+          -24.6448,
+          -19.561,
+          31.4274
+        ],
+        "trans_residual_cm1": [
+          -24.6448,
+          -19.561,
+          31.4274
+        ],
+        "wall_seconds": 393.08
+      },
+      "PX13::h2o_2_ts": {
+        "imag_freq_cm1": -2387.7556,
+        "imag_freqs_cm1": [
+          -2387.7556
+        ],
+        "internal_freqs_cm1": [
+          -2387.7556,
+          442.6921,
+          657.6187,
+          713.599,
+          797.0193,
+          1036.129,
+          1374.9882,
+          1542.0423,
+          1674.3079,
+          2444.872,
+          3849.4434,
+          3851.128
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 66.3669,
+        "max_abs_trans_cm1": 14.3039,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          442.6921,
+          657.6187,
+          713.599,
+          797.0193,
+          1036.129,
+          1374.9882,
+          1542.0423,
+          1674.3079,
+          2444.872,
+          3849.4434,
+          3851.128
+        ],
+        "tr_residual_cm1": [
+          -60.596,
+          -14.3039,
+          -3.1319,
+          9.0995,
+          38.8033,
+          66.3669
+        ],
+        "trans_residual_cm1": [
+          -14.3039,
+          -3.1319,
+          9.0995
+        ],
+        "wall_seconds": 324.79
+      },
+      "PX13::hf_2_ts": {
+        "imag_freq_cm1": -2339.5836,
+        "imag_freqs_cm1": [
+          -2339.5836
+        ],
+        "internal_freqs_cm1": [
+          -2339.5836,
+          775.6112,
+          1329.0186,
+          1478.8785,
+          1634.7724,
+          2589.8214
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 344.1215,
+        "max_abs_trans_cm1": 7.2866,
+        "n_imag": 1,
+        "n_internal": 6,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          775.6112,
+          1329.0186,
+          1478.8785,
+          1634.7724,
+          2589.8214
+        ],
+        "tr_residual_cm1": [
+          -7.2866,
+          2.4601,
+          6.9058,
+          73.843,
+          85.9799,
+          344.1215
+        ],
+        "trans_residual_cm1": [
+          -7.2866,
+          2.4601,
+          6.9058
+        ],
+        "wall_seconds": 57.38
+      },
+      "PX13::nh3_2_ts": {
+        "imag_freq_cm1": -1610.6613,
+        "imag_freqs_cm1": [
+          -1610.6613
+        ],
+        "internal_freqs_cm1": [
+          -1610.6613,
+          228.1074,
+          366.9437,
+          470.0182,
+          498.2117,
+          550.0453,
+          864.132,
+          962.301,
+          1540.0241,
+          1566.4173,
+          1629.5394,
+          1692.4225,
+          1852.952,
+          2514.268,
+          3476.1112,
+          3533.0723,
+          3569.9529,
+          3641.6404
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 133.2291,
+        "max_abs_trans_cm1": 11.125,
+        "n_imag": 1,
+        "n_internal": 18,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          228.1074,
+          366.9437,
+          470.0182,
+          498.2117,
+          550.0453,
+          864.132,
+          962.301,
+          1540.0241,
+          1566.4173,
+          1629.5394,
+          1692.4225,
+          1852.952,
+          2514.268,
+          3476.1112,
+          3533.0723,
+          3569.9529,
+          3641.6404
+        ],
+        "tr_residual_cm1": [
+          -133.2291,
+          -33.5919,
+          -11.0083,
+          7.3494,
+          11.125,
+          32.6392
+        ],
+        "trans_residual_cm1": [
+          -11.0083,
+          7.3494,
+          11.125
+        ],
+        "wall_seconds": 1035.88
+      }
+    },
+    "r2scan-3c__grid2": {
+      "BH76::fch3fts": {
+        "imag_freq_cm1": -413.5722,
+        "imag_freqs_cm1": [
+          -413.5722
+        ],
+        "internal_freqs_cm1": [
+          -413.5722,
+          330.8387,
+          331.7648,
+          376.0696,
+          1080.4987,
+          1081.1931,
+          1215.879,
+          1362.6861,
+          1363.5078,
+          3190.3048,
+          3389.9625,
+          3390.9908
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 244.4872,
+        "max_abs_trans_cm1": 0.1102,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          330.8387,
+          331.7648,
+          376.0696,
+          1080.4987,
+          1081.1931,
+          1215.879,
+          1362.6861,
+          1363.5078,
+          3190.3048,
+          3389.9625,
+          3390.9908
+        ],
+        "tr_residual_cm1": [
+          -244.4872,
+          -56.0271,
+          -54.6503,
+          -0.0006,
+          0.0023,
+          0.1102
+        ],
+        "trans_residual_cm1": [
+          -0.0006,
+          0.0023,
+          0.1102
+        ],
+        "wall_seconds": 12.68
+      },
+      "BH76::hcnts": {
+        "imag_freq_cm1": -1124.2352,
+        "imag_freqs_cm1": [
+          -1124.2352
+        ],
+        "internal_freqs_cm1": [
+          -1124.2352,
+          2028.7001,
+          2645.5623
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 121.6216,
+        "max_abs_trans_cm1": 0.0149,
+        "n_imag": 1,
+        "n_internal": 3,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          2028.7001,
+          2645.5623
+        ],
+        "tr_residual_cm1": [
+          -84.0097,
+          -0.0031,
+          0.0019,
+          0.0149,
+          110.014,
+          121.6216
+        ],
+        "trans_residual_cm1": [
+          -0.0031,
+          0.0019,
+          0.0149
+        ],
+        "wall_seconds": 3.99
+      },
+      "BH76::hoch3fts": {
+        "imag_freq_cm1": -442.2196,
+        "imag_freqs_cm1": [
+          -442.2196,
+          -174.6794
+        ],
+        "internal_freqs_cm1": [
+          -442.2196,
+          -174.6794,
+          285.1168,
+          314.9252,
+          371.3592,
+          702.071,
+          1067.3466,
+          1097.3106,
+          1189.4588,
+          1358.9764,
+          1359.2986,
+          3183.2981,
+          3380.2755,
+          3381.7885,
+          3854.0957
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 247.1647,
+        "max_abs_trans_cm1": 0.0035,
+        "n_imag": 2,
+        "n_internal": 15,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          285.1168,
+          314.9252,
+          371.3592,
+          702.071,
+          1067.3466,
+          1097.3106,
+          1189.4588,
+          1358.9764,
+          1359.2986,
+          3183.2981,
+          3380.2755,
+          3381.7885,
+          3854.0957
+        ],
+        "tr_residual_cm1": [
+          -247.1647,
+          -64.6304,
+          -62.2583,
+          -0.0029,
+          0.0022,
+          0.0035
+        ],
+        "trans_residual_cm1": [
+          -0.0029,
+          0.0022,
+          0.0035
+        ],
+        "wall_seconds": 29.58
+      },
+      "BHDIV10::ts10": {
+        "imag_freq_cm1": -432.8448,
+        "imag_freqs_cm1": [
+          -432.8448
+        ],
+        "internal_freqs_cm1": [
+          -432.8448,
+          106.8783,
+          650.4993,
+          980.794,
+          984.308,
+          1326.0884,
+          1459.9142,
+          1460.3583,
+          2033.4949,
+          3104.8703,
+          3199.8395,
+          3243.8644
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 171.6125,
+        "max_abs_trans_cm1": 0.0079,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          106.8783,
+          650.4993,
+          980.794,
+          984.308,
+          1326.0884,
+          1459.9142,
+          1460.3583,
+          2033.4949,
+          3104.8703,
+          3199.8395,
+          3243.8644
+        ],
+        "tr_residual_cm1": [
+          -171.6125,
+          -106.1787,
+          -98.6303,
+          -0.0079,
+          -0.0029,
+          -0.0027
+        ],
+        "trans_residual_cm1": [
+          -0.0079,
+          -0.0029,
+          -0.0027
+        ],
+        "wall_seconds": 12.66
+      },
+      "BHPERI::13ts_1a": {
+        "imag_freq_cm1": -449.5616,
+        "imag_freqs_cm1": [
+          -449.5616
+        ],
+        "internal_freqs_cm1": [
+          -449.5616,
+          162.18,
+          297.3712,
+          485.4554,
+          540.4929,
+          690.9792,
+          751.3255,
+          844.9863,
+          1000.4854,
+          1010.5138,
+          1032.2128,
+          1221.4896,
+          1237.5769,
+          1290.5001,
+          1467.604,
+          1550.8429,
+          1901.1298,
+          3160.9052,
+          3176.2966,
+          3246.4049,
+          3276.9787
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 43.7694,
+        "max_abs_trans_cm1": 0.0093,
+        "n_imag": 1,
+        "n_internal": 21,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          162.18,
+          297.3712,
+          485.4554,
+          540.4929,
+          690.9792,
+          751.3255,
+          844.9863,
+          1000.4854,
+          1010.5138,
+          1032.2128,
+          1221.4896,
+          1237.5769,
+          1290.5001,
+          1467.604,
+          1550.8429,
+          1901.1298,
+          3160.9052,
+          3176.2966,
+          3246.4049,
+          3276.9787
+        ],
+        "tr_residual_cm1": [
+          -43.7694,
+          -0.0093,
+          -0.0075,
+          -0.003,
+          18.7792,
+          28.9217
+        ],
+        "trans_residual_cm1": [
+          -0.0093,
+          -0.0075,
+          -0.003
+        ],
+        "wall_seconds": 79.84
+      },
+      "BHPERI::TS1": {
+        "imag_freq_cm1": -711.2494,
+        "imag_freqs_cm1": [
+          -711.2494
+        ],
+        "internal_freqs_cm1": [
+          -711.2494,
+          477.4387,
+          651.2174,
+          698.5591,
+          744.3642,
+          889.7425,
+          902.9865,
+          928.2643,
+          953.4638,
+          1010.3585,
+          1033.0991,
+          1126.7423,
+          1164.0636,
+          1242.1075,
+          1381.6573,
+          1507.2253,
+          1513.9667,
+          1532.415,
+          3062.4643,
+          3062.8359,
+          3136.2948,
+          3155.6921,
+          3207.4789,
+          3207.945
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 56.3486,
+        "max_abs_trans_cm1": 0.4449,
+        "n_imag": 1,
+        "n_internal": 24,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          477.4387,
+          651.2174,
+          698.5591,
+          744.3642,
+          889.7425,
+          902.9865,
+          928.2643,
+          953.4638,
+          1010.3585,
+          1033.0991,
+          1126.7423,
+          1164.0636,
+          1242.1075,
+          1381.6573,
+          1507.2253,
+          1513.9667,
+          1532.415,
+          3062.4643,
+          3062.8359,
+          3136.2948,
+          3155.6921,
+          3207.4789,
+          3207.945
+        ],
+        "tr_residual_cm1": [
+          -0.4449,
+          -0.0361,
+          0.002,
+          47.4912,
+          48.4483,
+          56.3486
+        ],
+        "trans_residual_cm1": [
+          -0.4449,
+          -0.0361,
+          0.002
+        ],
+        "wall_seconds": 55.76
+      },
+      "INV24::H2O_TS": {
+        "imag_freq_cm1": -1625.3926,
+        "imag_freqs_cm1": [
+          -1625.3926,
+          -1625.3926
+        ],
+        "internal_freqs_cm1": [
+          -1625.3926,
+          -1625.3926,
+          4057.0341,
+          4461.3929
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 155.6286,
+        "max_abs_trans_cm1": 0.3305,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          4057.0341,
+          4461.3929
+        ],
+        "tr_residual_cm1": [
+          -0.0137,
+          0.3305,
+          0.3305,
+          155.6286,
+          155.6286
+        ],
+        "trans_residual_cm1": [
+          -0.0137,
+          0.3305,
+          0.3305
+        ],
+        "wall_seconds": 1.58
+      },
+      "INV24::H2S_TS": {
+        "imag_freq_cm1": -1719.434,
+        "imag_freqs_cm1": [
+          -1719.434,
+          -1719.434
+        ],
+        "internal_freqs_cm1": [
+          -1719.434,
+          -1719.434,
+          2807.7999,
+          2972.2153
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 159.3455,
+        "max_abs_trans_cm1": 0.021,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          2807.7999,
+          2972.2153
+        ],
+        "tr_residual_cm1": [
+          0.0005,
+          0.021,
+          0.021,
+          159.3455,
+          159.3455
+        ],
+        "trans_residual_cm1": [
+          0.0005,
+          0.021,
+          0.021
+        ],
+        "wall_seconds": 1.88
+      },
+      "INV24::SO2_TS": {
+        "imag_freq_cm1": -801.9262,
+        "imag_freqs_cm1": [
+          -801.9262,
+          -801.9262
+        ],
+        "internal_freqs_cm1": [
+          -801.9262,
+          -801.9262,
+          992.6024,
+          1384.77
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 163.9114,
+        "max_abs_trans_cm1": 0.1138,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          992.6024,
+          1384.77
+        ],
+        "tr_residual_cm1": [
+          -163.9114,
+          -163.9114,
+          -0.1138,
+          0.0088,
+          0.0088
+        ],
+        "trans_residual_cm1": [
+          -0.1138,
+          0.0088,
+          0.0088
+        ],
+        "wall_seconds": 7.51
+      },
+      "PX13::h2o_2_ts": {
+        "imag_freq_cm1": -2167.287,
+        "imag_freqs_cm1": [
+          -2167.287
+        ],
+        "internal_freqs_cm1": [
+          -2167.287,
+          463.3723,
+          651.7701,
+          710.3085,
+          792.481,
+          1156.1131,
+          1364.3293,
+          1479.1697,
+          1643.7815,
+          2379.3659,
+          3851.5692,
+          3853.4773
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 134.5774,
+        "max_abs_trans_cm1": 0.0144,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          463.3723,
+          651.7701,
+          710.3085,
+          792.481,
+          1156.1131,
+          1364.3293,
+          1479.1697,
+          1643.7815,
+          2379.3659,
+          3851.5692,
+          3853.4773
+        ],
+        "tr_residual_cm1": [
+          -134.5774,
+          -32.6508,
+          -0.0144,
+          -0.0137,
+          0.0013,
+          21.1612
+        ],
+        "trans_residual_cm1": [
+          -0.0144,
+          -0.0137,
+          0.0013
+        ],
+        "wall_seconds": 9.86
+      },
+      "PX13::hf_2_ts": {
+        "imag_freq_cm1": -2073.2272,
+        "imag_freqs_cm1": [
+          -2073.2272
+        ],
+        "internal_freqs_cm1": [
+          -2073.2272,
+          763.0858,
+          1272.3665,
+          1577.9516,
+          1590.214,
+          2524.995
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 177.8321,
+        "max_abs_trans_cm1": 0.0032,
+        "n_imag": 1,
+        "n_internal": 6,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          763.0858,
+          1272.3665,
+          1577.9516,
+          1590.214,
+          2524.995
+        ],
+        "tr_residual_cm1": [
+          -16.2962,
+          -0.0032,
+          -0.0009,
+          0.0011,
+          32.5912,
+          177.8321
+        ],
+        "trans_residual_cm1": [
+          -0.0032,
+          -0.0009,
+          0.0011
+        ],
+        "wall_seconds": 5.09
+      },
+      "PX13::nh3_2_ts": {
+        "imag_freq_cm1": -1557.1,
+        "imag_freqs_cm1": [
+          -1557.1
+        ],
+        "internal_freqs_cm1": [
+          -1557.1,
+          278.0683,
+          382.3484,
+          470.4177,
+          529.0253,
+          553.2479,
+          827.4747,
+          1005.9655,
+          1517.6845,
+          1563.8772,
+          1597.99,
+          1659.6107,
+          1807.105,
+          2493.2535,
+          3484.4001,
+          3530.1928,
+          3590.1421,
+          3651.8205
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 57.2601,
+        "max_abs_trans_cm1": 0.0069,
+        "n_imag": 1,
+        "n_internal": 18,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          278.0683,
+          382.3484,
+          470.4177,
+          529.0253,
+          553.2479,
+          827.4747,
+          1005.9655,
+          1517.6845,
+          1563.8772,
+          1597.99,
+          1659.6107,
+          1807.105,
+          2493.2535,
+          3484.4001,
+          3530.1928,
+          3590.1421,
+          3651.8205
+        ],
+        "tr_residual_cm1": [
+          -57.2601,
+          -39.5153,
+          -38.0172,
+          -0.0038,
+          -0.0026,
+          0.0069
+        ],
+        "trans_residual_cm1": [
+          -0.0038,
+          -0.0026,
+          0.0069
+        ],
+        "wall_seconds": 26.61
+      }
+    },
+    "r2scan-3c__grid4": {
+      "BH76::fch3fts": {
+        "imag_freq_cm1": -413.4917,
+        "imag_freqs_cm1": [
+          -413.4917
+        ],
+        "internal_freqs_cm1": [
+          -413.4917,
+          331.037,
+          331.1767,
+          376.1994,
+          1080.7902,
+          1081.172,
+          1215.8603,
+          1362.8805,
+          1363.3369,
+          3189.8313,
+          3389.7037,
+          3389.9854
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 245.4189,
+        "max_abs_trans_cm1": 0.1083,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          331.037,
+          331.1767,
+          376.1994,
+          1080.7902,
+          1081.172,
+          1215.8603,
+          1362.8805,
+          1363.3369,
+          3189.8313,
+          3389.7037,
+          3389.9854
+        ],
+        "tr_residual_cm1": [
+          -245.4189,
+          -55.6636,
+          -55.5334,
+          -0.0024,
+          0.0025,
+          0.1083
+        ],
+        "trans_residual_cm1": [
+          -0.0024,
+          0.0025,
+          0.1083
+        ],
+        "wall_seconds": 63.4
+      },
+      "BH76::hcnts": {
+        "imag_freq_cm1": -1124.2471,
+        "imag_freqs_cm1": [
+          -1124.2471
+        ],
+        "internal_freqs_cm1": [
+          -1124.2471,
+          2029.3593,
+          2646.3295
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 125.5434,
+        "max_abs_trans_cm1": 0.014,
+        "n_imag": 1,
+        "n_internal": 3,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          2029.3593,
+          2646.3295
+        ],
+        "tr_residual_cm1": [
+          -88.3035,
+          -0.0029,
+          -0.0013,
+          0.014,
+          112.2577,
+          125.5434
+        ],
+        "trans_residual_cm1": [
+          -0.0029,
+          -0.0013,
+          0.014
+        ],
+        "wall_seconds": 6.97
+      },
+      "BH76::hoch3fts": {
+        "imag_freq_cm1": -440.7058,
+        "imag_freqs_cm1": [
+          -440.7058,
+          -167.2155
+        ],
+        "internal_freqs_cm1": [
+          -440.7058,
+          -167.2155,
+          286.7155,
+          315.5172,
+          371.6446,
+          704.9391,
+          1068.7296,
+          1098.2645,
+          1190.3356,
+          1359.9436,
+          1360.2421,
+          3183.0327,
+          3379.7839,
+          3381.3108,
+          3853.6051
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 242.5984,
+        "max_abs_trans_cm1": 0.0025,
+        "n_imag": 2,
+        "n_internal": 15,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          286.7155,
+          315.5172,
+          371.6446,
+          704.9391,
+          1068.7296,
+          1098.2645,
+          1190.3356,
+          1359.9436,
+          1360.2421,
+          3183.0327,
+          3379.7839,
+          3381.3108,
+          3853.6051
+        ],
+        "tr_residual_cm1": [
+          -242.5984,
+          -63.3341,
+          -60.9864,
+          -0.0022,
+          0.0008,
+          0.0025
+        ],
+        "trans_residual_cm1": [
+          -0.0022,
+          0.0008,
+          0.0025
+        ],
+        "wall_seconds": 107.45
+      },
+      "BHDIV10::ts10": {
+        "imag_freq_cm1": -432.914,
+        "imag_freqs_cm1": [
+          -432.914
+        ],
+        "internal_freqs_cm1": [
+          -432.914,
+          106.5901,
+          650.3767,
+          980.6264,
+          984.1156,
+          1326.0321,
+          1459.7196,
+          1460.4428,
+          2034.2202,
+          3103.8815,
+          3198.6807,
+          3243.1899
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 171.5023,
+        "max_abs_trans_cm1": 0.0075,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          106.5901,
+          650.3767,
+          980.6264,
+          984.1156,
+          1326.0321,
+          1459.7196,
+          1460.4428,
+          2034.2202,
+          3103.8815,
+          3198.6807,
+          3243.1899
+        ],
+        "tr_residual_cm1": [
+          -171.5023,
+          -105.8569,
+          -97.8379,
+          -0.0075,
+          -0.0007,
+          0.0026
+        ],
+        "trans_residual_cm1": [
+          -0.0075,
+          -0.0007,
+          0.0026
+        ],
+        "wall_seconds": 90.77
+      },
+      "BHPERI::13ts_1a": {
+        "imag_freq_cm1": -448.9972,
+        "imag_freqs_cm1": [
+          -448.9972
+        ],
+        "internal_freqs_cm1": [
+          -448.9972,
+          161.7624,
+          298.6275,
+          485.2804,
+          541.1417,
+          691.3631,
+          750.8,
+          844.8959,
+          1000.412,
+          1010.8152,
+          1032.4377,
+          1221.1638,
+          1237.6479,
+          1289.9307,
+          1467.4963,
+          1550.122,
+          1900.9641,
+          3159.7215,
+          3175.5174,
+          3245.1289,
+          3276.0264
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 43.3485,
+        "max_abs_trans_cm1": 0.0082,
+        "n_imag": 1,
+        "n_internal": 21,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          161.7624,
+          298.6275,
+          485.2804,
+          541.1417,
+          691.3631,
+          750.8,
+          844.8959,
+          1000.412,
+          1010.8152,
+          1032.4377,
+          1221.1638,
+          1237.6479,
+          1289.9307,
+          1467.4963,
+          1550.122,
+          1900.9641,
+          3159.7215,
+          3175.5174,
+          3245.1289,
+          3276.0264
+        ],
+        "tr_residual_cm1": [
+          -43.3485,
+          -0.0082,
+          -0.0072,
+          0.0033,
+          17.1905,
+          26.5731
+        ],
+        "trans_residual_cm1": [
+          -0.0082,
+          -0.0072,
+          0.0033
+        ],
+        "wall_seconds": 272.96
+      },
+      "BHPERI::TS1": {
+        "imag_freq_cm1": -711.2955,
+        "imag_freqs_cm1": [
+          -711.2955
+        ],
+        "internal_freqs_cm1": [
+          -711.2955,
+          478.0817,
+          651.455,
+          698.1464,
+          744.519,
+          889.6627,
+          902.6125,
+          928.1672,
+          952.6836,
+          1011.35,
+          1033.7752,
+          1126.6449,
+          1164.6208,
+          1242.1967,
+          1381.7209,
+          1507.9245,
+          1514.9204,
+          1531.4397,
+          3060.8701,
+          3061.2553,
+          3134.8734,
+          3154.2386,
+          3206.3971,
+          3206.8713
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 59.4743,
+        "max_abs_trans_cm1": 0.4452,
+        "n_imag": 1,
+        "n_internal": 24,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          478.0817,
+          651.455,
+          698.1464,
+          744.519,
+          889.6627,
+          902.6125,
+          928.1672,
+          952.6836,
+          1011.35,
+          1033.7752,
+          1126.6449,
+          1164.6208,
+          1242.1967,
+          1381.7209,
+          1507.9245,
+          1514.9204,
+          1531.4397,
+          3060.8701,
+          3061.2553,
+          3134.8734,
+          3154.2386,
+          3206.3971,
+          3206.8713
+        ],
+        "tr_residual_cm1": [
+          -0.4452,
+          -0.0348,
+          0.0033,
+          49.5569,
+          50.9452,
+          59.4743
+        ],
+        "trans_residual_cm1": [
+          -0.4452,
+          -0.0348,
+          0.0033
+        ],
+        "wall_seconds": 229.63
+      },
+      "INV24::H2O_TS": {
+        "imag_freq_cm1": -1625.4144,
+        "imag_freqs_cm1": [
+          -1625.4144,
+          -1625.4144
+        ],
+        "internal_freqs_cm1": [
+          -1625.4144,
+          -1625.4144,
+          4056.2872,
+          4460.6458
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 156.4082,
+        "max_abs_trans_cm1": 0.3311,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          4056.2872,
+          4460.6458
+        ],
+        "tr_residual_cm1": [
+          -0.0131,
+          0.3311,
+          0.3311,
+          156.4082,
+          156.4082
+        ],
+        "trans_residual_cm1": [
+          -0.0131,
+          0.3311,
+          0.3311
+        ],
+        "wall_seconds": 3.75
+      },
+      "INV24::H2S_TS": {
+        "imag_freq_cm1": -1719.9423,
+        "imag_freqs_cm1": [
+          -1719.9423,
+          -1719.9423
+        ],
+        "internal_freqs_cm1": [
+          -1719.9423,
+          -1719.9423,
+          2808.4431,
+          2973.2644
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 163.0184,
+        "max_abs_trans_cm1": 0.0219,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          2808.4431,
+          2973.2644
+        ],
+        "tr_residual_cm1": [
+          0.001,
+          0.0219,
+          0.0219,
+          163.0184,
+          163.0184
+        ],
+        "trans_residual_cm1": [
+          0.001,
+          0.0219,
+          0.0219
+        ],
+        "wall_seconds": 4.33
+      },
+      "INV24::SO2_TS": {
+        "imag_freq_cm1": -802.2283,
+        "imag_freqs_cm1": [
+          -802.2283,
+          -802.2283
+        ],
+        "internal_freqs_cm1": [
+          -802.2283,
+          -802.2283,
+          991.9186,
+          1384.072
+        ],
+        "is_linear": true,
+        "max_abs_tr_cm1": 165.1215,
+        "max_abs_trans_cm1": 0.2271,
+        "n_imag": 2,
+        "n_internal": 4,
+        "n_tr": 5,
+        "real_freqs_cm1": [
+          991.9186,
+          1384.072
+        ],
+        "tr_residual_cm1": [
+          -165.1215,
+          -165.1215,
+          -0.2271,
+          0.0089,
+          0.0089
+        ],
+        "trans_residual_cm1": [
+          -0.2271,
+          0.0089,
+          0.0089
+        ],
+        "wall_seconds": 14.84
+      },
+      "PX13::h2o_2_ts": {
+        "imag_freq_cm1": -2173.3467,
+        "imag_freqs_cm1": [
+          -2173.3467
+        ],
+        "internal_freqs_cm1": [
+          -2173.3467,
+          465.2556,
+          653.1671,
+          712.6021,
+          792.649,
+          1149.0495,
+          1362.5285,
+          1479.5857,
+          1643.6021,
+          2375.6406,
+          3853.1323,
+          3855.0366
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 132.2329,
+        "max_abs_trans_cm1": 0.0165,
+        "n_imag": 1,
+        "n_internal": 12,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          465.2556,
+          653.1671,
+          712.6021,
+          792.649,
+          1149.0495,
+          1362.5285,
+          1479.5857,
+          1643.6021,
+          2375.6406,
+          3853.1323,
+          3855.0366
+        ],
+        "tr_residual_cm1": [
+          -132.2329,
+          -34.6285,
+          -2.8615,
+          -0.0165,
+          -0.0136,
+          -0.0009
+        ],
+        "trans_residual_cm1": [
+          -0.0165,
+          -0.0136,
+          -0.0009
+        ],
+        "wall_seconds": 24.24
+      },
+      "PX13::hf_2_ts": {
+        "imag_freq_cm1": -2085.2413,
+        "imag_freqs_cm1": [
+          -2085.2413
+        ],
+        "internal_freqs_cm1": [
+          -2085.2413,
+          762.1878,
+          1280.003,
+          1580.1423,
+          1583.6254,
+          2523.0598
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 217.9022,
+        "max_abs_trans_cm1": 0.0042,
+        "n_imag": 1,
+        "n_internal": 6,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          762.1878,
+          1280.003,
+          1580.1423,
+          1583.6254,
+          2523.0598
+        ],
+        "tr_residual_cm1": [
+          -0.0042,
+          -0.0033,
+          -0.0003,
+          25.6864,
+          36.5699,
+          217.9022
+        ],
+        "trans_residual_cm1": [
+          -0.0042,
+          -0.0033,
+          -0.0003
+        ],
+        "wall_seconds": 10.87
+      },
+      "PX13::nh3_2_ts": {
+        "imag_freq_cm1": -1555.6615,
+        "imag_freqs_cm1": [
+          -1555.6615
+        ],
+        "internal_freqs_cm1": [
+          -1555.6615,
+          275.8182,
+          379.6716,
+          469.6552,
+          528.133,
+          553.6397,
+          825.9621,
+          1004.7582,
+          1516.6936,
+          1563.7347,
+          1598.512,
+          1659.6981,
+          1806.1092,
+          2493.2549,
+          3485.7454,
+          3531.1486,
+          3591.2758,
+          3652.6272
+        ],
+        "is_linear": false,
+        "max_abs_tr_cm1": 65.4116,
+        "max_abs_trans_cm1": 0.0062,
+        "n_imag": 1,
+        "n_internal": 18,
+        "n_tr": 6,
+        "real_freqs_cm1": [
+          275.8182,
+          379.6716,
+          469.6552,
+          528.133,
+          553.6397,
+          825.9621,
+          1004.7582,
+          1516.6936,
+          1563.7347,
+          1598.512,
+          1659.6981,
+          1806.1092,
+          2493.2549,
+          3485.7454,
+          3531.1486,
+          3591.2758,
+          3652.6272
+        ],
+        "tr_residual_cm1": [
+          -65.4116,
+          -40.7218,
+          -40.0442,
+          -0.005,
+          -0.0046,
+          0.0062
+        ],
+        "trans_residual_cm1": [
+          -0.005,
+          -0.0046,
+          0.0062
+        ],
+        "wall_seconds": 98.79
+      }
+    }
+  },
+  "schema": "gqc-rxn.pub-hessian-bench.v1",
+  "step_bohr": 0.005
+}
