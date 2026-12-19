@@ -685,25 +685,24 @@ def draw_bottom_half(fig) -> None:
         "Skala-\n1.1/TZ",
         "$\\omega$B97M-V\n/TZD",
     ]
-    gqc = np.array([1.82, 2.37, 1.84, 2.52, 1.61, 1.54, 1.98])
-    # Verified audit values: GMTKN55-6 official complete 167/167 r2SCAN-3c (+gCP) = 5.06
-    # (review_remediation_audits_v13.json); CC300 strictly unified frame-averaged MAE across
-    # all baselines (cc300_unified_aggregation_v13.json).
+    # Full archived precision from manifests/v13/{v13_blind_eval_final,cc300_unified_aggregation_v13,
+    # statistical_audit_bootstrap_v13,review_remediation_audits_v13}.json to avoid pre-division rounding drift.
+    gqc = np.array([1.8248, 2.3661, 1.8421, 2.5191, 1.613190, 1.543464, 1.977388])
     raw = np.array([
-        [7.62, 2.61, 1.83, 2.18, 2.56, 1.55],
-        [8.92, 3.63, 2.49, 5.46, 4.04, 2.07],
-        [5.06, 2.01, 2.44, 1.96, 1.14, 1.70],
-        [3.37, 3.55, 3.42, 2.88, 2.23, 2.92],
-        [7.90, 4.88, 1.62, 2.39, 1.60, 1.22],
-        [2.62, 3.05, 2.43, 3.19, 1.94, 1.65],
-        [3.83, 3.39, 6.36, 4.51, 3.18, 1.95],
+        [7.621231, 2.613583, 1.8327,   2.1816,   2.5635,   1.548020],
+        [8.924168, 3.634682, 2.4909,   5.4597,   4.0423,   2.067305],
+        [5.0602,   2.0109,   2.4385,   1.9583,   1.1417,   1.6988  ],
+        [3.3711,   3.5489,   3.4187,   2.8785,   2.2329,   2.923   ],
+        [7.904495, 4.880371, 1.6176,   2.3853,   1.596278, 1.220735],
+        [2.619646, 3.049725, 2.433948, 3.185450, 1.944200, 1.653863],
+        [3.825906, 3.391341, 6.359934, 4.511210, 3.176120, 1.954510],
     ])
     ratios = raw / gqc[:, None]
-    # Use strictly matched converged-subset pairs for Skala-1.1/TZVP on MOBH28 (n=46)
+    # Strictly matched converged-subset pairs for Skala-1.1/TZVP on MOBH28 (n=46)
     # and MOR41 (n=35) from manifests/v13/statistical_audit_bootstrap_v13.json:
     # MOBH28: 1.9442 / 1.555128 = 1.25x; MOR41: 3.17612 / 1.738506 = 1.83x.
-    ratios[5, 4] = 1.9442 / 1.555128
-    ratios[6, 4] = 3.17612 / 1.738506
+    ratios[5, 4] = 1.944200 / 1.555128
+    ratios[6, 4] = 3.176120 / 1.738506
 
     norm = TwoSlopeNorm(vmin=0.55, vcenter=1.0, vmax=3.0)
     im = ax_h.imshow(np.clip(ratios, 0.55, 3.0), cmap="RdBu_r", norm=norm, aspect="auto")
@@ -721,7 +720,7 @@ def draw_bottom_half(fig) -> None:
 
     ax_h.axvline(3.5, color="#475569", lw=1.25, ls="--", zorder=6)
     ax_h.plot([-0.42, 3.42], [-0.74, -0.74], color=P["crimson"], lw=1.40, clip_on=False)
-    ax_h.text(1.5, -0.86, "26/28 lower (1.05–4.91×)\n+ 2 near-equal (1.01×)", fontsize=8.0, fontweight="bold", color=P["crimson"], ha="center", va="bottom", linespacing=1.08, clip_on=False)
+    ax_h.text(1.5, -0.86, "26/28 lower (1.05–4.90×)\n+ 2 near-equal (1.00×)", fontsize=8.0, fontweight="bold", color=P["crimson"], ha="center", va="bottom", linespacing=1.08, clip_on=False)
     ax_h.plot([3.58, 5.42], [-0.74, -0.74], color="#64748B", lw=1.15, clip_on=False)
     ax_h.text(4.5, -0.86, "4.8–7.0×\nslower", fontsize=8.3, style="italic", color="#475569", ha="center", va="bottom", linespacing=1.08, clip_on=False)
 
