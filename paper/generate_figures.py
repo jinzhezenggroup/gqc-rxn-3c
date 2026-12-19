@@ -1840,17 +1840,17 @@ def make_fig7() -> None:
     style_axes(ax_b, grid_axis="both")
     set_panel_title(ax_b, "b", "Ni(III) enantioselectivity (78–132a UKS)", pad=38)
 
-    # 8 systems with converged r2SCAN-3c + Lu_NatCommun_2019 (wB97X-3c verified -2.97 kcal/mol)
+    # 8 systems with converged r2SCAN-3c + Cheng et al. (2019) (wB97X-3c verified -2.97 kcal/mol)
     sys_rows = [
-        ("Reisman_JACS_2017", "Reisman '17 (118a)", ca_r2s["Reisman_JACS_2017"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Lu_ACSCatal_2021", "Lu '21 (90a)", ca_r2s["Lu_ACSCatal_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Liu_JACS_2024", "Liu '24 (132a)*", ca_r2s["Liu_JACS_2024"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Lu_NatCommun_2019", "Lu '19 (96a)†*", -2.97),
-        ("Reisman_JACS_2014", "Reisman '14 (82a)", ca_r2s["Reisman_JACS_2014"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Huo_NatCommun_2021", "Huo '21 (98a)", ca_r2s["Huo_NatCommun_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Doyle_JACS_2021", "Doyle '21 (78a)", ca_r2s["Doyle_JACS_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Milo_NatCommun_2023", "Milo '23 (131a)", ca_r2s["Milo_NatCommun_2023"]["ddE_ts_R_minus_S_kcal_mol"]),
-        ("Nevado_JACS_2023", "Nevado '23 (93a)", ca_r2s["Nevado_JACS_2023"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Reisman_JACS_2017", "Poremba '17 (118a)", ca_r2s["Reisman_JACS_2017"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Lu_ACSCatal_2021", "Cheng '21 (90a)", ca_r2s["Lu_ACSCatal_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Liu_JACS_2024", "Lan '24 (132a)*", ca_r2s["Liu_JACS_2024"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Lu_NatCommun_2019", "Cheng '19 (96a)†*", -2.97),
+        ("Reisman_JACS_2014", "Cherney '14 (82a)", ca_r2s["Reisman_JACS_2014"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Huo_NatCommun_2021", "Huan '21 (98a)", ca_r2s["Huo_NatCommun_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Doyle_JACS_2021", "Lau '21 (78a)", ca_r2s["Doyle_JACS_2021"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Milo_NatCommun_2023", "Wang '23 (131a)", ca_r2s["Milo_NatCommun_2023"]["ddE_ts_R_minus_S_kcal_mol"]),
+        ("Nevado_JACS_2023", "Hu '23 (93a)", ca_r2s["Nevado_JACS_2023"]["ddE_ts_R_minus_S_kcal_mol"]),
     ]
 
     yb = np.arange(len(sys_rows), dtype=float)
@@ -1890,7 +1890,7 @@ def make_fig7() -> None:
     ax_b.text(-8.9, 8.40, "Favours (R)", fontsize=6.9, fontweight="bold", color=COLORS["wb97mv"], ha="left")
     ax_b.text(10.5, 8.40, "Favours (S)", fontsize=6.9, fontweight="bold", color="#9A7D0A", ha="right")
     ax_b.annotate(
-        "DMA C-PCM ($\\varepsilon$=37.8) flips\nMilo '23 (+3.23 $\\rightarrow$ $-$2.80)\n(r$^2$SCAN-3c C-PCM: $-$1.51)",
+        "DMA C-PCM ($\\varepsilon$=37.8) flips\nWang '23 (+3.23 $\\rightarrow$ $-$2.80)\n(r$^2$SCAN-3c C-PCM: $-$1.51)",
         xy=(gqc_cpcm_vals[7] - 0.15, yb[7] - 0.22),
         xytext=(-4.85, 5.25),
         fontsize=6.15,
@@ -1902,7 +1902,7 @@ def make_fig7() -> None:
         zorder=8,
     )
     ax_b.annotate(
-        "MACE & g-xTB invert sign\non Liu '24 & Lu '19",
+        "MACE & g-xTB invert sign\non Lan '24 & Cheng '19",
         xy=(mace_vals[2] + 0.15, yb[2]),
         xytext=(5.55, 1.35),
         fontsize=6.3,
