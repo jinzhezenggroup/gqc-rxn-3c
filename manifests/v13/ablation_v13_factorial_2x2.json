@@ -1736,7 +1736,8 @@
         "initial_loss": 24.17798,
         "nfev": 37,
         "nit": 36,
-        "optimizer_message": "Stopped cleanly at Eval 36 best checkpoint (total_loss=21.232653, delta_loss=3.10e-05, rel_delta=1.46e-06, grad_norm_u=0.28091)"
+        "optimizer_message": "Stopped cleanly at Eval 36 best checkpoint (total_loss=21.232653, delta_loss=3.10e-05, rel_delta=1.46e-06, grad_norm_u=0.28091)",
+        "nit_definition_note": "Legacy field nit=36 records final eval_idx = nfev - 1 (37 function evaluations under max_iter=25), not SciPy outer L-BFGS-B iteration count; see ablation_v13_model_a_locked_box.json for explicit SciPy nit=25, nfev=49 logging."
       },
       "species_jsonl_convergence": {
         "rks": {

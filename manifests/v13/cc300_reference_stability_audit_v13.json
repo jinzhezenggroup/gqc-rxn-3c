@@ -1,0 +1,91 @@
+{
+  "schema": "gqc-rxn.cc300-reference-wavefunction-audit.v1",
+  "description": "Independent DF-RHF/cc-pVDZ (cc-pVDZ-JKFIT) external stability audit across all 415 held-out GQC-Rxn-CC300 frames, DF-CCSD/cc-pVDZ T1/D1 multireference diagnostics on the two high-gradient TS outliers (sid4428, sid9531), and post-hoc broken-symmetry UKS sensitivity analysis for GQC-Rxn-3c v1.3.",
+  "df_rhf_ccpvdz_stability_415_frames": {
+    "R": {
+      "n_frames": 83,
+      "n_converged": 83,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 8,
+      "external_unstable_pct": 9.64
+    },
+    "pre_TS": {
+      "n_frames": 83,
+      "n_converged": 83,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 26,
+      "external_unstable_pct": 31.33
+    },
+    "TS": {
+      "n_frames": 83,
+      "n_converged": 83,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 37,
+      "external_unstable_pct": 44.58
+    },
+    "post_TS": {
+      "n_frames": 83,
+      "n_converged": 83,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 27,
+      "external_unstable_pct": 32.53
+    },
+    "P": {
+      "n_frames": 83,
+      "n_converged": 83,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 17,
+      "external_unstable_pct": 20.48
+    },
+    "overall_415": {
+      "n_frames": 415,
+      "n_converged": 415,
+      "internal_unstable": 0,
+      "external_rhf_uhf_unstable": 115,
+      "external_unstable_pct": 27.71
+    }
+  },
+  "outlier_ts_diagnostics": {
+    "sid4428": {
+      "frame_id": "T1x::CH4N2O::sid4428::TS",
+      "formula": "CH4N2O",
+      "n_atoms": 8,
+      "df_ccsd_dz_t1": 0.082,
+      "df_ccsd_dz_d1": 0.4567,
+      "df_ccsd_t_corr_eh": -0.058737,
+      "pt_share_of_max_ref_force_comp_pct": 62.61,
+      "gqc_rks_force_rmse_mEh_bohr": 30.6899,
+      "gqc_bs_uks_force_rmse_mEh_bohr": 21.7184,
+      "gqc_bs_uks_energy_lowering_kcal_mol": 5.427,
+      "gqc_bs_uks_s2": 0.689,
+      "gqc_bs_uks_converged": true
+    },
+    "sid9531": {
+      "frame_id": "T1x::C5H8O2::sid9531::TS",
+      "formula": "C5H8O2",
+      "n_atoms": 15,
+      "df_ccsd_dz_t1": 0.0315,
+      "df_ccsd_dz_d1": 0.2117,
+      "df_ccsd_t_corr_eh": -0.054877,
+      "pt_share_of_max_ref_force_comp_pct": null,
+      "gqc_rks_force_rmse_mEh_bohr": 29.0753,
+      "gqc_bs_uks_force_rmse_mEh_bohr": 16.5411,
+      "gqc_bs_uks_energy_lowering_kcal_mol": 2.9886,
+      "gqc_bs_uks_s2": 0.5718,
+      "gqc_bs_uks_converged": true
+    }
+  },
+  "post_hoc_bs_uks_ts_rmse_sensitivity_mEh_bohr": {
+    "note": "Post-hoc sensitivity check replacing only sid4428 and sid9531 TS frames with broken-symmetry UKS; NOT a formal ranking reversal.",
+    "atom_pooled_original_83ts": 5.989,
+    "atom_pooled_bs_2ts": 4.7862,
+    "frame_averaged_original_83ts": 5.999,
+    "frame_averaged_bs_2ts": 4.8409
+  },
+  "ts_force_gt_1ev_a_counts": {
+    "transition1x_dft_all_300": 23,
+    "transition1x_dft_heldout_83": 10,
+    "df_ccsdt_cbs_all_300": 63,
+    "df_ccsdt_cbs_heldout_83": 17
+  }
+}
