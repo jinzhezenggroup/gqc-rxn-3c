@@ -18,7 +18,7 @@ Official code, public PySCF/GPU4PySCF calculator interface, frozen datasets, ben
 Key design properties:
 - **Compact analytical form**: **16 continuously fitted exact rational parameters**, **6 fixed physical hyperparameters**, and **zero neural layers inside the SCF cycle**.
 - **Coupled-cluster force supervision**: Jointly trained on main-group reaction energies, `DF-CCSD(T)/CBS(D,T)` reaction-path nuclear forces (`GQC-Rxn-CC300`), equilibrium zero-force anchors (`W4-17`), and a neutral H-atom energy norm via Cholesky-whitened implicit adjoint differentiation.
-- **Parameter-reducing redesign**: Three physical failure-diagnosis cycles simplified rather than expanded the functional ($20 \to 17 \to 16$ free parameters), pairing selective heavy-atom diffuse shells (`ma-def2-svp-pol`), monotonic valence-count single-scale `1-SRB` ($Z_{\mathrm{val}}$), exact short-range exchange and opposite-spin UEG limits ($c_{x,00}=9/10$, $c_{\mathrm{os},00}=1$), and neutral H-atom gauge anchoring.
+- **Parameter-reducing redesign**: Three physical failure-diagnosis cycles simplified rather than expanded the functional ($20 \to 17 \to 16$ free parameters), pairing selective heavy-atom diffuse shells (`ma-def2-svp-pol`), bounded periodic-group valence-count single-scale `1-SRB` ($Z_{\mathrm{val}}$), exact short-range exchange and opposite-spin UEG limits ($c_{x,00}=9/10$, $c_{\mathrm{os},00}=1$), and neutral H-atom gauge anchoring.
 - **Physical boundedness & smoothness**: The degree $i+j \le 2$ short-range exchange enhancement factor satisfies $g_x(w, u) \in [0.881, 4.280]$ across the entire von Weizsäcker physically allowed domain $\tau_\sigma \ge \tau_{W,\sigma}$ ($[0.881, 7.170]$ on the formal coordinate rectangle), yielding $4.7\times$ lower quadrature-grid frequency jitter than M06-2X-D3(0)/def2-TZVP.
 
 ---
@@ -29,7 +29,7 @@ All numbers below are reproducible directly from the archived JSON manifests in 
 
 | Benchmark (Count / Metric) | r²SCAN-3c (+gCP) | ωB97X-3c | M06-2X-D3/TZVP | ωB97M-V/TZVPD | MACE-OMOL-0 | Skala-1.1/TZVP | **GQC-Rxn-3c (v1.3)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BH9 Held-Out Barriers** (518, MAE / RMSE, kcal/mol) | 7.62 / 8.92 | 2.61 / 3.63 | 1.83 / 2.49 | **1.55** / 2.07 | 2.18 / 5.46 | 2.56 / 4.04 | **1.82 / 2.37** |
+| **BH9 Held-Out Barriers** (518, MAE / RMSE, kcal/mol) | 7.62 / 8.92 | 2.61 / 3.63 | 1.83 / 2.49 | **1.55** / 2.07 | 2.18 / 5.46 | 2.56‡ / 4.04‡ | **1.82 / 2.37** |
 | **GMTKN55-6 Barriers** (167, 6-set Mean MAE, kcal/mol) | 5.06 | 2.01 | 2.44 | 1.70 | 1.96 | **1.14** | **1.84** |
 | **CYCLO70\_BH** (130, MAE / Max, kcal/mol) | 7.90 / 13.5 | 4.88 / 9.5 | 1.62 / 5.3 | **1.22** / 3.2 | 2.39 / 8.3 | 1.60 / 4.1 | **1.61 / 5.6** |
 | **L7 Dispersion** (7, MAE / Max, kcal/mol) | 1.71 / 3.8 | 2.04 / 5.2 | 1.74 / 3.9 | 0.83 / 2.0 | 1.32 / 2.8 | 1.34 / 2.9 | **0.80 / 2.3** |
@@ -43,7 +43,7 @@ All numbers below are reproducible directly from the archived JSON manifests in 
 | **Prospective GSCDB Barriers** (Core 60 / Matched 158, kcal/mol) | 5.30 / 4.97 | 3.74 / 2.68 | 3.22 / 2.81 | **2.26 / 2.60** | 3.19 / 2.83 | — | **3.45 / 3.47** |
 | **RTX 5090 E+F Wall Time** (45-atom, grid 2, s) | 15.60 | 50.17 | 45.50 | 110.23 | 0.072 | 161.22 | **22.98** |
 
-> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11). ‡ Converged subset for Skala-1.1/def2-TZVP (46/56 MOBH28, 35/41 MOR41). § r²SCAN-3c evaluated without gCP on W4-17-val and GMTKN55 7-barrier subsets (see Main Text Table 3 footnote a). ¶ ωB97X-3c GMTKN55 covers 40 complete + 10 partial subsets (1,329 reactions; head-to-head 40-subset matched WTMAD-2 is 5.73 vs 7.08, 20–20 ties; see Main Text Table 3 footnote a). Prospective GSCDB Matched 158 denotes the 158/160 barriers converged across all six methods (GQC-Rxn-3c skips two `TRIP50` UKS paths; all-160 baseline MAEs are in Table S10b). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
+> † Published reference values (`def2-QZVP` for Skala-1.1 GMTKN55/ROST59; `def2-QZVPP` for ωB97M-V ROST61; published r²SCAN-3c+gCP 55-set GMTKN55 & HMGB11). ‡ Converged subset for Skala-1.1/def2-TZVP (512/518 BH9 barriers, 46/56 MOBH28, 35/41 MOR41). § r²SCAN-3c evaluated without gCP on W4-17-val and GMTKN55 7-barrier subsets (see Main Text Table 3 footnote a). ¶ ωB97X-3c GMTKN55 covers 40 complete + 10 partial subsets (1,329 reactions; head-to-head 40-subset matched WTMAD-2 is 5.73 vs 7.08, 20–20 ties; see Main Text Table 3 footnote a). Prospective GSCDB Matched 158 denotes the 158/160 barriers converged across all six methods (GQC-Rxn-3c skips two `TRIP50` UKS paths; all-160 baseline MAEs are in Table S10b). See Main Text Table 3 and Supplementary Tables S2–S13 for full statistics, paired bootstrap CIs, and subset-exclusion sensitivity audits.
 
 ---
 

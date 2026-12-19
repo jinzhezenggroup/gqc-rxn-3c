@@ -3,7 +3,7 @@
   "method_name": "GQC-Rxn-3c",
   "final_version": "v1.3 (frozen 16 continuously fitted exact rational parameters + 2 fixed UEG limits + 5 discrete simple-fraction physical hyperparameters)",
   "agent_environment": {
-    "cli": "Antigravity (agy v1.5.27-v1.5.29)",
+    "cli": "Antigravity (agy v1.5.24-v1.5.28 across v1.0-v1.3; v1.5.29-v1.6.0 for post-freeze verification)",
     "reasoning_models": [
       "Gemini 4 Carbon (High, prerelease) — initial architecture scoping alongside Gemini 4 Neon",
       "Gemini 4 Neon (High, prerelease) — architecture scoping, parametrization, adjoint fitting, failure diagnosis, physical redesign, and full periodic-table verification"
@@ -23,7 +23,7 @@
   "scientific_invariants": [
     "Pre-specified external constraint: no black-box neural network layers inside the Kohn-Sham SCF cycle",
     "Pre-specified external constraint: all functional parameters serialized as deterministic exact rational fractions (p/q) for cross-backend reproducibility",
-    "Pre-specified external constraint: atom-mapped reaction-family train/validation/out-of-sample grouping (60% BH9 families and 100% GMTKN55-6 barriers held out from fitting)",
+    "Pre-specified external constraint: heuristic bond-change and substrate-scaffold reaction-family train/validation/out-of-sample grouping (targeting 60% of BH9 families [196/320 = 61.25%; 259/449 pairs = 57.68%] and 100% GMTKN55-6 barriers held out from fitting)",
     "Pre-specified external constraint: separate RKS (closed-shell) and UKS (open-shell/radical) convergence and accuracy reporting",
     "Pre-specified external constraint: all heavy-element (Z >= 19) and transition-metal benchmarks evaluated with zero heavy-element or metal training data"
   ],
@@ -46,11 +46,12 @@
       "autonomous_reasoning": [
         "Built GQC-Rxn-CC300 (300 Transition1x paths, 1,500 frames, DF-CCSD(T)/CBS(D,T) energies and analytic Cartesian forces).",
         "Analyzed dispersion-BSSE coupling and avoided redundant gCP parameters on the 11-element prototype.",
-        "Diagnosed raw Hessian condition number ~1e6 in envelope implicit adjoint optimization; introduced Cholesky Hessian-whitening coordinate transform reducing conditioning to ~1."
+        "Diagnosed raw linearized Gauss-Newton / fixed-density surrogate Hessian condition number ~1e6 in envelope implicit adjoint optimization; introduced Cholesky Hessian-whitening coordinate transform reducing surrogate conditioning to ~1."
       ],
       "rejected_or_superseded": [
         "Energy-only Step-1 Ridge fit (left validation path-force RMSE > 5.31 mEh/bohr; subsequent ma-def2-svp-pol linear-SRB Step-1 Ridge still left W4-17 all-bond MAD 1.07 pm / 3rd-row 3.06 pm prior to zero-force adjoint refinement).",
-        "Unwhitened L-BFGS-B in raw polynomial coordinates (stalled under 1e6 conditioning)."
+        "Unwhitened L-BFGS-B in raw polynomial coordinates (stalled under ~1e6 linearized surrogate conditioning).",
+        "Stage-2 rational Pade XC branch (commit 8fac44a; lowered SIE4x4 MAE 18.04 -> 12.48 kcal/mol but regressed BH9-Val barrier MAE 1.80 -> 4.22 kcal/mol and open-shell composite 2.95 -> 4.02 kcal/mol; rejected under keep/discard gate)."
       ],
       "outcome": "20-parameter prototype v1.0 (def2-SVP + 4-SRB (Z_A Z_B)^{3/2}); BH9 held-out MAE 2.11 kcal/mol, anionic BH76-RKS 6.70 kcal/mol (all-BH76 3.52), W4-17 all-bond MAD 1.12 pm (3rd-row 3.11 pm)."
     },
@@ -72,7 +73,7 @@
       "autonomous_reasoning": [
         "Executed full 55/55 H-Rn GMTKN55 (including BH76RC), 3d-5d organometallics (MOBH28, MOR41, ROST61), 9 open-shell Ni(III) asymmetric catalysts, Dip146/Pol130 density/response benchmarks, and HMGB11 Period 3-6 heavy bonds.",
         "Decomposed ROST61_16 (+44.17 kcal/mol) and HMGB11 Period 4 contraction (-37.0 pm) to a single unified physical artifact: Z_eff = Z - n_ecp jumps non-monotonically across the Karlsruhe def2-ECP boundary (Cl: 17 -> Br: 35 -> I: 25), injecting unscreened 3d/semi-core charge.",
-        "Replaced Z_eff with monotonic periodic-table valence electron count Z_val and propagated s_1 analytically via exact C-C equivalence (9/4 * 306/75727 = 1377/151454) — zero extra parameters, zero XC refitting, zero training on heavy elements or transition metals."
+        "Replaced Z_eff with bounded periodic-group valence electron count Z_val (resetting 12 -> 3 at the d-to-p block boundary, e.g., Zn -> Ga) and propagated s_1 analytically via exact C-C equivalence (9/4 * 306/75727 = 1377/151454) — zero extra parameters, zero XC refitting, zero training on heavy elements or transition metals."
       ],
       "outcome": "17-parameter v1.2: HMGB11 Period 3-6 bond MAD plunges 10.4x (22.59 -> 2.17 pm, Br2 -0.14 pm, Pb2Me6 -4.12 pm); HEAVYSB11 plunges 4.3x (13.46 -> 3.16 kcal/mol); W4-17-val all-bond MAD improves 0.83 -> 0.72 pm (3rd-row 2.36 -> 1.65 pm); MOR41 drops 44% (6.07 -> 3.42 kcal/mol, max 8.0); ROST61 drops (6.61 -> 5.37 kcal/mol, beating wB97X-3c); MOBH28 max tightens (7.3 -> 6.1 kcal/mol); Ni(III) stays 9/9 with MAE 0.90 kcal/mol vs r2SCAN-3c (+gCP)."
     },
@@ -83,9 +84,9 @@
       "autonomous_reasoning": [
         "Decomposed the systematic ~30 kcal/mol per-electron error on DIPCS10 (2e IP: 63.52 kcal/mol), G21IP (1e IP: 32.67 kcal/mol), and G21EA (1e EA: 30.01 kcal/mol) to an unconstrained correlation baseline drift (c_os,00 = 536/445 = 1.2045, c_ss,00 = 1913/902 = 2.1208) hidden from electron-number-conserving reaction training sets.",
         "Enforced the exact opposite-spin uniform electron gas (UEG) limit c_os,00 = 1 (compressing continuously fitted exact rational parameters 17 -> 16, paired with 2 exact UEG limits c_x,00 = 9/10 and c_os,00 = 1 and 5 discrete simple-fraction physical hyperparameters) and introduced a single basis-matched 1-electron H-atom energy norm E(H) = E_UHF(H) inside H-whitened implicit adjoint refinement (m2_adjoint.py).",
-        "Preserved the monotonic Z_val 1-SRB formulation and zero-leakage main-group training set with zero ionization-potential, electron-affinity, heavy-element, or transition-metal training data."
+        "Preserved the bounded periodic-group Z_val 1-SRB formulation and zero-leakage main-group training set with zero ionization-potential, electron-affinity, heavy-element, or transition-metal training data."
       ],
-      "outcome": "16-parameter v1.3: DIPCS10 plunges 12.1x (63.52 -> 5.27 kcal/mol), G21IP 8.5x (32.67 -> 3.86 kcal/mol), G21EA 9.8x (30.00 -> 3.07 kcal/mol); full 55/55 GMTKN55 WTMAD-2 improves 7.30 -> 6.60 (57.82 weight; 7.17 -> 6.49 at 56.84); zero-shot transition metals improve across all four suites (MOBH28 2.08 -> 1.54, max 4.76; MOR41 3.42 -> 1.98, max 5.10; ROST61 5.37 -> 4.44 kcal/mol; Ni(III) 18/18 gas + C-PCM(DMA), 9/9 sign fidelity, MAE 0.79 kcal/mol vs r2SCAN-3c+gCP); geometries tighten (W4-17-val 0.72 -> 0.65 pm, HMGB11 2.17 -> 2.04 pm, HEAVYSB11 3.16 -> 1.44 kcal/mol) while retaining held-out reactivity (BH9 518 barriers 1.82 kcal/mol, GMTKN55-6 1.80 kcal/mol, CC300 blind force RMSE 3.94 mEh/bohr, 100% SCF convergence)."
+      "outcome": "16-parameter v1.3: DIPCS10 plunges 12.1x (63.52 -> 5.27 kcal/mol), G21IP 8.5x (32.67 -> 3.86 kcal/mol), G21EA 9.8x (30.00 -> 3.07 kcal/mol); full 55/55 GMTKN55 WTMAD-2 improves 7.30 -> 6.60 (57.82 weight; 7.17 -> 6.49 at 56.84); non-fitted transition-metal suites improve across all four benchmarks (MOBH28 2.08 -> 1.54, max 4.76; MOR41 3.42 -> 1.98, max 5.10; ROST61 5.37 -> 4.44 kcal/mol; Ni(III) 18/18 gas + C-PCM(DMA), 9/9 sign fidelity, MAE 0.79 kcal/mol vs r2SCAN-3c+gCP); geometries tighten (W4-17-val 0.72 -> 0.65 pm, HMGB11 2.17 -> 2.04 pm, HEAVYSB11 3.16 -> 1.44 kcal/mol) while retaining held-out reactivity (BH9 518 barriers 1.82 kcal/mol, GMTKN55-6 1.80 kcal/mol, CC300 blind force RMSE 3.94 mEh/bohr, 100% SCF convergence)."
     }
   ],
   "search_and_compute_budget": {

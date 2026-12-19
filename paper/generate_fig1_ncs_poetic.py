@@ -699,6 +699,11 @@ def draw_bottom_half(fig) -> None:
         [3.83, 3.39, 6.36, 4.51, 3.18, 1.95],
     ])
     ratios = raw / gqc[:, None]
+    # Use strictly matched converged-subset pairs for Skala-1.1/TZVP on MOBH28 (n=46)
+    # and MOR41 (n=35) from manifests/v13/statistical_audit_bootstrap_v13.json:
+    # MOBH28: 1.9442 / 1.555128 = 1.25x; MOR41: 3.17612 / 1.738506 = 1.83x.
+    ratios[5, 4] = 1.9442 / 1.555128
+    ratios[6, 4] = 3.17612 / 1.738506
 
     norm = TwoSlopeNorm(vmin=0.55, vcenter=1.0, vmax=3.0)
     im = ax_h.imshow(np.clip(ratios, 0.55, 3.0), cmap="RdBu_r", norm=norm, aspect="auto")
@@ -724,8 +729,8 @@ def draw_bottom_half(fig) -> None:
         for j in range(ratios.shape[1]):
             val = ratios[i, j]
             fg = "white" if (val >= 2.05 or val <= 0.72) else P["ink"]
-            # Honest converged-subset dagger matching Main Text Table 3 (Skala-1.1/TZ on MOBH28 & MOR41)
-            suffix = "$^{\\dagger}$" if (j == 4 and i in (5, 6)) else ""
+            # Honest converged-subset dagger matching Main Text Table 3 (Skala-1.1/TZ on BH9 [512/518], MOBH28 [46/56], MOR41 [35/41])
+            suffix = "$^{\\dagger}$" if (j == 4 and i in (0, 1, 5, 6)) else ""
             ax_h.text(
                 j,
                 i,
