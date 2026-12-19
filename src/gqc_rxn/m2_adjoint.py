@@ -743,8 +743,15 @@ def run_step_b_finetune(
     use_gpu: bool = False,
     fix_cos00_ueg: bool = False,
     h_atom_norm_weight: float = 0.0,
+    whitening_force_frames: list[dict[str, Any]] | None = None,
+    whitening_force_weight: float | None = None,
 ) -> dict[str, Any]:
-    """Run bounded preconditioned self-consistent L-BFGS-B fine-tuning on Train + CC300 forces."""
+    """Run bounded preconditioned self-consistent L-BFGS-B fine-tuning on Train + CC300 forces.
+
+    Optional ``whitening_force_frames`` and ``whitening_force_weight`` allow controlled
+    energy-only ablations (``force_weight=0.0``) to share the exact Cholesky whitening
+    transform and feasible trust-box of a force-supervised reference model.
+    """
     train_rxns, _, _ = select_train_val_data(bundle)
     filtered_rxns = [
         rxn
@@ -876,12 +883,20 @@ def run_step_b_finetune(
         ) + 2.0 * max(prior_reg, 5.0e-1) * np.eye(len(u0), dtype=np.float64)
         # Add exact analytical Gauss-Newton SRB force Hessian (zero SCF cost) so stiff
         # short-range basis force curvature is properly whitened on Eval 1.
-        if train_frames_sorted and force_weight > 0.0 and n_srb > 0:
+        whiten_frames = (
+            sorted(whitening_force_frames, key=lambda fr: -len(fr["symbols"]))
+            if whitening_force_frames is not None
+            else train_frames_sorted
+        )
+        whiten_fw = (
+            force_weight if whitening_force_weight is None else float(whitening_force_weight)
+        )
+        if whiten_frames and whiten_fw > 0.0 and n_srb > 0:
             h_srb = np.zeros((n_srb, n_srb), dtype=np.float64)
             etas = [float(eta) for eta, _s in init_candidate["srb_weights"]]
             z_exp_init = float(init_candidate.get("srb_z_exp", 1.5))
             z_mode_init = str(init_candidate.get("srb_z_mode", "z_eff"))
-            for fr in train_frames_sorted:
+            for fr in whiten_frames:
                 z = np.asarray(fr["atomic_numbers"], dtype=np.int64)
                 coords_bohr = np.asarray(fr["coords_angstrom"], dtype=np.float64) * ANGSTROM_TO_BOHR
                 j_srb = np.column_stack(
@@ -896,7 +911,7 @@ def run_step_b_finetune(
                     ]
                 )
                 h_srb += (2.0 / float(j_srb.shape[0])) * (j_srb.T @ j_srb)
-            h_anchor[16:, 16:] += (force_weight / float(len(train_frames_sorted))) * h_srb
+            h_anchor[16:, 16:] += (whiten_fw / float(len(whiten_frames))) * h_srb
         # Add exact H-atom Gauss-Newton Hessian so the stiff 1-electron energy gauge
         # direction is whitened before Eval 1 (prevents L-BFGS-B line-search overshoot).
         if h_atom_sp is not None and h_atom_ref_eh is not None:

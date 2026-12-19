@@ -275,7 +275,7 @@ def draw_3d_saddle_pes(fig) -> None:
     ax_ov.text(
         fx_lbl,
         fy_lbl - 0.025,
-        "Reaction $E$ + DF-CCSD(T)/CBS\nforces (1,500 path frames)",
+        "Reaction $E$ + DF-CCSD(T)/CBS\nforces (150 train / 1,500 set)",
         fontsize=9.0,
         color=P["muted"],
         ha="right",
@@ -609,8 +609,8 @@ def draw_bottom_half(fig) -> None:
     ax_p.axhspan(0.0, 2.0, color="#EEF7F5", alpha=0.75, zorder=0)
     ax_p.axhline(2.0, color=P["teal"], linestyle=":", linewidth=1.15, alpha=0.80, zorder=1, label="Near-chemical accuracy ($\\leq 2.0$ kcal mol$^{-1}$)")
 
-    ax_p.plot([0.072, 21.22, 110.23], [2.18, 1.82, 1.55], color=P["crimson"], lw=1.85, zorder=3, label="Global Pareto frontier")
-    ax_p.plot([0.30, 21.22, 110.23], [3.95, 1.82, 1.55], color="#475569", lw=1.40, ls="--", zorder=3, label="Self-consistent electronic-structure frontier")
+    ax_p.plot([0.072, 22.98, 110.23], [2.18, 1.82, 1.55], color=P["crimson"], lw=1.85, zorder=3, label="Global Pareto frontier")
+    ax_p.plot([0.30, 22.98, 110.23], [3.95, 1.82, 1.55], color="#475569", lw=1.40, ls="--", zorder=3, label="Self-consistent electronic-structure frontier")
 
     pts = [
         ("AIMNet2-rxn*\n(4.48, 13 ms)", 0.013, 4.48, P["violet"], "v", 76, (0.036, 3.25), "center"),
@@ -638,15 +638,15 @@ def draw_bottom_half(fig) -> None:
             zorder=6,
         )
 
-    ax_p.scatter([21.22], [1.82], s=250, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=0.95, zorder=7)
-    ax_p.scatter([22.98], [1.82], s=66, facecolor="white", edgecolor=P["crimson"], marker="o", linewidth=1.85, zorder=8)
+    ax_p.scatter([22.98], [1.82], s=250, color=P["crimson"], marker="*", edgecolor=P["ink"], linewidth=0.95, zorder=7)
+    ax_p.scatter([21.22], [1.82], s=66, facecolor="white", edgecolor=P["crimson"], marker="o", linewidth=1.85, zorder=8)
     ax_p.annotate(
         "GQC-Rxn-3c (16 exact rationals)\n"
-        "1.82 kcal mol$^{-1}$ · ○ 23.0 s gpu4pyscf / ★ 21.2 s CUDA\n"
+        "1.82 kcal mol$^{-1}$ · ★ 23.0 s gpu4pyscf (v1.3) / ○ 21.2 s CUDA (v1.1)\n"
         "2.2× vs. $\\omega$B97X-3c | 4.8× vs. $\\omega$B97M-V | 7.0× vs. Skala-1.1",
         xy=(22.98, 2.02),
-        xytext=(0.72, 6.45),
-        fontsize=8.7,
+        xytext=(1.18, 6.45),
+        fontsize=8.2,
         fontweight="bold",
         color=P["crimson"],
         ha="center",

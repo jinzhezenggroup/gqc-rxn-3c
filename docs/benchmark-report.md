@@ -1,5 +1,7 @@
 # GQC-Rxn-3c Benchmark Report (v1.0 Single-Shot Blind-Test Archive)
 
+> **Historical Archive Notice**: This document preserves the original **Stage-I v1.0** milestone report (2026-12-06, 20 parameters, 11 elements). For the final frozen **GQC-Rxn-3c (v1.3)** 16-parameter periodic-table functional (72 elements `H–La, Hf–Rn`), see [`README.md`](../README.md) and [`manifests/v13/`](../manifests/v13/).
+
 > **Date**: 2026-12-06  
 > **Repository**: [`njzjz/gqc-rxn`](https://github.com/njzjz/gqc-rxn) (`main`) | Upstream AOT Engine: [`GenerativeQC`](https://github.com/njzjz/qc) (`feat/gqc-rxn-3c-rsh-method-ir @ 6a3b35d652`)  
 > **Frozen Bundle**: `benchmark_bundle_2026-12-04-v1.json` (`2,997` unique Phase-1 main-group species; canonical blind-partition lock SHA-256 `7a83abe3def8c19daa57d58ff74594829b28f291d4534cd4be032706d626d947`)  

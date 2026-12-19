@@ -115,8 +115,8 @@ def save_figure(fig: mpl.figure.Figure, stem: str) -> None:
     """Save figure as both 300-DPI PNG and vector PDF."""
     png_path = OUT_DIR / f"{stem}.png"
     pdf_path = OUT_DIR / f"{stem}.pdf"
-    fig.savefig(png_path, dpi=300)
-    fig.savefig(pdf_path)
+    fig.savefig(png_path, dpi=300, bbox_inches="tight", pad_inches=0.08)
+    fig.savefig(pdf_path, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
     print(f"Saved {png_path.relative_to(REPO_ROOT)} and {pdf_path.relative_to(REPO_ROOT)}")
 

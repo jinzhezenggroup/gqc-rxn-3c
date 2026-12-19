@@ -395,19 +395,19 @@ def make_nat_fig2() -> None:
     ax_b.plot(u, force_1srb_zval("Cl", "Cl"), color=COLORS["wb97x3c"], ls="-", lw=1.7, label="v1.3 $Z_{\\mathrm{val}}$ Cl–Cl (7)", zorder=4)
     ax_b.plot(u, force_1srb_zval("C", "C"), color=COLORS["teal"], ls=":", lw=1.8, label="v1.3 $Z_{\\mathrm{val}}$ C–C (4)", zorder=4)
 
-    cl_old = float(force_z15("Cl", "Cl")[np.argmin(np.abs(u - 0.97))])
+    cl_old = float(force_z15("Cl", "Cl")[np.argmin(np.abs(u - 1.00))])
     br_v11_eq = float(force_1srb_zeff("Br", "Br")[np.argmin(np.abs(u - 1.00))])
     idx_br_vis = int(np.argmin(np.abs(u - 1.12)))
     br_v11_vis = float(force_1srb_zeff("Br", "Br")[idx_br_vis])
-    br_v13 = float(force_1srb_zval("Br", "Br")[np.argmin(np.abs(u - 1.01))])
-    ax_b.annotate(f"v1.0 Cl–Cl: {cl_old:.1f}\nv1.1 Br–Br: {br_v11_eq:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$",
+    br_v13 = float(force_1srb_zval("Br", "Br")[np.argmin(np.abs(u - 1.00))])
+    ax_b.annotate(f"v1.0 Cl–Cl ($u=1$): {cl_old:.1f}\nv1.1 Br–Br ($u=1$): {br_v11_eq:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$",
                   xy=(1.12, br_v11_vis), xytext=(1.28, 36.5),
-                  fontsize=5.95, fontweight="bold", color=COLORS["m062x"], ha="center",
+                  fontsize=5.85, fontweight="bold", color=COLORS["m062x"], ha="center",
                   bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.7),
                   arrowprops=dict(arrowstyle="->", color=COLORS["m062x"], lw=0.9),
                   annotation_clip=False, zorder=8)
-    ax_b.annotate(f"v1.3 $Z_{{\\mathrm{{val}}}}$: {br_v13:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$\nHMGB11 22.6→2.04 pm",
-                  xy=(1.01, br_v13),
+    ax_b.annotate(f"v1.3 $Z_{{\\mathrm{{val}}}}$ ($u=1$): {br_v13:.1f} m$E_\\mathrm{{h}}$ bohr$^{{-1}}$\nHMGB11 22.6→2.04 pm",
+                  xy=(1.00, br_v13),
                   xytext=(1.44, 27.5),
                   fontsize=5.95, fontweight="bold", color=COLORS["gqc"], ha="right", va="center",
                   bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF2F2", edgecolor="#FCA5A5", lw=0.7),

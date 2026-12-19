@@ -1,5 +1,7 @@
 # 基于 GenerativeQC 的反应特化编译型泛函与极速复合 DFT 技术方案（Design RFC）
 
+> **Historical Archive Notice**: This Design RFC preserves the original **Stage-I** scoping document (2026-12-04). For the final frozen **GQC-Rxn-3c (v1.3)** 16-parameter specification and benchmark archive, see [`README.md`](../README.md) and [`manifests/v13/`](../manifests/v13/).
+
 > **来源文档**：Feishu Doc `EUuvdixYzokXaZxvrDtc73InnlQ`（v1.0 · 2026-12-04）  
 > **实验仓库**：`njzjz/gqc-rxn`（本地路径 `~/codes/gqc-rxn`）  
 > **主仓底座**：`GenerativeQC`（`arXiv:2611.24744`，`~/codes/qc`）与 `xTBloom`（`~/codes/xtbloom`）
