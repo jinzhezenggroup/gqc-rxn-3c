@@ -5,7 +5,7 @@
 
 Official code, public PySCF/GPU4PySCF calculator interface, frozen datasets, benchmark manifests, discovery decision ledger, figure scripts, and unit tests for:
 
-> **Human–AI analytical discovery of a 16-parameter periodic-table reaction density functional**  
+> **Human–AI design of a force-supervised 16-parameter reaction density functional**  
 > Longhan Shen, Tong Zhu\*, and Jinzhe Zeng\* (2026)  
 > Preprint: `arXiv:submit/8555232` (announced Dec 2026)
 
@@ -175,7 +175,7 @@ If you use **GQC-Rxn-3c** or the **GQC-Rxn-CC300** dataset in your research, ple
 
 ```bibtex
 @misc{shen2026gqcrxn3c,
-  title  = {Human--AI analytical discovery of a 16-parameter periodic-table reaction density functional},
+  title  = {Human--AI design of a force-supervised 16-parameter reaction density functional},
   author = {Shen, Longhan and Zhu, Tong and Zeng, Jinzhe},
   year   = {2026},
   note   = {Preprint (arXiv:submit/8555232); code and data at https://github.com/jinzhezenggroup/gqc-rxn-3c},
